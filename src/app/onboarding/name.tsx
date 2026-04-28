@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { StepShell } from '@/components/layout';
+import { Badge } from '@/components/ui';
 import { useTheme } from '@/lib';
 
 export default function OnboardingName() {
@@ -17,25 +18,7 @@ export default function OnboardingName() {
       ctaDisabled={name.trim().length === 0}
       showBack={false}
     >
-      {/* Badge */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          alignSelf: 'flex-start',
-          backgroundColor: tk.surface2,
-          borderRadius: 20,
-          paddingHorizontal: 12,
-          paddingVertical: 6,
-          gap: 6,
-          marginBottom: 28,
-        }}
-      >
-        <Lock size={12} color={tk.text3} strokeWidth={2} />
-        <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.text3, letterSpacing: 0.5, textTransform: 'uppercase' }}>
-          No account needed
-        </Text>
-      </View>
+      <Badge icon={Lock} label="No account needed" style={{ marginBottom: 28 }} />
 
       <Text style={{ fontSize: 32, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -1, marginBottom: 8 }}>
         What should we{'\n'}call you?

@@ -1,63 +1,31 @@
 import { router } from 'expo-router';
 import { Filter, Search, Zap } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Screen, TabBar } from '@/components/layout';
-import { Card, FilterChip, TxRow } from '@/components/ui';
-import { getTransactions, TransactionWithCategory } from '@/db/queries';
-import { formatDate } from '@/lib';
+import { FilterChip, PageHeader, TransactionGroup } from '@/components/ui';
+import { useTransactions } from '@/hooks/useTransactions';
 import { useTheme } from '@/lib';
 import { useAppStore } from '@/stores';
-
-function groupByDate(txs: TransactionWithCategory[]) {
-  const groups: Record<string, TransactionWithCategory[]> = {};
-  for (const tx of txs) {
-    const key = tx.date ?? '';
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(tx);
-  }
-  return Object.entries(groups).sort(([a], [b]) => b.localeCompare(a));
-}
 
 export default function Wallet() {
   const { tk } = useTheme();
   const filter = useAppStore((s) => s.transactionFilter);
   const setFilter = useAppStore((s) => s.setTransactionFilter);
-  const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
+  const { transactions, groupedByDate } = useTransactions();
 
-  useEffect(() => {
-    getTransactions().then(setTransactions);
-  }, []);
-
-  const filtered = useMemo(() => {
-    if (filter === 'all') return transactions;
-    return transactions.filter((t) => t.type === filter);
-  }, [transactions, filter]);
-
-  const groups = groupByDate(filtered);
+  const filteredGroups = useMemo(() => {
+    if (filter === 'all') return groupedByDate;
+    return groupedByDate.map(([date, txs]) => {
+      const filtered = txs.filter((t) => t.type === filter);
+      return [date, filtered] as [string, typeof txs];
+    }).filter(([_, txs]) => txs.length > 0);
+  }, [groupedByDate, filter]);
 
   return (
     <View style={{ flex: 1, backgroundColor: tk.bg }}>
       <Screen scroll={false} padBottom={0}>
-        {/* Header */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
-          <Text style={{ flex: 1, fontSize: 32, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -1 }}>
-            Activity
-          </Text>
-          <Pressable
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              borderWidth: 1,
-              borderColor: tk.border,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Filter size={16} color={tk.text2} strokeWidth={2} />
-          </Pressable>
-        </View>
+        <PageHeader title="Activity" large rightAction={{ icon: Filter, onPress: () => {} }} />
 
         {/* Search bar */}
         <Pressable
@@ -75,9 +43,11 @@ export default function Wallet() {
           }}
         >
           <Search size={16} color={tk.text3} strokeWidth={2} />
-          <Text style={{ flex: 1, fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text3 }}>
-            Search transactions
-          </Text>
+          <View style={{ flex: 1 }}>
+            <View style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+              Search transactions
+            </View>
+          </View>
           <Zap size={16} color={tk.accent} strokeWidth={2} />
         </Pressable>
 
@@ -102,52 +72,18 @@ export default function Wallet() {
         {/* Transaction list */}
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120, gap: 20 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
         >
-          {groups.length === 0 ? (
+          {filteredGroups.length === 0 ? (
             <View style={{ paddingTop: 60, alignItems: 'center' }}>
-              <Text style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+              <View style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text3 }}>
                 No transactions found
-              </Text>
+              </View>
             </View>
           ) : (
-            groups.map(([date, txs]) => {
-              const dayTotal = txs
-                .filter((t) => t.type === 'expense')
-                .reduce((sum, t) => sum + t.amount, 0);
-              return (
-                <View key={date}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.text3, textTransform: 'uppercase', letterSpacing: 0.8 }}>
-                      {formatDate(date)}
-                    </Text>
-                    {dayTotal > 0 && (
-                      <Text style={{ fontSize: 13, fontFamily: 'GeistMono-SemiBold', color: tk.text3 }}>
-                        -₦{dayTotal.toLocaleString('en-NG')}
-                      </Text>
-                    )}
-                  </View>
-                  <Card padding={0}>
-                    {txs.map((tx, i) => (
-                      <TxRow
-                        key={tx.id}
-                        id={tx.id}
-                        merchant={tx.merchant}
-                        categoryName={tx.categoryName ?? 'Other'}
-                        categoryIcon={tx.categoryIcon ?? 'MoreHorizontal'}
-                        categoryColor={tx.categoryColor ?? '#999'}
-                        categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
-                        amount={tx.amount}
-                        type={tx.type}
-                        time={tx.time}
-                        isRecurring={tx.isRecurring}
-                        showBorder={i < txs.length - 1}
-                      />
-                    ))}
-                  </Card>
-                </View>
-              );
-            })
+            filteredGroups.map(([date, txs]) => (
+              <TransactionGroup key={date} date={date} transactions={txs} />
+            ))
           )}
         </ScrollView>
       </Screen>

@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Calendar, MoreHorizontal, RepeatIcon, StickyNote, X } from 'lucide-react-native';
+import { Calendar, RepeatIcon, StickyNote, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CatChip, Toggle } from '@/components/ui';
+import { Button, CategoryGrid, Numpad, Toggle } from '@/components/ui';
 import { insertTransaction } from '@/db/queries';
 import { useTheme, SAMPLE } from '@/lib';
 
@@ -85,36 +85,14 @@ export default function AddExpense() {
         </View>
 
         {/* Category grid */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 }}>
-          {categories.map((cat) => {
-            const active = selectedCat === cat.id;
-            return (
-              <Pressable
-                key={cat.id}
-                onPress={() => setSelectedCat(cat.id)}
-                style={{
-                  width: '22%',
-                  aspectRatio: 1,
-                  borderRadius: 16,
-                  backgroundColor: active ? cat.softColor : tk.surface,
-                  borderWidth: 1.5,
-                  borderColor: active ? cat.color + '60' : tk.border,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 4,
-                }}
-              >
-                <CatChip icon={cat.icon} color={cat.color} softColor="transparent" size={28} radius={8} />
-                <Text style={{ fontSize: 10, fontFamily: 'Geist-Medium', color: active ? cat.color : tk.text3, textAlign: 'center' }} numberOfLines={1}>
-                  {cat.name.split(' ')[0]}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <CategoryGrid
+          categories={categories}
+          selectedId={selectedCat}
+          onSelect={setSelectedCat}
+        />
 
         {/* Fields card */}
-        <View style={{ backgroundColor: tk.surface, borderRadius: 18, borderWidth: 1, borderColor: tk.border, marginBottom: 20 }}>
+        <View style={{ backgroundColor: tk.surface, borderRadius: 18, borderWidth: 1, borderColor: tk.border, marginBottom: 20, marginTop: 20 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: tk.border, gap: 10 }}>
             <StickyNote size={16} color={tk.text3} strokeWidth={2} />
             <Text style={{ flex: 1, fontSize: 15, fontFamily: 'Geist-Regular', color: note ? tk.text : tk.text3 }}>
@@ -137,47 +115,10 @@ export default function AddExpense() {
         </View>
 
         {/* Numpad */}
-        <View style={{ gap: 4, marginBottom: 20 }}>
-          {[['1','2','3'],['4','5','6'],['7','8','9'],['.',0,'DEL']].map((row, ri) => (
-            <View key={ri} style={{ flexDirection: 'row', gap: 4 }}>
-              {row.map((d) => (
-                <Pressable
-                  key={String(d)}
-                  onPress={() => handleDigit(String(d))}
-                  style={({ pressed }) => ({
-                    flex: 1,
-                    height: 56,
-                    borderRadius: 12,
-                    backgroundColor: pressed ? tk.surface3 : tk.surface2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  })}
-                >
-                  <Text style={{ fontSize: 20, fontFamily: 'GeistMono-SemiBold', color: tk.text }}>
-                    {String(d)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ))}
-        </View>
+        <Numpad onPress={handleDigit} />
 
         {/* CTA */}
-        <Pressable
-          onPress={handleSave}
-          style={({ pressed }) => ({
-            height: 56,
-            borderRadius: 28,
-            backgroundColor: tk.text,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: pressed ? 0.85 : 1,
-          })}
-        >
-          <Text style={{ fontSize: 16, fontFamily: 'Geist-SemiBold', color: tk.bg }}>
-            Add expense →
-          </Text>
-        </Pressable>
+        <Button label="Add expense →" onPress={handleSave} size="large" />
       </ScrollView>
     </SafeAreaView>
   );
