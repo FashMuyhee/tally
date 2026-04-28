@@ -1,0 +1,48 @@
+import { create } from 'zustand';
+import { User } from '../db/schema';
+
+type Theme = 'light' | 'dark' | 'system';
+type TransactionFilter = 'all' | 'expense' | 'income';
+type InsightsPeriod = 'week' | 'month' | 'year' | 'all';
+
+interface AppStore {
+  user: User | null;
+  setUser: (user: User | null) => void;
+
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+
+  transactionFilter: TransactionFilter;
+  setTransactionFilter: (f: TransactionFilter) => void;
+
+  insightsPeriod: InsightsPeriod;
+  setInsightsPeriod: (p: InsightsPeriod) => void;
+
+  syncEnabled: boolean;
+  syncProvider: 'icloud' | 'gdrive' | null;
+  lastSynced: string | null;
+  setSyncProvider: (provider: 'icloud' | 'gdrive' | null) => void;
+  setSyncEnabled: (enabled: boolean) => void;
+  setLastSynced: (ts: string | null) => void;
+}
+
+export const useAppStore = create<AppStore>((set) => ({
+  user: null,
+  setUser: (user) => set({ user }),
+
+  theme: 'system',
+  setTheme: (theme) => set({ theme }),
+
+  transactionFilter: 'all',
+  setTransactionFilter: (transactionFilter) => set({ transactionFilter }),
+
+  insightsPeriod: 'month',
+  setInsightsPeriod: (insightsPeriod) => set({ insightsPeriod }),
+
+  syncEnabled: false,
+  syncProvider: null,
+  lastSynced: null,
+  setSyncProvider: (syncProvider) => set({ syncProvider }),
+  setSyncEnabled: (syncEnabled) => set({ syncEnabled }),
+  setLastSynced: (lastSynced) => set({ lastSynced }),
+}));

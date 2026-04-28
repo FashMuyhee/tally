@@ -1,0 +1,60 @@
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import React, { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initDatabase } from '../db/client';
+import { seedDatabase } from '../db/seed';
+import { ThemeProvider } from '../lib/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [dbReady, setDbReady] = useState(false);
+  const [fontsLoaded] = useFonts({
+    'Geist-Regular': require('../../assets/fonts/Geist-Regular.ttf'),
+    'Geist-Medium': require('../../assets/fonts/Geist-Medium.ttf'),
+    'Geist-SemiBold': require('../../assets/fonts/Geist-SemiBold.ttf'),
+    'Geist-Bold': require('../../assets/fonts/Geist-Bold.ttf'),
+    'GeistMono-Regular': require('../../assets/fonts/GeistMono-Regular.ttf'),
+    'GeistMono-SemiBold': require('../../assets/fonts/GeistMono-SemiBold.ttf'),
+    'GeistMono-Bold': require('../../assets/fonts/GeistMono-Bold.ttf'),
+  });
+
+  useEffect(() => {
+    async function setup() {
+      await initDatabase();
+      await seedDatabase();
+      setDbReady(true);
+    }
+    setup();
+  }, []);
+
+  useEffect(() => {
+    if (fontsLoaded && dbReady) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, dbReady]);
+
+  if (!fontsLoaded || !dbReady) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="welcome" />
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="(modals)"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+          </Stack>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

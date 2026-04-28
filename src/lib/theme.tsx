@@ -1,0 +1,33 @@
+import React, { createContext, useContext } from 'react';
+import { useColorScheme } from 'react-native';
+import { DARK, LIGHT, ThemeTokens } from './tokens';
+import { useAppStore } from '../stores/useAppStore';
+
+interface ThemeContextValue {
+  tk: ThemeTokens;
+  isDark: boolean;
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
+  tk: LIGHT,
+  isDark: false,
+});
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const systemScheme = useColorScheme();
+  const theme = useAppStore((s) => s.theme);
+
+  const isDark =
+    theme === 'dark' ? true : theme === 'light' ? false : systemScheme === 'dark';
+  const tk = isDark ? DARK : LIGHT;
+
+  return (
+    <ThemeContext.Provider value={{ tk, isDark }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useTheme() {
+  return useContext(ThemeContext);
+}
