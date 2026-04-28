@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { TabBar } from '../../components/layout/TabBar';
+import { TabBar } from '@/components/layout';
 
 export default function TabsLayout() {
   return (

@@ -3,19 +3,14 @@ import { Bell, ChevronRight, Eye } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
-import { Screen } from '../../components/layout/Screen';
-import { TabBar } from '../../components/layout/TabBar';
-import { Card } from '../../components/ui/Card';
-import { CatChip } from '../../components/ui/CatChip';
-import { Progress } from '../../components/ui/Progress';
-import { SectionHeader } from '../../components/ui/SectionHeader';
-import { TxRow } from '../../components/ui/TxRow';
-import { getTransactions, TransactionWithCategory } from '../../db/queries/transactions';
-import { getBudgets, BudgetWithCategory } from '../../db/queries/budgets';
-import { formatAmount, formatAmountShort, getGreeting } from '../../lib/format';
-import { useTheme } from '../../lib/theme';
-import { SAMPLE } from '../../lib/tokens';
-import { useAppStore } from '../../stores/useAppStore';
+import { Screen, TabBar } from '@/components/layout';
+import { Card, CatChip, Progress, SectionHeader, TxRow } from '@/components/ui';
+import { getTransactions, TransactionWithCategory } from '@/db/queries';
+import { getBudgets, BudgetWithCategory } from '@/db/queries';
+import { formatAmount, formatAmountShort, getGreeting } from '@/lib';
+import { useTheme } from '@/lib';
+import { SAMPLE } from '@/lib';
+import { useAppStore } from '@/stores';
 
 export default function Dashboard() {
   const { tk } = useTheme();

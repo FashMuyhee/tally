@@ -1,17 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Sparkles, TrendingDown } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Screen } from '../../components/layout/Screen';
-import { TabBar } from '../../components/layout/TabBar';
-import { Card } from '../../components/ui/Card';
-import { SectionHeader } from '../../components/ui/SectionHeader';
-import { BarChart } from '../../components/charts/BarChart';
-import { DonutChart } from '../../components/charts/DonutChart';
-import { useTheme } from '../../lib/theme';
-import { useAppStore } from '../../stores/useAppStore';
-import { SAMPLE } from '../../lib/tokens';
-import { formatAmountShort } from '../../lib/format';
+import { Screen, TabBar } from '@/components/layout';
+import { Card, SectionHeader } from '@/components/ui';
+import { BarChart, DonutChart } from '@/components/charts';
+import { useTheme, SAMPLE, formatAmountShort } from '@/lib';
 
 const PERIODS = ['Week', 'Month', 'Year', 'All'] as const;
 type Period = typeof PERIODS[number];
@@ -34,15 +28,12 @@ const INSIGHTS = [
 
 export default function Insights() {
   const { tk } = useTheme();
-  const period = useAppStore((s) => s.insightsPeriod);
-  const setPeriod = useAppStore((s) => s.setInsightsPeriod);
   const [activePeriod, setActivePeriod] = useState<Period>('Month');
 
   const symbol = '₦';
   const spent = SAMPLE.spent;
   const lastMonthSpent = 187300;
   const pctChange = ((spent - lastMonthSpent) / lastMonthSpent * 100).toFixed(1);
-  const isDown = spent < lastMonthSpent;
 
   const catSegments = SAMPLE.categories
     .filter((c) => c.type === 'expense' && c.budget)

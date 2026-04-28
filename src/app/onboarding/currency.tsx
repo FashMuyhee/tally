@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { StepShell } from '../../components/layout/StepShell';
-import { useTheme } from '../../lib/theme';
+import { StepShell } from '@/components/layout';
+import { useTheme } from '@/lib';
 
 const CURRENCIES = [
   { code: 'NGN', symbol: '₦', name: 'Nigerian Naira' },

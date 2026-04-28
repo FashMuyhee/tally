@@ -1,0 +1,1 @@
+export { TallyIcon } from './TallyIcon';

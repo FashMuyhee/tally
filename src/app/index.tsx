@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { getUser } from '../db/queries/users';
+import { getUser } from '@/db/queries';
 
 export default function Index() {
   const [ready, setReady] = useState(false);

@@ -2,15 +2,12 @@ import { router } from 'expo-router';
 import { Filter, Search, Zap } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Screen } from '../../components/layout/Screen';
-import { TabBar } from '../../components/layout/TabBar';
-import { Card } from '../../components/ui/Card';
-import { FilterChip } from '../../components/ui/FilterChip';
-import { TxRow } from '../../components/ui/TxRow';
-import { getTransactions, TransactionWithCategory } from '../../db/queries/transactions';
-import { formatDate } from '../../lib/format';
-import { useTheme } from '../../lib/theme';
-import { useAppStore } from '../../stores/useAppStore';
+import { Screen, TabBar } from '@/components/layout';
+import { Card, FilterChip, TxRow } from '@/components/ui';
+import { getTransactions, TransactionWithCategory } from '@/db/queries';
+import { formatDate } from '@/lib';
+import { useTheme } from '@/lib';
+import { useAppStore } from '@/stores';
 
 function groupByDate(txs: TransactionWithCategory[]) {
   const groups: Record<string, TransactionWithCategory[]> = {};

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { useTheme } from '../../lib/theme';
-import { Toggle } from './Toggle';
+import { useTheme } from '@/lib';
+import { Toggle } from '@/components/ui/Toggle';
 
 interface SettingsRowProps {
   icon: React.ReactNode;

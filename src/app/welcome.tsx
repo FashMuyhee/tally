@@ -4,8 +4,8 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TallyIcon } from '../components/icons/TallyIcon';
-import { useTheme } from '../lib/theme';
+import { TallyIcon } from '@/components/icons';
+import { useTheme } from '@/lib';
 
 export default function Welcome() {
   const { tk } = useTheme();

@@ -6,8 +6,7 @@ import Animated, {
   withTiming,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { useTheme } from '../../lib/theme';
-import { formatAmountShort } from '../../lib/format';
+import { formatAmountShort, useTheme } from '@/lib';
 
 interface BarData {
   label: string;
@@ -21,10 +20,9 @@ interface BarChartProps {
   symbol?: string;
 }
 
-function Bar({ value, maxValue, active, index, color, trackColor, height }: {
+function Bar({ value, maxValue, index, color, trackColor, height }: {
   value: number;
   maxValue: number;
-  active?: boolean;
   index: number;
   color: string;
   trackColor: string;
@@ -71,7 +69,6 @@ export function BarChart({ data, height = 120, symbol = '₦' }: BarChartProps) 
             <Bar
               value={item.value}
               maxValue={maxValue}
-              active={item.active}
               index={i}
               color={item.active ? tk.accent : tk.surface3}
               trackColor={tk.surface2}

@@ -4,11 +4,9 @@ import { Calendar, MoreHorizontal, RepeatIcon, StickyNote, X } from 'lucide-reac
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CatChip } from '../../components/ui/CatChip';
-import { Toggle } from '../../components/ui/Toggle';
-import { insertTransaction } from '../../db/queries/transactions';
-import { useTheme } from '../../lib/theme';
-import { SAMPLE } from '../../lib/tokens';
+import { CatChip, Toggle } from '@/components/ui';
+import { insertTransaction } from '@/db/queries';
+import { useTheme, SAMPLE } from '@/lib';
 
 const QUICK_CHIPS = ['+ Tip', 'Split', 'Tax'];
 

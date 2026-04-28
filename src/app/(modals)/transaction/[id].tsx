@@ -3,11 +3,10 @@ import * as Haptics from 'expo-haptics';
 import { ArrowLeft, Camera, Copy, Pencil, Trash2 } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
-import { Screen } from '../../../components/layout/Screen';
-import { CatChip } from '../../../components/ui/CatChip';
-import { deleteTransaction, getTransaction, TransactionWithCategory } from '../../../db/queries/transactions';
-import { formatAmount, formatDate, formatTime } from '../../../lib/format';
-import { useTheme } from '../../../lib/theme';
+import { Screen } from '@/components/layout';
+import { CatChip } from '@/components/ui';
+import { deleteTransaction, getTransaction, TransactionWithCategory } from '@/db/queries';
+import { formatAmount, formatDate, formatTime, useTheme } from '@/lib';
 
 const META_ROWS = [
   { key: 'category', label: 'Category' },

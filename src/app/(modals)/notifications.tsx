@@ -3,8 +3,8 @@ import { ArrowLeft, ArrowUpRight, Bell, RefreshCw, Sparkles, TrendingUp, Triangl
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Screen } from '../../components/layout/Screen';
-import { useTheme } from '../../lib/theme';
+import { Screen } from '@/components/layout';
+import { useTheme } from '@/lib';
 
 const NOTIFICATIONS = [
   {

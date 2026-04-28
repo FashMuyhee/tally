@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useTheme } from '../../lib/theme';
-import { formatAmount, formatTime } from '../../lib/format';
-import { CatChip } from './CatChip';
+import { formatAmount, formatTime, useTheme } from '@/lib';
+import { CatChip } from '@/components/ui'
 
 interface TxRowProps {
   id: string;
@@ -14,7 +13,7 @@ interface TxRowProps {
   categorySoftColor: string;
   amount: number;
   type: string;
-  time?: string | null;
+  time?: string | null; 
   isRecurring?: boolean | null;
   showBorder?: boolean;
 }

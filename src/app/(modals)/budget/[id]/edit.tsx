@@ -3,11 +3,9 @@ import { X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CatChip } from '../../../../components/ui/CatChip';
-import { Toggle } from '../../../../components/ui/Toggle';
-import { getBudget, BudgetWithCategory } from '../../../../db/queries/budgets';
-import { formatAmountShort } from '../../../../lib/format';
-import { useTheme } from '../../../../lib/theme';
+import { CatChip, Toggle } from '@/components/ui';
+import { getBudget, BudgetWithCategory } from '@/db/queries';
+import { formatAmountShort, useTheme } from '@/lib';
 
 const PRESETS = [40000, 60000, 80000, 100000];
 

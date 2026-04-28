@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 import { DARK, LIGHT, ThemeTokens } from './tokens';
-import { useAppStore } from '../stores/useAppStore';
+import { useAppStore } from '@/stores';
 
 interface ThemeContextValue {
   tk: ThemeTokens;

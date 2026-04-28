@@ -3,12 +3,9 @@ import { Search, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card } from '../../components/ui/Card';
-import { FilterChip } from '../../components/ui/FilterChip';
-import { SectionHeader } from '../../components/ui/SectionHeader';
-import { TxRow } from '../../components/ui/TxRow';
-import { getTransactions, TransactionWithCategory } from '../../db/queries/transactions';
-import { useTheme } from '../../lib/theme';
+import { Card, FilterChip, SectionHeader, TxRow } from '@/components/ui';
+import { getTransactions, TransactionWithCategory } from '@/db/queries';
+import { useTheme } from '@/lib';
 
 const RECENT_SEARCHES = ['Bolt', 'Netflix', 'Shoprite', 'IKEDC', 'Uber'];
 const PERIODS = ['7d', '30d', 'All'] as const;

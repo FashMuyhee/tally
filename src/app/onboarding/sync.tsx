@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { Check, Cloud, Lock, RefreshCw } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { StepShell } from '../../components/layout/StepShell';
-import { updateUser } from '../../db/queries/users';
-import { useTheme } from '../../lib/theme';
-import { useAppStore } from '../../stores/useAppStore';
+import { StepShell } from '@/components/layout';
+import { updateUser } from '@/db/queries';
+import { useTheme } from '@/lib';
+import { useAppStore } from '@/stores';
 
 const SYNC_OPTIONS = [
   { id: 'icloud', label: 'iCloud Drive', icon: Cloud },

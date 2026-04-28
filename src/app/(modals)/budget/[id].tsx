@@ -3,15 +3,10 @@ import { ArrowLeft, Filter, Pencil } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Screen } from '../../../components/layout/Screen';
-import { Card } from '../../../components/ui/Card';
-import { CatChip } from '../../../components/ui/CatChip';
-import { SectionHeader } from '../../../components/ui/SectionHeader';
-import { TxRow } from '../../../components/ui/TxRow';
-import { getBudget, BudgetWithCategory } from '../../../db/queries/budgets';
-import { getTransactions, TransactionWithCategory } from '../../../db/queries/transactions';
-import { formatAmount, formatAmountShort } from '../../../lib/format';
-import { useTheme } from '../../../lib/theme';
+import { Screen } from '@/components/layout';
+import { Card, CatChip, SectionHeader, TxRow } from '@/components/ui';
+import { getBudget, BudgetWithCategory, getTransactions, TransactionWithCategory } from '@/db/queries';
+import { formatAmount, formatAmountShort, useTheme } from '@/lib';
 
 export default function BudgetDetail() {
   const { tk } = useTheme();

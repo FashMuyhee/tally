@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { Lock } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { StepShell } from '../../components/layout/StepShell';
-import { useTheme } from '../../lib/theme';
+import { StepShell } from '@/components/layout';
+import { useTheme } from '@/lib';
 
 export default function OnboardingName() {
   const { tk } = useTheme();

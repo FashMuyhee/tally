@@ -1,6 +1,6 @@
 import { db } from './client';
 import { budgets, categories, transactions, users } from './schema';
-import { SAMPLE } from '../lib/tokens';
+import { SAMPLE } from '@/lib';
 
 export async function seedDatabase() {
   const existingUsers = await db.select().from(users).limit(1);

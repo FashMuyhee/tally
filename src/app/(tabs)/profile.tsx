@@ -18,15 +18,10 @@ import {
 import React, { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Screen } from '../../components/layout/Screen';
-import { TabBar } from '../../components/layout/TabBar';
-import { Card } from '../../components/ui/Card';
-import { SectionHeader } from '../../components/ui/SectionHeader';
-import { SettingsRow } from '../../components/ui/SettingsRow';
-import { Toggle } from '../../components/ui/Toggle';
-import { useTheme } from '../../lib/theme';
-import { SAMPLE } from '../../lib/tokens';
-import { useAppStore } from '../../stores/useAppStore';
+import { Screen, TabBar } from '@/components/layout';
+import { Card, SectionHeader, SettingsRow, Toggle } from '@/components/ui';
+import { useTheme, SAMPLE } from '@/lib';
+import { useAppStore } from '@/stores';
 
 export default function Profile() {
   const { tk } = useTheme();

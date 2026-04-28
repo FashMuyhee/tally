@@ -5,7 +5,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useTheme } from '../../lib/theme';
+import { useTheme } from '@/lib';
 
 interface ProgressProps {
   value: number; // 0 to 1

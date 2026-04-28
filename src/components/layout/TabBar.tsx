@@ -15,7 +15,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../lib/theme';
+import { useTheme } from '@/lib';
 
 const TABS = [
   { name: '/(tabs)/', label: 'Home', Icon: Home },

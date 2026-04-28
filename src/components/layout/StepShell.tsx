@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../../lib/theme';
+import { useTheme } from '@/lib';
 
 interface StepShellProps {
   children: React.ReactNode;

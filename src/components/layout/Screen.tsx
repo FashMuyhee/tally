@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../../lib/theme';
+import { useTheme } from '@/lib';
 
 interface ScreenProps {
   children: React.ReactNode;

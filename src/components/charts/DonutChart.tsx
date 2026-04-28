@@ -6,7 +6,7 @@ import Animated, {
   withTiming,
   useAnimatedProps,
 } from 'react-native-reanimated';
-import { useTheme } from '../../lib/theme';
+import { useTheme } from '@/lib';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 

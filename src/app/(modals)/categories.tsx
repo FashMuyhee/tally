@@ -3,11 +3,9 @@ import { ArrowLeft, GripVertical, Pencil, Plus } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Screen } from '../../components/layout/Screen';
-import { CatChip } from '../../components/ui/CatChip';
-import { formatAmountShort } from '../../lib/format';
-import { useTheme } from '../../lib/theme';
-import { SAMPLE } from '../../lib/tokens';
+import { Screen } from '@/components/layout';
+import { CatChip } from '@/components/ui';
+import { formatAmountShort, useTheme, SAMPLE } from '@/lib';
 
 export default function CategoriesModal() {
   const { tk } = useTheme();
