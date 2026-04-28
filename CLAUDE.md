@@ -189,6 +189,29 @@ Zustand store fields:
 
 ---
 
+## Module Exports (Barrel Pattern)
+
+Each module folder has an `index.ts` barrel. **Always import from the module path, never from the file path.**
+
+| Module | Import path | Exports |
+|---|---|---|
+| UI components | `@/components/ui` | Card, CatChip, TxRow, Progress, Toggle, FilterChip, SectionHeader, AmountDisplay, SettingsRow |
+| Chart components | `@/components/charts` | BarChart, DonutChart |
+| Layout components | `@/components/layout` | Screen, TabBar, StepShell |
+| Icon components | `@/components/icons` | TallyIcon |
+| All components | `@/components` | re-exports all of the above |
+| DB queries | `@/db/queries` | all query functions + TS types from budgets, categories, transactions, users |
+| DB (full) | `@/db` | db, initDatabase, schema, queries |
+| Lib utilities | `@/lib` | all from format.ts + tokens.ts; ThemeProvider, useTheme from theme.tsx |
+| Store | `@/stores` | useAppStore |
+
+**Rules:**
+- `import { Card, TxRow } from '@/components/ui'` ✓
+- `import { Card } from '@/components/ui/Card'` ✗ — never import from the file directly
+- Combine all imports from the same barrel into one destructured statement
+
+---
+
 ## Coding Standards
 
 - **TypeScript strict mode** everywhere

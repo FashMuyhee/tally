@@ -5,6 +5,29 @@ Most recent entries at the top.
 
 ---
 
+## Session 4 — 2026-04-29
+
+### Barrel export refactor (complete)
+All imports across the codebase now use module-level barrel paths. Deep file imports (`../../components/ui/Card`) are gone.
+
+#### Barrel index files created
+| File | Exports |
+|---|---|
+| `src/components/ui/index.ts` | Card, CatChip, TxRow, Progress, Toggle, FilterChip, SectionHeader, AmountDisplay, SettingsRow |
+| `src/components/charts/index.ts` | BarChart, DonutChart |
+| `src/components/layout/index.ts` | Screen, TabBar, StepShell |
+| `src/components/icons/index.ts` | TallyIcon |
+| `src/components/index.ts` | re-exports all 4 submodule barrels |
+| `src/db/queries/index.ts` | all query functions + types |
+| `src/db/index.ts` | db, initDatabase, schema, queries |
+| `src/lib/index.ts` | format + tokens exports; ThemeProvider, useTheme |
+| `src/stores/index.ts` | useAppStore |
+
+#### Rule added to CLAUDE.md
+Import only from module barrel paths. Multiple imports from the same barrel must be merged into one destructured statement.
+
+---
+
 ## Session 3 — 2026-04-29
 
 ### Dependency cleanup & SDK 55 upgrade
