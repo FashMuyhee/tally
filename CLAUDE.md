@@ -1,0 +1,214 @@
+# Tally — Project Specification
+
+> "Money, made quiet." — local-first personal budget & expense tracking app.
+
+---
+
+## Tech Stack
+
+| Concern | Library | Version |
+|---|---|---|
+| Framework | Expo | `^55.0.18` |
+| React Native | react-native | `0.83.6` |
+| React | react | `19.2.0` |
+| Navigation | Expo Router | `~55.0.13` (v6, `src/app/` root) |
+| Styling | NativeWind | `^5.0.0-preview.3` |
+| CSS Engine | Tailwind CSS v4 | `@tailwindcss/postcss` |
+| CSS Interop | react-native-css | `^3.0.7` |
+| Animations | react-native-reanimated | `4.2.1` |
+| Worklets | react-native-worklets | `^0.7.4` |
+| Gestures | react-native-gesture-handler | `~2.30.0` |
+| Local DB | expo-sqlite + drizzle-orm | `~55.0.15` / `^0.45.2` |
+| State | Zustand | `^5.0.12` |
+| Charts | victory-native + react-native-svg | `^41.20.2` / `15.15.3` |
+| Icons | lucide-react-native | `^1.12.0` |
+| Dates | date-fns | `^4.1.0` |
+| Lists | @shopify/flash-list | `2.0.2` |
+| File system | expo-file-system | `~55.0.17` |
+| Haptics | expo-haptics | `~55.0.14` |
+| Safe area | react-native-safe-area-context | `~5.6.2` |
+
+### Critical Build Notes
+
+- **New Architecture is mandatory** — never add `newArchEnabled: false`
+- **`lightningcss` pinned to `1.28.2`** in `overrides` — do not change; higher 1.x builds break NativeWind's metro transform
+- **`react-native-screens` pinned to `~4.10.0`** — 4.23.x has a Fabric `SearchBarNativeComponent` bug that breaks the Metro bundler
+- **No Babel Reanimated plugin** — `babel-preset-expo` handles it automatically; adding it manually causes "duplicate plugin" errors
+- **`main` in package.json must be `expo-router/entry`** — not `index.ts`
+- **Never import from `expo-file-system/legacy`** — use the new default export only
+
+---
+
+## Project Structure
+
+```
+tally/
+├── assets/
+│   ├── fonts/           # Geist + GeistMono TTF files (7 weights)
+│   └── *.png            # App icons, splash
+├── src/
+│   ├── app/             # Expo Router v6 routes
+│   │   ├── _layout.tsx          # Root: fonts, DB init, ThemeProvider
+│   │   ├── index.tsx            # Redirect guard (onboarded → tabs, else welcome)
+│   │   ├── welcome.tsx          # Splash/landing screen
+│   │   ├── onboarding/          # 3-step onboarding flow
+│   │   │   ├── name.tsx
+│   │   │   ├── currency.tsx
+│   │   │   └── sync.tsx
+│   │   ├── (tabs)/              # Main app (custom floating tab bar)
+│   │   │   ├── _layout.tsx      # Tabs layout — tabBar={() => <TabBar />}
+│   │   │   ├── index.tsx        # Dashboard
+│   │   │   ├── wallet.tsx       # Activity / Transactions
+│   │   │   ├── insights.tsx     # Analytics
+│   │   │   └── profile.tsx      # Profile & Settings
+│   │   └── (modals)/            # Full-screen sheets
+│   │       ├── add-expense.tsx
+│   │       ├── notifications.tsx
+│   │       ├── search.tsx
+│   │       ├── categories.tsx
+│   │       ├── transaction/[id].tsx
+│   │       └── budget/
+│   │           ├── [id].tsx
+│   │           └── [id]/edit.tsx
+│   ├── components/
+│   │   ├── ui/          # Card, CatChip, TxRow, Progress, Toggle, FilterChip,
+│   │   │                #   SectionHeader, AmountDisplay, SettingsRow
+│   │   ├── charts/      # BarChart, DonutChart
+│   │   ├── layout/      # Screen, TabBar, StepShell
+│   │   └── icons/       # TallyIcon ("t." logomark)
+│   ├── db/
+│   │   ├── schema.ts    # Drizzle SQLite schema
+│   │   ├── client.ts    # DB init (DDL) + drizzle client
+│   │   ├── seed.ts      # First-launch seed data
+│   │   └── queries/     # transactions.ts, categories.ts, budgets.ts, users.ts
+│   ├── lib/
+│   │   ├── tokens.ts    # LIGHT/DARK color tokens + SAMPLE data
+│   │   ├── theme.tsx    # ThemeProvider + useTheme()
+│   │   └── format.ts    # Currency, date, time formatters
+│   └── stores/
+│       └── useAppStore.ts  # Zustand store
+├── global.css           # NativeWind v5 CSS + CSS variable token definitions
+├── metro.config.js      # withNativewind wrapper
+├── babel.config.js      # babel-preset-expo only (no manual reanimated plugin)
+├── postcss.config.js    # @tailwindcss/postcss
+└── tsconfig.json        # strict, paths: @/* → src/*
+```
+
+---
+
+## Design System
+
+### App identity
+- **Name:** Tally
+- **Tagline:** "Money, made quiet."
+- **Logo:** 56×56 dark square (`borderRadius: 18`), "t." in white Geist Bold
+
+### Fonts
+- UI: **Geist** (Regular, Medium, SemiBold, Bold) — `fontFamily: 'Geist-SemiBold'` etc.
+- Numbers/amounts: **Geist Mono** (Regular, SemiBold, Bold) — always used for currency
+- All font files live in `assets/fonts/`
+
+### Color Tokens (`src/lib/tokens.ts`)
+
+| Token | Light | Dark |
+|---|---|---|
+| `bg` | `#FAFAF7` | `#0A0A0B` |
+| `surface` | `#FFFFFF` | `#141416` |
+| `surface2` | `#F4F3EE` | `#1C1C20` |
+| `surface3` | `#EBEAE3` | `#26262B` |
+| `border` | `rgba(20,20,18,0.06)` | `rgba(255,255,255,0.08)` |
+| `border2` | `rgba(20,20,18,0.10)` | `rgba(255,255,255,0.14)` |
+| `text` | `#141413` | `#F5F4EF` |
+| `text2` | `rgba(20,20,19,0.6)` | `rgba(245,244,239,0.65)` |
+| `text3` | `rgba(20,20,19,0.4)` | `rgba(245,244,239,0.4)` |
+| `accent` | `#C2733B` | `#E8B27A` |
+| `accentSoft` | `rgba(194,115,59,0.1)` | `rgba(232,178,122,0.14)` |
+| `accentText` | `#FFFFFF` | `#1A1108` |
+| `pos` | `#2E8757` | `#7DD8A8` |
+| `posSoft` | `rgba(46,135,87,0.08)` | `rgba(125,216,168,0.12)` |
+| `neg` | `#C84A3D` | `#F0A19B` |
+| `negSoft` | `rgba(200,74,61,0.08)` | `rgba(240,161,155,0.12)` |
+| `warn` | `#A88224` | `#E8C76B` |
+| `warnSoft` | `rgba(168,130,36,0.08)` | `rgba(232,199,107,0.12)` |
+
+### Category Colors
+Defined in `CAT_COLORS` and `CAT_SOFT_COLORS` in `tokens.ts`:
+`catFood` `catTrans` `catShop` `catHome` `catEnt` `catHealth` `catBills` `catOther`
+
+### Currency
+- Default: NGN `₦`
+- All amounts stored in **full units** (not kobo) as `REAL` in SQLite
+- Display: Geist Mono, `letterSpacing: -2`, `fontVariantNumeric: 'tabular-nums'`
+- Short format: `₦248.5k`, `₦1.2M` via `formatAmountShort()`
+
+---
+
+## Database Schema (`src/db/schema.ts`)
+
+```
+users         — id, name, currency, currencySymbol, theme, syncProvider, syncEnabled, onboardingComplete
+categories    — id, name, icon (lucide name), color, softColor, type, budgetAmount, sortOrder, isDefault
+transactions  — id, type, amount, categoryId, merchant, note, date, time, isRecurring, recurringPeriod, receiptUri
+budgets       — id, categoryId, month ("2025-04"), amount, alertThreshold, rollOver
+```
+
+DB is initialised in `src/db/client.ts` via raw SQL `execAsync` (DDL). Seed data runs on first launch from `src/db/seed.ts` using the `SAMPLE` object in `tokens.ts`.
+
+---
+
+## State Management (`src/stores/useAppStore.ts`)
+
+Zustand store fields:
+- `user` / `setUser`
+- `theme: 'light' | 'dark' | 'system'` / `setTheme`
+- `transactionFilter: 'all' | 'expense' | 'income'` / `setTransactionFilter`
+- `insightsPeriod: 'week' | 'month' | 'year' | 'all'` / `setInsightsPeriod`
+- `syncEnabled`, `syncProvider`, `lastSynced` + setters
+
+---
+
+## Screens (16 total)
+
+| Screen | Route |
+|---|---|
+| Welcome / Splash | `/welcome` |
+| Onboarding — Name | `/onboarding/name` |
+| Onboarding — Currency | `/onboarding/currency` |
+| Onboarding — Sync | `/onboarding/sync` |
+| Dashboard | `/(tabs)/` |
+| Activity / Wallet | `/(tabs)/wallet` |
+| Insights | `/(tabs)/insights` |
+| Profile | `/(tabs)/profile` |
+| Add Expense | `/(modals)/add-expense` |
+| Notifications | `/(modals)/notifications` |
+| Search | `/(modals)/search` |
+| Categories Editor | `/(modals)/categories` |
+| Transaction Detail | `/(modals)/transaction/[id]` |
+| Budget Detail | `/(modals)/budget/[id]` |
+| Edit Budget | `/(modals)/budget/[id]/edit` |
+
+---
+
+## Coding Standards
+
+- **TypeScript strict mode** everywhere
+- **No `StyleSheet.create()`** — NativeWind utility classes or inline style objects only
+- **No comments** unless the WHY is non-obvious
+- Component files: `PascalCase.tsx`; route files: `kebab-case.tsx`
+- All `useTheme()` calls destructure `{ tk }` — never hardcode colour hex strings inline
+- Haptics on: FAB press, save transaction, delete confirm, budget limit hit
+- Every list must have an empty state (icon + message)
+- Progress bars animate with `withTiming` on mount (500ms)
+- Modals use `SlideInDown` entering / swipe-to-dismiss gesture
+
+---
+
+## Running the Project
+
+```bash
+npx expo start          # Expo Go / development server
+npx expo run:ios        # Native iOS build
+npx expo run:android    # Native Android build
+```
+
+> **Note:** New Architecture is mandatory in SDK 55. Use a dev build (not Expo Go) for full feature support.
