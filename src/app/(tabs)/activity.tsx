@@ -1,13 +1,13 @@
 import { FilterIcon as Filter } from 'lucide-nativewind';
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Screen, TabBar } from '@/components/layout';
+import { Screen } from '@/components/layout';
 import { PageHeader } from '@/components/ui';
-import { SearchBar, TransactionFilters, TransactionGroup } from '@/features/wallet/components';
-import { useWalletFilters } from '@/features/wallet/hooks';
+import { SearchBar, TransactionFilters, TransactionGroup } from '@/features/activity/components';
+import { useActivityFilters } from '@/features/activity/hooks';
 
-export default function Wallet() {
-  const { filteredGroups } = useWalletFilters();
+export default function Activity() {
+  const { filteredGroups } = useActivityFilters();
 
   return (
     <View className="flex-1 bg-bg">

@@ -18,7 +18,7 @@ export function RecentActivityCard({ transactions }: Props) {
         action="See all"
         onAction={() => {
           haptics.tap();
-          router.push('/(tabs)/wallet' as never);
+          router.push('/(tabs)/activity' as never);
         }}
       />
       <Card padding={0}>

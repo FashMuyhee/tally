@@ -5,7 +5,7 @@ import {
   HomeIcon as Home,
   PlusIcon as Plus,
   UserIcon as User,
-  WalletIcon as Wallet,
+  ReceiptTextIcon as ReceiptText,
 } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, View } from 'react-native';
@@ -16,7 +16,7 @@ import { useTheme } from '@/lib';
 
 const TABS = [
   { name: '/(tabs)', label: 'Home', Icon: Home },
-  { name: '/(tabs)/wallet', label: 'Wallet', Icon: Wallet },
+  { name: '/(tabs)/activity', label: 'Activity', Icon: ReceiptText },
   { name: '/(tabs)/insights', label: 'Insights', Icon: BarChart2 },
   { name: '/(tabs)/profile', label: 'Profile', Icon: User },
 ];
