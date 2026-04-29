@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { formatAmount, formatTime } from '@/lib';
+import { cn, formatAmount, formatTime } from '@/lib';
 import { CatChip } from './CatChip';
 
 interface TxRowProps {
@@ -41,7 +41,7 @@ export function TxRow({
   return (
     <Pressable
       onPress={() => router.push(`/(modals)/transaction/${id}` as never)}
-      className={`flex-row items-center py-3 px-4 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`}
+      className={cn(`flex-row items-center py-3 px-4 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`)}
     >
       <CatChip
         icon={categoryIcon}
@@ -54,14 +54,14 @@ export function TxRow({
         <Text className="text-[15px] font-geist-semibold text-text" numberOfLines={1}>
           {merchant}
         </Text>
-        <Text className="text-[12px] font-geist text-text3 mt-[1px]">
+        <Text className="text-[12px] font-geist text-text3 mt-[px]">
           {categoryName}
           {time ? ` · ${formatTime(time)}` : ''}
           {isRecurring ? ' · Recurring' : ''}
         </Text>
       </View>
       <Text
-        className={`text-[15px] font-geist-mono-semibold ${isIncome ? 'text-pos' : 'text-text'} -tracking-[0.5px]`}
+        className={`text-[15px] font-geist-mono-semibold ${isIncome ? 'text-pos' : 'text-text'} tracking-[-0.5px]`}
       >
         {prefix}
         {formatAmount(amount)}

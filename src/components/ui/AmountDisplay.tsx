@@ -37,7 +37,7 @@ export function AmountDisplay({
         {symbol}
       </Text>
       <Text
-        className="font-geist-mono-bold -tracking-[2px]"
+        className="font-geist-mono-bold tracking-[-2px]"
         style={{
           fontSize: size,
           color: textColor,

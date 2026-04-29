@@ -45,7 +45,7 @@ export function BalanceCard({
           </Text>
           <Eye size={14} className="text-white/40 ml-[6px]" strokeWidth={2} />
         </View>
-        <Text className="text-[44px] font-geist-mono-bold text-bg -tracking-[2px] mb-5">
+        <Text className="text-[44px] font-geist-mono-bold text-bg tracking-[-2px] mb-5">
           {currencySymbol}
           {balance.toLocaleString('en-NG')}
         </Text>
@@ -60,7 +60,7 @@ export function BalanceCard({
                 {item.label}
               </Text>
               <Text
-                className={`text-[14px] font-geist-mono-semibold ${item.color} -tracking-[0.5px]`}
+                className={`text-[14px] font-geist-mono-semibold ${item.color} tracking-[-0.5px]`}
               >
                 {formatAmountShort(item.amount, currencySymbol)}
               </Text>

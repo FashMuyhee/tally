@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, ViewStyle } from 'react-native';
-import { useTheme } from '@/lib';
+import { cn, useTheme } from '@/lib';
 import { LucideIcon } from 'lucide-nativewind';
 
 interface PageHeaderProps {
@@ -48,7 +48,9 @@ export function PageHeader({
       <View className="flex-1">
         {subtitle && <Text className="text-[12px] font-geist text-text3">{subtitle}</Text>}
         <Text
-          className={`${large ? 'text-[32px] font-geist-bold -tracking-[1px]' : 'text-[16px] font-geist-semibold'} text-text`}
+          className={cn(
+            `${large ? 'text-[32px] font-geist-bold tracking-[-1px]' : 'text-[16px] font-geist-semibold'} text-text`,
+          )}
         >
           {title}
         </Text>
