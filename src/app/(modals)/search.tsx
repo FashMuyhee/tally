@@ -46,6 +46,8 @@ export default function SearchModal() {
             placeholderTextColor={tk.text3}
             autoFocus
             className="flex-1 text-[15px] font-geist text-text"
+            cursorColor={tk.accent}
+            selectionColor={tk.accent}
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery('')}>
