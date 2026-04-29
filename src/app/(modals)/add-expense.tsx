@@ -33,7 +33,7 @@ export default function AddExpense() {
   const categories = SAMPLE.categories.filter((c) => c.type === 'expense');
 
   return (
-    <StyledSafeAreaView className="flex-1 bg-bg" edges={['top']}>
+    <StyledSafeAreaView className="flex-1 bg-bg" noTopEdgeAndroid>
       <View className="flex-row items-center px-5 py-[14px]">
         <Pressable
           onPress={() => {

@@ -5,8 +5,10 @@ export default function ModalsLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        presentation: 'modal',
-        animation: 'slide_from_bottom',
+        presentation: 'formSheet',
+        sheetLargestUndimmedDetentIndex: 0,
+        sheetAllowedDetents: [1],
+        sheetElevation: 0,
       }}
     />
   );

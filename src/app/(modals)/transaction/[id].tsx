@@ -1,12 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeftIcon as ArrowLeft, CopyIcon as Copy, PencilIcon as Pencil, Trash2Icon as Trash2 } from 'lucide-nativewind';
+import {
+  ArrowLeftIcon as ArrowLeft,
+  CopyIcon as Copy,
+  PencilIcon as Pencil,
+  Trash2Icon as Trash2,
+} from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { Text } from 'react-native';
 import { Screen } from '@/components/layout';
 import { deleteTransaction, getTransaction, TransactionWithCategory } from '@/db/queries';
 import { haptics } from '@/lib';
-import { ReceiptCard, TransactionHero, TransactionMetaCard } from '@/features/transaction/components';
+import {
+  ReceiptCard,
+  TransactionHero,
+  TransactionMetaCard,
+} from '@/features/transaction/components';
 
 export default function TransactionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,10 +50,13 @@ export default function TransactionDetail() {
   ];
 
   return (
-    <Screen scroll padBottom={40}>
+    <Screen scroll padBottom={40} noTopEdgeAndroid>
       <View className="flex-row items-center px-5 pt-2 pb-4">
         <Pressable
-          onPress={() => { haptics.tap(); router.back(); }}
+          onPress={() => {
+            haptics.tap();
+            router.back();
+          }}
           className="w-10 h-10 items-center justify-center"
         >
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />

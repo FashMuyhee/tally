@@ -62,7 +62,12 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen
               name="(modals)"
-              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+              options={{
+                headerShown: false,
+                presentation: 'formSheet',
+                sheetLargestUndimmedDetentIndex: 0,
+                sheetAllowedDetents: [1],
+              }}
             />
           </Stack>
         </ThemeProvider>

@@ -2,27 +2,32 @@ import React from 'react';
 import { ScrollView, View, ViewStyle } from 'react-native';
 import { StyledSafeAreaView } from './StyledSafeAreaView';
 
+type Edge = 'top' | 'bottom' | 'left' | 'right';
+
 interface ScreenProps {
   children: React.ReactNode;
   scroll?: boolean;
   style?: ViewStyle;
   contentStyle?: ViewStyle;
   padBottom?: number;
-  edges?: ('top' | 'bottom' | 'left' | 'right')[];
+  edges?: Edge[];
+  /** When true, strips the 'top' safe-area edge on Android.
+   *  Pass this on modal screens so the OS sheet handle area isn't double-inset. */
+  noTopEdgeAndroid?: boolean;
 }
 
-/**
- * Standard screen wrapper component that handles safe area insets and scrolling.
- * Used as the base layout for most screens in the app.
- */
+/** Standard screen wrapper handling safe area insets and optional scroll. */
 export function Screen({
   children,
   scroll = true,
   style,
   contentStyle,
   padBottom = 100,
-  edges = ['top', 'left', 'right'],
+  edges,
+  noTopEdgeAndroid = false,
 }: ScreenProps) {
+  const resolvedEdges: Edge[] = edges ?? ['top', 'left', 'right'];
+
   const content = scroll ? (
     <ScrollView
       showsVerticalScrollIndicator={false}
@@ -35,7 +40,12 @@ export function Screen({
   );
 
   return (
-    <StyledSafeAreaView edges={edges} className="flex-1 bg-bg">
+    <StyledSafeAreaView
+      edges={resolvedEdges}
+      noTopEdgeAndroid={noTopEdgeAndroid}
+      className="flex-1 bg-bg"
+      style={style}
+    >
       {content}
     </StyledSafeAreaView>
   );

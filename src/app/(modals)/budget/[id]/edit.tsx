@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { XIcon as X } from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppSwitch, CatChip } from '@/components/ui';
 import { getBudget, BudgetWithCategory } from '@/db/queries';
 import { formatAmountShort, useTheme } from '@/lib';
+import { StyledSafeAreaView } from '@/components';
 
 const PRESETS = [40000, 60000, 80000, 100000];
 
@@ -34,7 +34,7 @@ export default function EditBudget() {
   const dailyAvg = amount / 30;
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
+    <StyledSafeAreaView className="flex-1 bg-bg" noTopEdgeAndroid>
       {/* Header */}
       <View className="flex-row items-center px-5 py-[14px]">
         <Pressable
@@ -136,6 +136,6 @@ export default function EditBudget() {
           </View>
         </View>
       </View>
-    </SafeAreaView>
+    </StyledSafeAreaView>
   );
 }

@@ -10,24 +10,31 @@ import { useBudgetDetail } from '@/features/budget/hooks';
 
 export default function BudgetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { budget, catTxs, spent, remaining, pct, daysLeft, dailyAvg, forecast } = useBudgetDetail(id);
+  const { budget, catTxs, spent, remaining, pct, daysLeft, dailyAvg, forecast } =
+    useBudgetDetail(id);
 
   if (!budget) return null;
 
   const color = budget.categoryColor ?? '#999';
 
   return (
-    <Screen scroll padBottom={40}>
+    <Screen noTopEdgeAndroid scroll padBottom={40}>
       <View className="flex-row items-center px-5 pt-2 pb-4">
         <Pressable
-          onPress={() => { haptics.tap(); router.back(); }}
+          onPress={() => {
+            haptics.tap();
+            router.back();
+          }}
           className="w-10 h-10 items-center justify-center"
         >
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
         <View className="flex-1" />
         <Pressable
-          onPress={() => { haptics.tap(); router.push(`/(modals)/budget/${id}/edit` as never); }}
+          onPress={() => {
+            haptics.tap();
+            router.push(`/(modals)/budget/${id}/edit` as never);
+          }}
           className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center"
         >
           <Pencil size={15} className="text-text2" strokeWidth={2} />

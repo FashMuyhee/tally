@@ -15,10 +15,13 @@ export default function CategoriesModal() {
   }
 
   return (
-    <Screen scroll padBottom={40}>
+    <Screen scroll padBottom={40} noTopEdgeAndroid>
       <View className="flex-row items-center px-5 pt-2 pb-4">
         <Pressable
-          onPress={() => { haptics.tap(); router.back(); }}
+          onPress={() => {
+            haptics.tap();
+            router.back();
+          }}
           className="w-10 h-10 items-center justify-center"
         >
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />
