@@ -23,11 +23,24 @@ import { Card, SectionHeader, SettingsRow, Toggle } from '@/components/ui';
 import { useTheme, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
 
+const THEME_LABELS: Record<string, string> = {
+  light: 'Light',
+  dark: 'Dark',
+  system: 'System',
+};
+
 export default function Profile() {
   const { tk } = useTheme();
   const user = useAppStore((s) => s.user);
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
   const [icloudSync, setIcloudSync] = useState(true);
   const [hideBalances, setHideBalances] = useState(false);
+
+  function cycleTheme() {
+    const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
+    setTheme(next);
+  }
 
   const name = user?.name ?? SAMPLE.user.name;
   const initial = name.charAt(0).toUpperCase();
@@ -126,7 +139,8 @@ export default function Profile() {
               <SettingsRow
                 icon={<Moon size={16} className="text-text2" strokeWidth={2} />}
                 label="Appearance"
-                value="Light"
+                value={THEME_LABELS[theme]}
+                onPress={cycleTheme}
               />
               <SettingsRow
                 icon={<CreditCard size={16} className="text-text2" strokeWidth={2} />}

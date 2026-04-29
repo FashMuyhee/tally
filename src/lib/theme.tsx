@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { useColorScheme } from 'react-native';
+import { View, useColorScheme } from 'react-native';
 import { DARK, LIGHT, ThemeTokens } from './tokens';
 import { useAppStore } from '@/stores';
 
@@ -15,7 +15,8 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 /**
  * Resolves active theme: user store pref takes priority, falls back to OS color scheme.
- * `tk` exposes the resolved token map; `isDark` is exposed for icon/SVG color logic.
+ * Wraps children with `className="dark"` when dark mode is active so NativeWind's CSS
+ * variable context propagates the `.dark` overrides from global.css to all descendants.
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
@@ -24,7 +25,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const isDark = theme === 'dark' ? true : theme === 'light' ? false : systemScheme === 'dark';
   const tk = isDark ? DARK : LIGHT;
 
-  return <ThemeContext.Provider value={{ tk, isDark }}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={{ tk, isDark }}>
+      <View style={{ flex: 1 }} className={`${isDark ? 'dark' : ''} will-change-variable`}>
+        {children}
+      </View>
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {
