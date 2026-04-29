@@ -109,7 +109,7 @@ export function Numpad({ onValue, expression, onExpressionChange }: NumpadProps)
               >
                 <Text
                   className={`
-                    text-[20px] font-geist-mono-semibold
+                    text-[25px] font-geist-mono-semibold
                     ${isEquals ? 'text-accent-text' : isClear ? 'text-neg' : isOp ? 'text-accent' : 'text-text'}
                   `}
                 >

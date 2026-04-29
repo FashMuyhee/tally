@@ -33,7 +33,7 @@ export default function AddExpense() {
   const categories = SAMPLE.categories.filter((c) => c.type === 'expense');
 
   return (
-    <StyledSafeAreaView  noTopEdgeAndroid>
+    <StyledSafeAreaView noTopEdgeAndroid>
       <View className="flex-row items-center px-5 py-[14px]">
         <Pressable
           onPress={() => {
@@ -50,7 +50,7 @@ export default function AddExpense() {
         <View className="w-9" />
       </View>
 
-      <View className="px-5 pb-safe-offset-3">
+      <View className="px-5 pb-safe-offset-3 flex-1">
         <ScrollView
           ref={scrollRef}
           showsVerticalScrollIndicator={false}
@@ -76,7 +76,7 @@ export default function AddExpense() {
             onRecurringChange={setRecurring}
           />
         </ScrollView>
-        <Button label="Add expense" onPress={handleSave} size="large" />
+        <Button label="Add Expense" onPress={handleSave} size="large" />
       </View>
     </StyledSafeAreaView>
   );
