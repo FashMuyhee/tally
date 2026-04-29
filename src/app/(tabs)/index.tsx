@@ -60,7 +60,6 @@ export default function Dashboard() {
           <RecentActivityCard transactions={recentTxs} />
         </View>
       </Screen>
-      <TabBar />
     </View>
   );
 }

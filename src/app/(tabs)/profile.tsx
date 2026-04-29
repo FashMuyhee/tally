@@ -165,7 +165,6 @@ export default function Profile() {
           </SettingsSection>
         </View>
       </Screen>
-      <TabBar />
     </View>
   );
 }

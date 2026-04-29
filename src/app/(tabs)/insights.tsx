@@ -61,7 +61,6 @@ export default function Insights() {
           <InsightCard text={INSIGHTS[0]} />
         </View>
       </Screen>
-      <TabBar />
     </View>
   );
 }
