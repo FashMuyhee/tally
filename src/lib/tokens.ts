@@ -7,20 +7,20 @@ export const LIGHT = {
   surface: '#FFFFFF',
   surface2: '#F4F3EE',
   surface3: '#EBEAE3',
-  border: 'rgba(20,20,18,0.06)',
-  border2: 'rgba(20,20,18,0.10)',
+  border: '#1414120F',      // rgba(20,20,18,0.06)
+  border2: '#1414121A',     // rgba(20,20,18,0.10)
   text: '#141413',
-  text2: 'rgba(20,20,19,0.6)',
-  text3: 'rgba(20,20,19,0.4)',
+  text2: '#14141399',       // rgba(20,20,19,0.6)
+  text3: '#14141366',       // rgba(20,20,19,0.4)
   accent: '#C2733B',
-  accentSoft: 'rgba(194,115,59,0.1)',
+  accentSoft: '#C2733B1A',  // rgba(194,115,59,0.1)
   accentText: '#FFFFFF',
   pos: '#2E8757',
-  posSoft: 'rgba(46,135,87,0.08)',
+  posSoft: '#2E875714',     // rgba(46,135,87,0.08)
   neg: '#C84A3D',
-  negSoft: 'rgba(200,74,61,0.08)',
+  negSoft: '#C84A3D14',     // rgba(200,74,61,0.08)
   warn: '#A88224',
-  warnSoft: 'rgba(168,130,36,0.08)',
+  warnSoft: '#A8822414',    // rgba(168,130,36,0.08)
 } as const;
 
 /**
@@ -32,20 +32,20 @@ export const DARK = {
   surface: '#141416',
   surface2: '#1C1C20',
   surface3: '#26262B',
-  border: 'rgba(255,255,255,0.08)',
-  border2: 'rgba(255,255,255,0.14)',
+  border: '#FFFFFF14',      // rgba(255,255,255,0.08)
+  border2: '#FFFFFF24',     // rgba(255,255,255,0.14)
   text: '#F5F4EF',
-  text2: 'rgba(245,244,239,0.65)',
-  text3: 'rgba(245,244,239,0.4)',
+  text2: '#F5F4EFA6',       // rgba(245,244,239,0.65)
+  text3: '#F5F4EF66',       // rgba(245,244,239,0.4)
   accent: '#E8B27A',
-  accentSoft: 'rgba(232,178,122,0.14)',
+  accentSoft: '#E8B27A24',  // rgba(232,178,122,0.14)
   accentText: '#1A1108',
   pos: '#7DD8A8',
-  posSoft: 'rgba(125,216,168,0.12)',
+  posSoft: '#7DD8A81F',     // rgba(125,216,168,0.12)
   neg: '#F0A19B',
-  negSoft: 'rgba(240,161,155,0.12)',
+  negSoft: '#F0A19B1F',     // rgba(240,161,155,0.12)
   warn: '#E8C76B',
-  warnSoft: 'rgba(232,199,107,0.12)',
+  warnSoft: '#E8C76B1F',    // rgba(232,199,107,0.12)
 } as const;
 
 /**
