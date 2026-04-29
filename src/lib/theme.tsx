@@ -59,7 +59,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
        */}
       <View
         style={[{ flex: 1 }, buildCssVars(tk)]}
-        className={isDark ? 'dark' : ''}
+        className={`will-change-variable ${isDark ? 'dark' : ''}`}
       >
         {children}
       </View>
