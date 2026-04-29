@@ -88,7 +88,7 @@ export default function BudgetDetail() {
               cy={cy}
               r={r}
               fill="none"
-              stroke="var(--color-surface3)"
+              stroke={tk.surface3}
               strokeWidth={STROKE}
             />
             <Circle

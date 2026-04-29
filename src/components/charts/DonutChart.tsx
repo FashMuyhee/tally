@@ -49,7 +49,7 @@ export function DonutChart({ segments, size = 110, strokeWidth = 14 }: DonutChar
         cy={cy}
         r={r}
         fill="none"
-        stroke="var(--color-surface3)"
+        stroke={tk.surface3}
         strokeWidth={strokeWidth}
       />
       {segs.map((seg, i) => (

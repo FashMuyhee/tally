@@ -103,7 +103,7 @@ export default function Dashboard() {
               </Text>
               <Progress
                 value={budgetUsed}
-                color={budgetUsed > 0.9 ? 'var(--color-neg)' : 'var(--color-accent)'}
+                color={budgetUsed > 0.9 ? tk.neg : tk.accent}
                 height={8}
               />
               <View className="flex-row justify-between mt-2">

@@ -25,8 +25,8 @@ export function Toggle({ value, onValueChange }: ToggleProps) {
     transform: [{ translateX: translateX.value }],
   }));
 
-  const trackBg = value ? 'var(--color-accent)' : 'var(--color-surface3)';
-  const thumbBg = value ? 'var(--color-accent-text)' : 'var(--color-text2)';
+  const trackBg = value ? tk.accent : tk.surface3;
+  const thumbBg = value ? tk.accentText : tk.text2;
 
   return (
     <Pressable

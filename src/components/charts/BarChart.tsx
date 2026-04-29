@@ -78,8 +78,8 @@ export function BarChart({ data, height = 120, symbol = '₦' }: BarChartProps) 
               value={item.value}
               maxValue={maxValue}
               index={i}
-              color={item.active ? 'var(--color-accent)' : 'var(--color-surface3)'}
-              trackColor="var(--color-surface2)"
+              color={item.active ? tk.accent : tk.surface3}
+              trackColor={tk.surface2}
               height={height}
             />
             <Text className="text-[10px] font-geist-medium text-text3">{item.label}</Text>

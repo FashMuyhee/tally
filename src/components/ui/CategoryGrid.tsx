@@ -33,8 +33,8 @@ export function CategoryGrid({ categories, selectedId, onSelect, columns = 4 }: 
             className="aspect-square rounded-[16px] border-[1.5px] items-center justify-center gap-1 mb-2"
             style={{
               width: `${100 / columns - 2}%`,
-              backgroundColor: active ? cat.softColor : 'var(--color-surface)',
-              borderColor: active ? cat.color + '60' : 'var(--color-border)',
+              backgroundColor: active ? cat.softColor : tk.surface,
+              borderColor: active ? cat.color + '60' : tk.border,
             }}
           >
             <CatChip
@@ -46,7 +46,7 @@ export function CategoryGrid({ categories, selectedId, onSelect, columns = 4 }: 
             />
             <Text
               className="text-[10px] font-geist-medium text-center"
-              style={{ color: active ? cat.color : 'var(--color-text3)' }}
+              style={{ color: active ? cat.color : tk.text3 }}
               numberOfLines={1}
             >
               {cat.name.split(' ')[0]}

@@ -43,7 +43,7 @@ export default function SearchModal() {
             value={query}
             onChangeText={setQuery}
             placeholder="Search transactions"
-            placeholderTextColor="var(--color-text3)"
+            placeholderTextColor={tk.text3}
             autoFocus
             className="flex-1 text-[15px] font-geist text-text"
           />
