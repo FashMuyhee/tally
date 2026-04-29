@@ -14,6 +14,9 @@ interface AppStore {
   theme: Theme;
   setTheme: (theme: Theme) => void;
 
+  hapticsEnabled: boolean;
+  setHapticsEnabled: (enabled: boolean) => void;
+
   transactionFilter: TransactionFilter;
   setTransactionFilter: (f: TransactionFilter) => void;
 
@@ -34,6 +37,9 @@ export const useAppStore = create<AppStore>((set) => ({
 
   theme: 'system',
   setTheme: (theme) => set({ theme }),
+
+  hapticsEnabled: true,
+  setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
 
   transactionFilter: 'all',
   setTransactionFilter: (transactionFilter) => set({ transactionFilter }),

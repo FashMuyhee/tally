@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import {
-  BellIcon as Bell,
   CloudIcon as Cloud,
   CreditCardIcon as CreditCard,
   DownloadIcon as Download,
@@ -14,12 +13,13 @@ import {
   TagIcon as Tag,
   Trash2Icon as Trash2,
   UploadIcon as Upload,
+  ZapIcon as Zap,
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Screen, TabBar } from '@/components/layout';
-import { Card, SectionHeader, SettingsRow, Toggle } from '@/components/ui';
+import { Card, SectionHeader, SettingsRow } from '@/components/ui';
 import { useTheme, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
 
@@ -34,6 +34,8 @@ export default function Profile() {
   const user = useAppStore((s) => s.user);
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
+  const hapticsEnabled = useAppStore((s) => s.hapticsEnabled);
+  const setHapticsEnabled = useAppStore((s) => s.setHapticsEnabled);
   const [icloudSync, setIcloudSync] = useState(true);
   const [hideBalances, setHideBalances] = useState(false);
 
@@ -84,7 +86,7 @@ export default function Profile() {
                   { label: 'Streak', value: '47 days' },
                   { label: 'Saved YTD', value: '₦318k' },
                   { label: 'Goal', value: '72%' },
-                ].map((stat, i) => (
+                ].map((stat) => (
                   <View key={stat.label} className="flex-1 items-center">
                     <Text className="text-[15px] font-geist-mono-bold text-text -tracking-[0.5px]">
                       {stat.value}
@@ -126,11 +128,6 @@ export default function Profile() {
             <SectionHeader title="Preferences" />
             <Card padding={0}>
               <SettingsRow
-                icon={<Bell size={16} className="text-text2" strokeWidth={2} />}
-                label="Notifications"
-                value="On"
-              />
-              <SettingsRow
                 icon={<Tag size={16} className="text-text2" strokeWidth={2} />}
                 label="Categories"
                 value="8"
@@ -171,6 +168,13 @@ export default function Profile() {
                 isToggle
                 toggleValue={hideBalances}
                 onToggleChange={setHideBalances}
+              />
+              <SettingsRow
+                icon={<Zap size={16} className="text-text2" strokeWidth={2} />}
+                label="Haptic feedback"
+                isToggle
+                toggleValue={hapticsEnabled}
+                onToggleChange={setHapticsEnabled}
                 last
               />
             </Card>

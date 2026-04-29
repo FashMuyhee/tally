@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRightIcon as ChevronRight } from 'lucide-nativewind';
-import { Toggle } from './Toggle';
+import { AppSwitch } from './AppSwitch';
 
 interface SettingsRowProps {
   icon: React.ReactNode;
@@ -40,7 +40,7 @@ export function SettingsRow({
         {label}
       </Text>
       {isToggle ? (
-        <Toggle value={!!toggleValue} onValueChange={onToggleChange ?? (() => {})} />
+        <AppSwitch value={!!toggleValue} onValueChange={onToggleChange ?? (() => {})} />
       ) : (
         <View className="flex-row items-center gap-1">
           {value && <Text className="text-[13px] font-geist text-text3">{value}</Text>}

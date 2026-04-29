@@ -3,7 +3,7 @@ import { XIcon as X } from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CatChip, Toggle } from '@/components/ui';
+import { AppSwitch, CatChip } from '@/components/ui';
 import { getBudget, BudgetWithCategory } from '@/db/queries';
 import { formatAmountShort, useTheme } from '@/lib';
 
@@ -132,7 +132,7 @@ export default function EditBudget() {
           </View>
           <View className="flex-row items-center p-[14px]">
             <Text className="flex-1 text-[14px] font-geist text-text">Roll over unused</Text>
-            <Toggle value={rollOver} onValueChange={setRollOver} />
+            <AppSwitch value={rollOver} onValueChange={setRollOver} />
           </View>
         </View>
       </View>

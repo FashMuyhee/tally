@@ -1,9 +1,4 @@
 import { router } from 'expo-router';
-import {
-  BellIcon as Bell,
-  ChevronRightIcon as ChevronRight,
-  EyeIcon as Eye,
-} from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
@@ -19,7 +14,7 @@ import {
 } from '@/components/ui';
 import { getTransactions, TransactionWithCategory } from '@/db/queries';
 import { getBudgets, BudgetWithCategory } from '@/db/queries';
-import { formatAmount, formatAmountShort, getGreeting } from '@/lib';
+import { formatAmountShort, getGreeting } from '@/lib';
 import { useTheme } from '@/lib';
 import { SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
@@ -66,11 +61,6 @@ export default function Dashboard() {
         <PageHeader
           title={name}
           subtitle={getGreeting()}
-          rightAction={{
-            icon: Bell,
-            onPress: () => router.push('/(modals)/notifications' as never),
-            badge: true,
-          }}
           leftAction={{
             icon: () => (
               <View className="w-10 h-10 rounded-[14px] bg-surface3 items-center justify-center">

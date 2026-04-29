@@ -1,4 +1,5 @@
 export { AmountDisplay } from './AmountDisplay';
+export { AppSwitch } from './AppSwitch';
 export { Badge } from './Badge';
 export { BalanceCard } from './BalanceCard';
 export { Button } from './Button';
@@ -11,6 +12,5 @@ export { PageHeader } from './PageHeader';
 export { Progress } from './Progress';
 export { SectionHeader } from './SectionHeader';
 export { SettingsRow } from './SettingsRow';
-export { Toggle } from './Toggle';
 export { TransactionGroup } from './TransactionGroup';
 export { TxRow } from './TxRow';

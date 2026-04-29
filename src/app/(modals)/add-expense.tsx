@@ -1,54 +1,100 @@
+import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import {
   CalendarIcon as Calendar,
   RepeatIcon,
   StickyNoteIcon as StickyNote,
   XIcon as X,
 } from 'lucide-nativewind';
-import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import {
+  Keyboard,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, CategoryGrid, Numpad, Toggle } from '@/components/ui';
+import { AppSwitch, Button, CategoryGrid, Numpad } from '@/components/ui';
 import { insertTransaction } from '@/db/queries';
-import { useTheme, SAMPLE } from '@/lib';
-
-const QUICK_CHIPS = ['+ Tip', 'Split', 'Tax'];
+import { haptics, useTheme, SAMPLE } from '@/lib';
 
 export default function AddExpense() {
   const { tk } = useTheme();
-  const [amount, setAmount] = useState('');
+  const scrollRef = useRef<ScrollView>(null);
+
+  // Calculator state — expression is what the user is building, amount is the resolved value
+  const [expression, setExpression] = useState('');
+  const [amount, setAmount] = useState('0');
+
   const [selectedCat, setSelectedCat] = useState('cat_food');
   const [note, setNote] = useState('');
+  const [noteActive, setNoteActive] = useState(false);
   const [recurring, setRecurring] = useState(false);
 
-  const categories = SAMPLE.categories.filter((c) => c.type === 'expense');
-  const displayAmount = amount ? Number(amount).toLocaleString('en-NG') : '0';
+  // Date / time state
+  const [date, setDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
 
-  function handleDigit(d: string) {
-    if (d === 'DEL') {
-      setAmount((prev) => prev.slice(0, -1));
-    } else if (d === '.' && amount.includes('.')) {
-      return;
-    } else {
-      setAmount((prev) => prev + d);
+  const categories = SAMPLE.categories.filter((c) => c.type === 'expense');
+
+  const displayAmount = (() => {
+    const num = parseFloat(amount);
+    if (!amount || isNaN(num)) return '0';
+    return num.toLocaleString('en-NG', { maximumFractionDigits: 2 });
+  })();
+
+  const formattedDate = date.toLocaleDateString('en-NG', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+  const formattedTime = date.toLocaleTimeString('en-NG', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  function handleDateChange(_: DateTimePickerEvent, selected?: Date) {
+    setShowDatePicker(false);
+    if (selected) {
+      // Preserve time when changing date
+      const next = new Date(selected);
+      next.setHours(date.getHours(), date.getMinutes());
+      setDate(next);
     }
   }
 
+  function handleTimeChange(_: DateTimePickerEvent, selected?: Date) {
+    setShowTimePicker(false);
+    if (selected) setDate(selected);
+  }
+
+  const handleCategorySelect = useCallback((id: string) => {
+    haptics.select();
+    setSelectedCat(id);
+  }, []);
+
   async function handleSave() {
     const num = parseFloat(amount);
-    if (!num || num <= 0) return;
+    if (!num || num <= 0) {
+      haptics.error();
+      return;
+    }
     await insertTransaction({
       id: `tx_${Date.now()}`,
       type: 'expense',
       amount: num,
       categoryId: selectedCat,
-      merchant: 'New expense',
-      date: new Date().toISOString().slice(0, 10),
-      time: new Date().toTimeString().slice(0, 5),
+      merchant: note.trim() || 'New expense',
+      note: note.trim() || undefined,
+      date: date.toISOString().slice(0, 10),
+      time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
       isRecurring: recurring,
     });
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptics.success();
     router.back();
   }
 
@@ -69,60 +115,131 @@ export default function AddExpense() {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
       >
-        {/* Amount area */}
-        <View className="items-center py-6">
+        {/* Amount display */}
+        <View className="items-center py-5">
           <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-2">
             Amount
           </Text>
+          {/* Show the live expression while building, resolved amount otherwise */}
+          {expression.length > 0 && (
+            <Text className="text-[14px] font-geist-mono text-text3 mb-1">{expression}</Text>
+          )}
           <View className="flex-row items-end">
-            <Text className="text-[28px] font-geist-mono text-text2 leading-[70px] mb-1">₦</Text>
-            <Text className="text-[64px] font-geist-mono-bold text-text tracking-[-3px] leading-[72px]">
+            <Text className="text-[28px] font-geist-mono text-text2 leading-[66px] mb-1">₦</Text>
+            <Text className="text-[60px] font-geist-mono-bold text-text tracking-[-3px] leading-[68px]">
               {displayAmount}
             </Text>
           </View>
-          <View className="flex-row gap-2 mt-3">
-            {QUICK_CHIPS.map((chip) => (
-              <View key={chip} className="px-[14px] py-[6px] bg-surface2 rounded-full">
-                <Text className="text-[13px] font-geist-medium text-text2">{chip}</Text>
-              </View>
-            ))}
-          </View>
         </View>
 
-        {/* Category grid */}
-        <CategoryGrid categories={categories} selectedId={selectedCat} onSelect={setSelectedCat} />
+        {/* Category picker */}
+        <CategoryGrid
+          categories={categories}
+          selectedId={selectedCat}
+          onSelect={handleCategorySelect}
+        />
 
         {/* Fields card */}
         <View className="bg-surface rounded-[18px] border border-border mb-5 mt-5">
-          <View className="flex-row items-center p-[14px] border-b border-border gap-[10px]">
+          {/* Note input */}
+          <Pressable
+            onPress={() => {
+              setNoteActive(true);
+              // Scroll down so keyboard doesn't obscure the field
+              setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
+            }}
+            className="flex-row items-center p-[14px] border-b border-border gap-[10px]"
+          >
             <StickyNote size={16} className="text-text3" strokeWidth={2} />
-            <Text className={`flex-1 text-[15px] font-geist ${note ? 'text-text' : 'text-text3'}`}>
-              {note || 'Add a note'}
-            </Text>
-          </View>
-          <View className="flex-row items-center p-[14px] border-b border-border gap-[10px]">
+            {noteActive ? (
+              <TextInput
+                autoFocus
+                value={note}
+                onChangeText={setNote}
+                onBlur={() => setNoteActive(false)}
+                placeholder="Add a note…"
+                placeholderTextColor={tk.text3}
+                returnKeyType="done"
+                onSubmitEditing={() => {
+                  Keyboard.dismiss();
+                  setNoteActive(false);
+                }}
+                className="flex-1 text-[15px] font-geist text-text p-0"
+                style={{ color: tk.text }}
+              />
+            ) : (
+              <Text className={`flex-1 text-[15px] font-geist ${note ? 'text-text' : 'text-text3'}`}>
+                {note || 'Add a note…'}
+              </Text>
+            )}
+          </Pressable>
+
+          {/* Date / time row */}
+          <Pressable
+            onPress={() => {
+              Keyboard.dismiss();
+              // On Android show date picker immediately; iOS uses inline sheet
+              setShowDatePicker(true);
+            }}
+            className="flex-row items-center p-[14px] border-b border-border gap-[10px]"
+          >
             <Calendar size={16} className="text-text3" strokeWidth={2} />
             <Text className="flex-1 text-[15px] font-geist text-text">
-              Today,{' '}
-              {new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}
+              {formattedDate}
             </Text>
-          </View>
+            {/* Tapping the time separately */}
+            <Pressable
+              onPress={(e) => {
+                e.stopPropagation();
+                Keyboard.dismiss();
+                setShowTimePicker(true);
+              }}
+            >
+              <Text className="text-[15px] font-geist-medium text-accent">{formattedTime}</Text>
+            </Pressable>
+          </Pressable>
+
+          {/* Recurring toggle */}
           <View className="flex-row items-center p-[14px] gap-[10px]">
             <RepeatIcon size={16} className="text-text3" strokeWidth={2} />
             <Text className="flex-1 text-[15px] font-geist text-text">Repeat monthly</Text>
-            <Toggle value={recurring} onValueChange={setRecurring} />
+            <AppSwitch value={recurring} onValueChange={setRecurring} />
           </View>
         </View>
 
-        {/* Numpad */}
-        <Numpad onPress={handleDigit} />
+        {/* Calculator numpad */}
+        <Numpad
+          expression={expression}
+          onExpressionChange={setExpression}
+          onValue={setAmount}
+        />
 
-        {/* CTA */}
         <Button label="Add expense →" onPress={handleSave} size="large" />
       </ScrollView>
+
+      {/* Date pickers — rendered outside ScrollView to avoid layout issues */}
+      {showDatePicker && (
+        <DateTimePicker
+          value={date}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={handleDateChange}
+          maximumDate={new Date()}
+        />
+      )}
+      {showTimePicker && (
+        <DateTimePicker
+          value={date}
+          mode="time"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={handleTimeChange}
+        />
+      )}
     </SafeAreaView>
   );
 }
