@@ -78,7 +78,7 @@ export function TabBar() {
       <Animated.View style={fabStyle}>
         <Pressable
           onPress={handleFabPress}
-          className="w-14 h-14 rounded-full bg-accent items-center justify-center shadow-lg shadow-accent/40 elevation-8"
+          className="w-14 h-14 rounded-full bg-accent items-center justify-center"
         >
           <Plus size={24} className="text-accent-text" strokeWidth={2.5} />
         </Pressable>
