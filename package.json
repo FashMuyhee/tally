@@ -10,13 +10,13 @@
     "db:migrate": "drizzle-kit migrate",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "prebuild": "npx expo prebuild"
   },
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.1",
     "@expo-google-fonts/geist-mono": "^0.4.1",
     "@expo/ui": "~55.0.12",
-    "@react-native-community/datetimepicker": "^9.1.0",
     "@shopify/flash-list": "2.0.2",
     "babel-preset-expo": "~55.0.8",
     "date-fns": "^4.1.0",
@@ -32,6 +32,7 @@
     "expo-splash-screen": "~55.0.19",
     "expo-sqlite": "~55.0.15",
     "expo-status-bar": "~55.0.5",
+    "expo-system-ui": "~55.0.16",
     "lucide-nativewind": "^1.12.0",
     "lucide-react-native": "^1.12.0",
     "nativewind": "^5.0.0-preview.3",
@@ -39,6 +40,7 @@
     "react-native": "0.83.6",
     "react-native-css": "^3.0.7",
     "react-native-gesture-handler": "~2.30.0",
+    "react-native-pretty-toast": "^1.0.0",
     "react-native-pulsar": "^1.4.0",
     "react-native-reanimated": "4.2.1",
     "react-native-safe-area-context": "~5.6.2",

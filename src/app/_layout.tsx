@@ -10,6 +10,7 @@ import { getUser } from '@/db/queries';
 import { seedDatabase } from '@/db/seed';
 import { ThemeProvider } from '@/lib';
 import { useAppStore } from '@/stores';
+import { ToastProvider } from 'react-native-pretty-toast';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -55,6 +56,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
+          <ToastProvider>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="welcome" />
@@ -70,6 +72,7 @@ export default function RootLayout() {
               }}
             />
           </Stack>
+          </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
