@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, ViewStyle } from 'react-native';
-import { cn, useTheme } from '@/lib';
-import { LucideIcon } from 'lucide-nativewind';
+import { cn } from '@/lib';
 
 interface PageHeaderProps {
   title: string;
@@ -32,14 +31,13 @@ export function PageHeader({
   style,
   large = false,
 }: PageHeaderProps) {
-  const { tk } = useTheme();
 
   return (
     <View className="flex-row items-center px-5 pt-2 pb-4" style={style}>
       {leftAction && (
         <Pressable
           onPress={leftAction.onPress}
-          className="w-10 h-10 rounded-full border border-border items-center justify-center mr-3"
+          className="bg-surface3 w-10 h-10 rounded-full border border-border items-center justify-center mr-3"
         >
           <leftAction.icon size={18} className="text-text2" strokeWidth={2} />
         </Pressable>
@@ -59,7 +57,7 @@ export function PageHeader({
       {rightAction && (
         <Pressable
           onPress={rightAction.onPress}
-          className="w-10 h-10 rounded-full border border-border items-center justify-center"
+          className="w-10 h-10 bg-surface3 rounded-full border border-border items-center justify-center"
         >
           <rightAction.icon size={18} className="text-text2" strokeWidth={2} />
           {rightAction.badge && (

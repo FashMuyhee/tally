@@ -37,7 +37,7 @@ export function Screen({
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
+    <View className="bg-bg h-full">{children}</View>
   );
 
   return (
