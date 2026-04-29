@@ -7,8 +7,6 @@ interface NumpadProps {
 }
 
 export function Numpad({ onPress }: NumpadProps) {
-  const { tk } = useTheme();
-
   const rows = [
     ['1', '2', '3'],
     ['4', '5', '6'],
@@ -17,21 +15,16 @@ export function Numpad({ onPress }: NumpadProps) {
   ];
 
   return (
-    <View style={styles.container}>
+    <View className="gap-1 mb-5">
       {rows.map((row, ri) => (
-        <View key={ri} style={styles.row}>
+        <View key={ri} className="flex-row gap-1">
           {row.map((d) => (
             <Pressable
               key={String(d)}
               onPress={() => onPress(String(d))}
-              style={({ pressed }) => [
-                styles.key,
-                {
-                  backgroundColor: pressed ? tk.surface3 : tk.surface2,
-                },
-              ]}
+              className="flex-1 h-14 rounded-xl items-center justify-center bg-surface2 active:bg-surface3"
             >
-              <Text style={[styles.keyText, { color: tk.text }]}>
+              <Text className="text-[20px] font-geist-mono-semibold text-text">
                 {String(d)}
               </Text>
             </Pressable>
@@ -41,25 +34,3 @@ export function Numpad({ onPress }: NumpadProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 4,
-    marginBottom: 20,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 4,
-  },
-  key: {
-    flex: 1,
-    height: 56,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  keyText: {
-    fontSize: 20,
-    fontFamily: 'GeistMono-SemiBold',
-  },
-});

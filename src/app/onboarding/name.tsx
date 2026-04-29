@@ -18,12 +18,12 @@ export default function OnboardingName() {
       ctaDisabled={name.trim().length === 0}
       showBack={false}
     >
-      <Badge icon={Lock} label="No account needed" style={{ marginBottom: 28 }} />
+      <Badge icon={Lock} label="No account needed" className="mb-7" />
 
-      <Text style={{ fontSize: 32, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -1, marginBottom: 8 }}>
+      <Text className="text-[32px] font-geist-bold text-text -tracking-[1px] mb-2">
         What should we{'\n'}call you?
       </Text>
-      <Text style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text2, marginBottom: 40, lineHeight: 22 }}>
+      <Text className="text-[15px] font-geist text-text2 mb-10 leading-[22px]">
         This stays on your phone. We just need it to greet you.
       </Text>
 
@@ -31,19 +31,11 @@ export default function OnboardingName() {
         value={name}
         onChangeText={setName}
         placeholder="Your name"
-        placeholderTextColor={tk.text3}
+        placeholderTextColor="var(--color-text3)"
         autoFocus
-        style={{
-          fontSize: 36,
-          fontFamily: 'Geist-Bold',
-          color: tk.text,
-          borderBottomWidth: 2,
-          borderBottomColor: name ? tk.text : tk.surface3,
-          paddingBottom: 8,
-          marginBottom: 12,
-        }}
+        className={`text-[36px] font-geist-bold text-text border-b-2 pb-2 mb-3 ${name ? 'border-text' : 'border-surface3'}`}
       />
-      <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+      <Text className="text-[13px] font-geist text-text3">
         You can change this anytime in Profile.
       </Text>
     </StepShell>

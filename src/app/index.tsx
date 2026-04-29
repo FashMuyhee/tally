@@ -15,6 +15,6 @@ export default function Index() {
   }, []);
 
   if (!ready) return <View style={{ flex: 1 }} />;
-  if (onboarded) return <Redirect href="/(tabs)/" />;
+  if (onboarded) return <Redirect href="/(tabs)" />;
   return <Redirect href="/welcome" />;
 }

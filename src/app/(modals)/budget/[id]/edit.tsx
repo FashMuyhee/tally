@@ -34,26 +34,26 @@ export default function EditBudget() {
   const dailyAvg = amount / 30;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tk.bg }} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14 }}>
+      <View className="flex-row items-center px-5 py-[14px]">
         <Pressable
           onPress={() => router.back()}
-          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: tk.surface2, alignItems: 'center', justifyContent: 'center' }}
+          className="w-9 h-9 rounded-full bg-surface2 items-center justify-center"
         >
-          <X size={16} color={tk.text2} strokeWidth={2} />
+          <X size={16} className="text-text2" strokeWidth={2} />
         </Pressable>
-        <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontFamily: 'Geist-SemiBold', color: tk.text }}>
+        <Text className="flex-1 text-center text-[16px] font-geist-semibold text-text">
           Edit budget
         </Text>
         <Pressable onPress={() => router.back()}>
-          <Text style={{ fontSize: 15, fontFamily: 'Geist-SemiBold', color: tk.accent }}>Save</Text>
+          <Text className="text-[15px] font-geist-semibold text-accent">Save</Text>
         </Pressable>
       </View>
 
-      <View style={{ flex: 1, paddingHorizontal: 20 }}>
+      <View className="flex-1 px-5">
         {/* Category hero */}
-        <View style={{ alignItems: 'center', paddingVertical: 20, gap: 8 }}>
+        <View className="items-center py-5 gap-2">
           <CatChip
             icon={budget.categoryIcon ?? 'MoreHorizontal'}
             color={budget.categoryColor ?? '#999'}
@@ -61,108 +61,75 @@ export default function EditBudget() {
             size={56}
             radius={16}
           />
-          <Text style={{ fontSize: 16, fontFamily: 'Geist-SemiBold', color: tk.text }}>{budget.categoryName}</Text>
+          <Text className="text-[16px] font-geist-semibold text-text">{budget.categoryName}</Text>
         </View>
 
         {/* Amount display */}
-        <View style={{ alignItems: 'center', marginBottom: 24 }}>
-          <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.text3, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 8 }}>
+        <View className="items-center mb-6">
+          <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-2">
             Monthly Budget
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-            <Text style={{ fontSize: 28, fontFamily: 'GeistMono-Regular', color: tk.text2, lineHeight: 70, marginBottom: 4 }}>₦</Text>
-            <Text style={{ fontSize: 64, fontFamily: 'GeistMono-Bold', color: tk.text, letterSpacing: -3, lineHeight: 72 }}>
+          <View className="flex-row items-end">
+            <Text className="text-[28px] font-geist-mono text-text2 leading-[70px] mb-1">₦</Text>
+            <Text className="text-[64px] font-geist-mono-bold text-text -tracking-[3px] leading-[72px]">
               {amount.toLocaleString('en-NG')}
             </Text>
           </View>
-          <Text style={{ fontSize: 13, fontFamily: 'GeistMono-Regular', color: tk.text3, marginTop: 4 }}>
+          <Text className="text-[13px] font-geist-mono text-text3 mt-1">
             ≈ {formatAmountShort(dailyAvg)} per day
           </Text>
         </View>
 
         {/* Slider */}
-        <View style={{ marginBottom: 24 }}>
-          <View
-            style={{
-              height: 6,
-              backgroundColor: tk.surface3,
-              borderRadius: 3,
-              marginHorizontal: 0,
-              marginBottom: 8,
-              position: 'relative',
-            }}
-          >
-            <View style={{ height: 6, width: `${sliderPct * 100}%`, backgroundColor: tk.text, borderRadius: 3 }} />
+        <View className="mb-6">
+          <View className="h-[6px] bg-surface3 rounded-[3px] mb-2 relative">
+            <View 
+              className="h-[6px] bg-text rounded-[3px]" 
+              style={{ width: `${sliderPct * 100}%` }} 
+            />
             <View
+              className="absolute w-5 h-5 rounded-full bg-surface border-2 border-text -ml-[10px] shadow-sm shadow-black/15"
               style={{
-                position: 'absolute',
                 left: `${sliderPct * 100}%`,
                 top: -7,
-                width: 20,
-                height: 20,
-                borderRadius: 10,
-                backgroundColor: tk.surface,
-                borderWidth: 2,
-                borderColor: tk.text,
-                marginLeft: -10,
-                shadowColor: '#000',
-                shadowOpacity: 0.15,
-                shadowRadius: 4,
-                shadowOffset: { width: 0, height: 2 },
               }}
             />
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 11, fontFamily: 'GeistMono-Regular', color: tk.text3 }}>₦0</Text>
-            <Text style={{ fontSize: 11, fontFamily: 'GeistMono-Regular', color: tk.text3 }}>₦125k</Text>
+          <View className="flex-row justify-between">
+            <Text className="text-[11px] font-geist-mono text-text3">₦0</Text>
+            <Text className="text-[11px] font-geist-mono text-text3">₦125k</Text>
           </View>
         </View>
 
         {/* Presets */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 24 }}>
+        <View className="flex-row flex-wrap gap-2 mb-6">
           {PRESETS.map((p) => {
             const active = amount === p;
             return (
               <Pressable
                 key={p}
                 onPress={() => setAmount(p)}
-                style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 8,
-                  borderRadius: 20,
-                  backgroundColor: active ? tk.text : tk.surface2,
-                  borderWidth: 1,
-                  borderColor: active ? tk.text : tk.border,
-                }}
+                className={`px-[14px] py-2 rounded-full border ${active ? 'bg-text border-text' : 'bg-surface2 border-border'}`}
               >
-                <Text style={{ fontSize: 13, fontFamily: 'GeistMono-SemiBold', color: active ? tk.bg : tk.text2 }}>
+                <Text className={`text-[13px] font-geist-mono-semibold ${active ? 'text-bg' : 'text-text2'}`}>
                   {formatAmountShort(p)}
                 </Text>
               </Pressable>
             );
           })}
-          <Pressable
-            style={{
-              paddingHorizontal: 14,
-              paddingVertical: 8,
-              borderRadius: 20,
-              backgroundColor: tk.surface2,
-              borderWidth: 1,
-              borderColor: tk.border,
-            }}
-          >
-            <Text style={{ fontSize: 13, fontFamily: 'Geist-Medium', color: tk.text3 }}>Last month</Text>
+          <Pressable className="px-[14px] py-2 rounded-full bg-surface2 border border-border">
+            <Text className="text-[13px] font-geist-medium text-text3">Last month</Text>
           </Pressable>
         </View>
 
         {/* Options */}
-        <View style={{ backgroundColor: tk.surface, borderRadius: 18, borderWidth: 1, borderColor: tk.border, overflow: 'hidden' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: tk.border }}>
-            <Text style={{ flex: 1, fontSize: 14, fontFamily: 'Geist-Regular', color: tk.text }}>Alert me at</Text>
-            <Text style={{ fontSize: 14, fontFamily: 'Geist-SemiBold', color: tk.text2 }}>80%</Text>
+        <View className="bg-surface rounded-[18px] border border-border overflow-hidden">
+          <View className="flex-row items-center p-[14px] border-b border-border">
+            <Text className="flex-1 text-[14px] font-geist text-text">Alert me at</Text>
+            <Text className="text-[14px] font-geist-semibold text-text2">80%</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
-            <Text style={{ flex: 1, fontSize: 14, fontFamily: 'Geist-Regular', color: tk.text }}>Roll over unused</Text>
+          <View className="flex-row items-center p-[14px]">
+            <Text className="flex-1 text-[14px] font-geist text-text">Roll over unused</Text>
             <Toggle value={rollOver} onValueChange={setRollOver} />
           </View>
         </View>

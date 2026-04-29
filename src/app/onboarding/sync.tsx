@@ -36,28 +36,18 @@ export default function OnboardingSync() {
       onSecondary={skip}
     >
       {/* Icon */}
-      <View
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: 16,
-          backgroundColor: tk.accentSoft,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 24,
-        }}
-      >
-        <RefreshCw size={24} color={tk.accent} strokeWidth={2} />
+      <View className="w-14 h-14 rounded-2xl bg-accent-soft items-center justify-center mb-6">
+        <RefreshCw size={24} className="text-accent" strokeWidth={2} />
       </View>
 
-      <Text style={{ fontSize: 32, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -1, marginBottom: 8 }}>
+      <Text className="text-[32px] font-geist-bold text-text -tracking-[1px] mb-2">
         Backup & sync.
       </Text>
-      <Text style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text2, marginBottom: 32, lineHeight: 22 }}>
+      <Text className="text-[15px] font-geist text-text2 mb-8 leading-[22px]">
         Keep your data safe and available on all your devices.
       </Text>
 
-      <View style={{ gap: 10, marginBottom: 24 }}>
+      <View className="gap-[10px] mb-6">
         {SYNC_OPTIONS.map((opt) => {
           const active = selected === opt.id;
           const IconComp = opt.icon;
@@ -65,32 +55,15 @@ export default function OnboardingSync() {
             <Pressable
               key={opt.id}
               onPress={() => setSelected(opt.id)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                padding: 16,
-                borderRadius: 16,
-                borderWidth: 1.5,
-                borderColor: active ? tk.text : tk.border,
-                backgroundColor: active ? tk.surface : tk.surface2,
-              }}
+              className={`flex-row items-center p-4 rounded-2xl border-[1.5px] ${active ? 'border-text bg-surface' : 'border-border bg-surface2'}`}
             >
-              <IconComp size={20} color={active ? tk.text : tk.text3} strokeWidth={2} />
-              <Text style={{ flex: 1, marginLeft: 12, fontSize: 15, fontFamily: 'Geist-SemiBold', color: tk.text }}>
+              <IconComp size={20} className={active ? 'text-text' : 'text-text3'} strokeWidth={2} />
+              <Text className="flex-1 ml-3 text-[15px] font-geist-semibold text-text">
                 {opt.label}
               </Text>
               {active && (
-                <View
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: 11,
-                    backgroundColor: tk.text,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Check size={12} color={tk.bg} strokeWidth={3} />
+                <View className="w-[22px] h-[22px] rounded-full bg-text items-center justify-center">
+                  <Check size={12} className="text-bg" strokeWidth={3} />
                 </View>
               )}
             </Pressable>
@@ -99,9 +72,9 @@ export default function OnboardingSync() {
       </View>
 
       {/* Encryption note */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Lock size={13} color={tk.text3} strokeWidth={2} />
-        <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3, flex: 1 }}>
+      <View className="flex-row items-center gap-2">
+        <Lock size={13} className="text-text3" strokeWidth={2} />
+        <Text className="text-[12px] font-geist text-text3 flex-1">
           Your data is encrypted before leaving your device.
         </Text>
       </View>

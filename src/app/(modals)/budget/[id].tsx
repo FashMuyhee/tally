@@ -46,22 +46,22 @@ export default function BudgetDetail() {
   return (
     <Screen scroll padBottom={40}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
-        <Pressable onPress={() => router.back()} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-          <ArrowLeft size={20} color={tk.text} strokeWidth={2} />
+      <View className="flex-row items-center px-5 pt-2 pb-4">
+        <Pressable onPress={() => router.back()} className="w-10 h-10 items-center justify-center">
+          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
-        <View style={{ flex: 1 }} />
+        <View className="flex-1" />
         <Pressable
           onPress={() => router.push(`/(modals)/budget/${id}/edit` as never)}
-          style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: tk.surface2, alignItems: 'center', justifyContent: 'center' }}
+          className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center"
         >
-          <Pencil size={15} color={tk.text2} strokeWidth={2} />
+          <Pencil size={15} className="text-text2" strokeWidth={2} />
         </Pressable>
       </View>
 
-      <View style={{ paddingHorizontal: 20 }}>
+      <View className="px-5">
         {/* Hero */}
-        <View style={{ alignItems: 'center', paddingBottom: 8, gap: 8 }}>
+        <View className="items-center pb-2 gap-2">
           <CatChip
             icon={budget.categoryIcon ?? 'MoreHorizontal'}
             color={budget.categoryColor ?? '#999'}
@@ -69,16 +69,16 @@ export default function BudgetDetail() {
             size={64}
             radius={20}
           />
-          <Text style={{ fontSize: 20, fontFamily: 'Geist-Bold', color: tk.text }}>{budget.categoryName}</Text>
-          <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+          <Text className="text-[20px] font-geist-bold text-text">{budget.categoryName}</Text>
+          <Text className="text-[13px] font-geist text-text3">
             April · resets in {daysLeft} days
           </Text>
         </View>
 
         {/* Progress ring */}
-        <View style={{ alignItems: 'center', marginVertical: 20 }}>
+        <View className="items-center my-5">
           <Svg width={SIZE} height={SIZE}>
-            <Circle cx={cx} cy={cy} r={r} fill="none" stroke={tk.surface3} strokeWidth={STROKE} />
+            <Circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--color-surface3)" strokeWidth={STROKE} />
             <Circle
               cx={cx} cy={cy} r={r} fill="none"
               stroke={color}
@@ -88,37 +88,31 @@ export default function BudgetDetail() {
               strokeLinecap="round"
             />
           </Svg>
-          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3, marginBottom: 4 }}>Spent</Text>
-            <Text style={{ fontSize: 32, fontFamily: 'GeistMono-Bold', color: tk.text, letterSpacing: -1.5 }}>
+          <View className="absolute inset-0 items-center justify-center">
+            <Text className="text-[13px] font-geist text-text3 mb-1">Spent</Text>
+            <Text className="text-[32px] font-geist-mono-bold text-text -tracking-[1.5px]">
               {formatAmountShort(spent)}
             </Text>
-            <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3, marginTop: 2 }}>
+            <Text className="text-[13px] font-geist text-text3 mt-[2px]">
               of {formatAmountShort(budget.amount)}
             </Text>
           </View>
         </View>
 
         {/* Stats row */}
-        <Card padding={0} style={{ marginBottom: 24 }}>
-          <View style={{ flexDirection: 'row' }}>
+        <Card padding={0} className="mb-6">
+          <View className="flex-row">
             {[
               { label: 'Daily avg', value: formatAmountShort(dailyAvg) },
-              { label: 'Left', value: formatAmountShort(remaining), color: remaining > 0 ? tk.pos : tk.neg },
+              { label: 'Left', value: formatAmountShort(remaining), color: remaining > 0 ? 'text-pos' : 'text-neg' },
               { label: 'Forecast', value: formatAmountShort(forecast) },
             ].map((stat, i, arr) => (
               <View
                 key={stat.label}
-                style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  paddingVertical: 14,
-                  borderRightWidth: i < arr.length - 1 ? 1 : 0,
-                  borderRightColor: tk.border,
-                }}
+                className={`flex-1 items-center py-[14px] ${i < arr.length - 1 ? 'border-r border-border' : ''}`}
               >
-                <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3, marginBottom: 3 }}>{stat.label}</Text>
-                <Text style={{ fontSize: 15, fontFamily: 'GeistMono-SemiBold', color: stat.color ?? tk.text }}>
+                <Text className="text-[13px] font-geist text-text3 mb-[3px]">{stat.label}</Text>
+                <Text className={`text-[15px] font-geist-mono-semibold ${stat.color ?? 'text-text'}`}>
                   {stat.value}
                 </Text>
               </View>
@@ -130,7 +124,7 @@ export default function BudgetDetail() {
         <SectionHeader title={`${catTxs.length} Transactions`} action="Filter" />
         {catTxs.length === 0 ? (
           <Card padding={20}>
-            <Text style={{ fontSize: 14, fontFamily: 'Geist-Regular', color: tk.text3, textAlign: 'center' }}>
+            <Text className="text-[14px] font-geist text-text3 text-center">
               No transactions this month
             </Text>
           </Card>

@@ -27,28 +27,24 @@ export function CategoryGrid({
   const { tk } = useTheme();
 
   return (
-    <View style={styles.grid}>
+    <View className="flex-row flex-wrap gap-2 justify-between">
       {categories.map((cat) => {
         const active = selectedId === cat.id;
         return (
           <Pressable
             key={cat.id}
             onPress={() => onSelect(cat.id)}
-            style={[
-              styles.item,
-              {
-                width: `${100 / columns - 2}%`,
-                backgroundColor: active ? cat.softColor : tk.surface,
-                borderColor: active ? cat.color + '60' : tk.border,
-              },
-            ]}
+            className="aspect-square rounded-[16px] border-[1.5px] items-center justify-center gap-1 mb-2"
+            style={{
+              width: `${100 / columns - 2}%`,
+              backgroundColor: active ? cat.softColor : 'var(--color-surface)',
+              borderColor: active ? cat.color + '60' : 'var(--color-border)',
+            }}
           >
             <CatChip icon={cat.icon} color={cat.color} softColor="transparent" size={28} radius={8} />
             <Text
-              style={[
-                styles.label,
-                { color: active ? cat.color : tk.text3 },
-              ]}
+              className="text-[10px] font-geist-medium text-center"
+              style={{ color: active ? cat.color : 'var(--color-text3)' }}
               numberOfLines={1}
             >
               {cat.name.split(' ')[0]}
@@ -59,26 +55,3 @@ export function CategoryGrid({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    justifyContent: 'space-between',
-  },
-  item: {
-    aspectRatio: 1,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    marginBottom: 8,
-  },
-  label: {
-    fontSize: 10,
-    fontFamily: 'Geist-Medium',
-    textAlign: 'center',
-  },
-});

@@ -23,32 +23,22 @@ export default function Wallet() {
   }, [groupedByDate, filter]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: tk.bg }}>
+    <View className="flex-1 bg-bg">
       <Screen scroll={false} padBottom={0}>
         <PageHeader title="Activity" large rightAction={{ icon: Filter, onPress: () => {} }} />
 
         {/* Search bar */}
         <Pressable
           onPress={() => router.push('/(modals)/search' as never)}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            marginHorizontal: 16,
-            marginBottom: 12,
-            paddingHorizontal: 14,
-            paddingVertical: 12,
-            borderRadius: 14,
-            backgroundColor: tk.surface2,
-            gap: 10,
-          }}
+          className="flex-row items-center mx-4 mb-3 px-3.5 py-3 rounded-2xl bg-surface2 gap-[10px]"
         >
-          <Search size={16} color={tk.text3} strokeWidth={2} />
-          <View style={{ flex: 1 }}>
-            <View style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+          <Search size={16} className="text-text3" strokeWidth={2} />
+          <View className="flex-1">
+            <Text className="text-[15px] font-geist text-text3">
               Search transactions
-            </View>
+            </Text>
           </View>
-          <Zap size={16} color={tk.accent} strokeWidth={2} />
+          <Zap size={16} className="text-accent" strokeWidth={2} />
         </Pressable>
 
         {/* Filter chips */}
@@ -75,10 +65,10 @@ export default function Wallet() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
         >
           {filteredGroups.length === 0 ? (
-            <View style={{ paddingTop: 60, alignItems: 'center' }}>
-              <View style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+            <View className="pt-[60px] items-center">
+              <Text className="text-[15px] font-geist text-text3">
                 No transactions found
-              </View>
+              </Text>
             </View>
           ) : (
             filteredGroups.map(([date, txs]) => (

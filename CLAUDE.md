@@ -215,14 +215,15 @@ Each module folder has an `index.ts` barrel. **Always import from the module pat
 ## Coding Standards
 
 - **TypeScript strict mode** everywhere
-- **No `StyleSheet.create()`** — NativeWind utility classes or inline style objects only
-- **No comments** unless the WHY is non-obvious
-- Component files: `PascalCase.tsx`; route files: `kebab-case.tsx`
-- All `useTheme()` calls destructure `{ tk }` — never hardcode colour hex strings inline
-- Haptics on: FAB press, save transaction, delete confirm, budget limit hit
-- Every list must have an empty state (icon + message)
-- Progress bars animate with `withTiming` on mount (500ms)
-- Modals use `SlideInDown` entering / swipe-to-dismiss gesture
+- **Strict Utility-First Styling** — use Tailwind (NativeWind v5) classes exclusively for layout, spacing, and typography. No `StyleSheet.create()`.
+- **Style Props Restriction** — Inline `style` props are reserved ONLY for dynamic values (animations, database-driven colors, or specific reanimated shared values).
+- **Design Tokens** — use the CSS variable system defined in `global.css` (e.g., `bg-bg`, `text-text3`, `border-border2`). Avoid manual `useTheme().tk` lookups for styling.
+- **Typography** — always use `font-geist-*` or `font-geist-mono-*` classes. Standardize text colors using `text-text`, `text-text2`, or `text-text3`.
+- **Haptics** — use on FAB press, save transaction, delete confirm, and budget limit alerts.
+- **Empty States** — every list must have an empty state (icon + message).
+- **Animations** — progress bars animate with `withTiming` on mount (500ms). Modals use `SlideInDown`.
+- **No Comments** — unless the WHY is non-obvious.
+- **File Naming** — component files: `PascalCase.tsx`; route files: `kebab-case.tsx` or `[id].tsx`.
 
 ---
 

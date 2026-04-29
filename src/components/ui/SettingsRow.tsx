@@ -1,8 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { useTheme } from '@/lib';
-import { Toggle } from '@/components/ui/Toggle';
+import { Toggle } from './Toggle';
 
 interface SettingsRowProps {
   icon: React.ReactNode;
@@ -29,55 +28,30 @@ export function SettingsRow({
   showChevron = true,
   last = false,
 }: SettingsRowProps) {
-  const { tk } = useTheme();
-
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 13,
-        paddingHorizontal: 16,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: tk.border,
-        backgroundColor: pressed && !isToggle ? tk.surface2 : 'transparent',
-      })}
+      className={`flex-row items-center py-[13px] px-4 active:bg-surface2 ${last ? '' : 'border-b border-border'}`}
     >
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 8,
-          backgroundColor: tk.surface2,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginRight: 12,
-        }}
-      >
+      <View className="w-8 h-8 rounded-lg bg-surface2 items-center justify-center mr-3">
         {icon}
       </View>
       <Text
-        style={{
-          flex: 1,
-          fontSize: 15,
-          fontFamily: 'Geist-Regular',
-          color: danger ? tk.neg : tk.text,
-        }}
+        className={`flex-1 text-[15px] font-geist ${danger ? 'text-neg' : 'text-text'}`}
       >
         {label}
       </Text>
       {isToggle ? (
         <Toggle value={!!toggleValue} onValueChange={onToggleChange ?? (() => {})} />
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View className="flex-row items-center gap-1">
           {value && (
-            <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+            <Text className="text-[13px] font-geist text-text3">
               {value}
             </Text>
           )}
           {showChevron && !danger && (
-            <ChevronRight size={16} color={tk.text3} strokeWidth={2} />
+            <ChevronRight size={16} className="text-text3" strokeWidth={2} />
           )}
         </View>
       )}

@@ -33,8 +33,16 @@ export function Progress({ value, color, height = 8, radius = 4, animate = true 
   }));
 
   return (
-    <View style={{ height, backgroundColor: tk.surface3, borderRadius: radius, overflow: 'hidden' }}>
-      <Animated.View style={[{ height, backgroundColor: fillColor, borderRadius: radius }, fillStyle]} />
+    <View
+      className="bg-surface3 overflow-hidden"
+      style={{ height, borderRadius: radius }}
+    >
+      <Animated.View
+        style={[
+          { height, backgroundColor: fillColor, borderRadius: radius },
+          fillStyle,
+        ]}
+      />
     </View>
   );
 }

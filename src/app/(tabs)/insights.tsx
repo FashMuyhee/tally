@@ -43,52 +43,28 @@ export default function Insights() {
   const totalCat = catSegments.reduce((s, c) => s + c.value, 0);
 
   return (
-    <View style={{ flex: 1, backgroundColor: tk.bg }}>
+    <View className="flex-1 bg-bg">
       <Screen scroll padBottom={120}>
         {/* Header */}
-        <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
-          <Text style={{ fontSize: 32, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -1 }}>
+        <View className="px-5 pt-2 pb-4">
+          <Text className="text-[32px] font-geist-bold text-text -tracking-[1px]">
             Insights
           </Text>
         </View>
 
-        <View style={{ paddingHorizontal: 16, gap: 16 }}>
+        <View className="px-4 gap-4">
           {/* Period selector */}
           <Animated.View entering={FadeInDown.delay(50).duration(250)}>
-            <View
-              style={{
-                flexDirection: 'row',
-                backgroundColor: tk.surface2,
-                borderRadius: 14,
-                padding: 4,
-              }}
-            >
+            <View className="flex-row bg-surface2 rounded-[14px] p-1">
               {PERIODS.map((p) => {
                 const active = activePeriod === p;
                 return (
                   <Pressable
                     key={p}
                     onPress={() => setActivePeriod(p)}
-                    style={{
-                      flex: 1,
-                      paddingVertical: 8,
-                      borderRadius: 10,
-                      alignItems: 'center',
-                      backgroundColor: active ? tk.surface : 'transparent',
-                      shadowColor: active ? '#000' : 'transparent',
-                      shadowOpacity: active ? 0.06 : 0,
-                      shadowRadius: 4,
-                      shadowOffset: { width: 0, height: 2 },
-                      elevation: active ? 2 : 0,
-                    }}
+                    className={`flex-1 py-2 rounded-[10px] items-center ${active ? 'bg-surface shadow-sm shadow-black/5 elevation-2' : 'bg-transparent'}`}
                   >
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        fontFamily: active ? 'Geist-SemiBold' : 'Geist-Regular',
-                        color: active ? tk.text : tk.text3,
-                      }}
-                    >
+                    <Text className={`text-[13px] ${active ? 'font-geist-semibold text-text' : 'font-geist text-text3'}`}>
                       {p}
                     </Text>
                   </Pressable>
@@ -100,31 +76,21 @@ export default function Insights() {
           {/* Spend chart card */}
           <Animated.View entering={FadeInDown.delay(100).duration(300)}>
             <Card padding={20}>
-              <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', letterSpacing: 0.8, color: tk.text3, textTransform: 'uppercase', marginBottom: 6 }}>
+              <Text className="text-[11px] font-geist-semibold tracking-[0.8px] text-text3 uppercase mb-[6px]">
                 Spent This Month
               </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                <Text style={{ fontSize: 36, fontFamily: 'GeistMono-Bold', color: tk.text, letterSpacing: -2 }}>
+              <View className="flex-row items-center gap-[10px] mb-1">
+                <Text className="text-[36px] font-geist-mono-bold text-text -tracking-[2px]">
                   {formatAmountShort(spent, symbol)}
                 </Text>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: tk.posSoft,
-                    borderRadius: 20,
-                    paddingHorizontal: 8,
-                    paddingVertical: 4,
-                    gap: 3,
-                  }}
-                >
-                  <TrendingDown size={12} color={tk.pos} strokeWidth={2.5} />
-                  <Text style={{ fontSize: 12, fontFamily: 'Geist-SemiBold', color: tk.pos }}>
+                <View className="flex-row items-center bg-pos-soft rounded-full px-2 py-1 gap-[3px]">
+                  <TrendingDown size={12} className="text-pos" strokeWidth={2.5} />
+                  <Text className="text-[12px] font-geist-semibold text-pos">
                     {Math.abs(Number(pctChange))}%
                   </Text>
                 </View>
               </View>
-              <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3, marginBottom: 20 }}>
+              <Text className="text-[12px] font-geist text-text3 mb-5">
                 vs {formatAmountShort(lastMonthSpent, symbol)} last month
               </Text>
               <BarChart data={WEEKLY_DATA} height={100} symbol={symbol} />
@@ -135,18 +101,21 @@ export default function Insights() {
           <Animated.View entering={FadeInDown.delay(150).duration(300)}>
             <Card padding={20}>
               <SectionHeader title="By Category" />
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+              <View className="flex-row items-center gap-5">
                 <DonutChart segments={catSegments} size={110} strokeWidth={14} />
-                <View style={{ flex: 1, gap: 8 }}>
+                <View className="flex-1 gap-2">
                   {catSegments.map((seg) => {
                     const pct = totalCat > 0 ? Math.round((seg.value / totalCat) * 100) : 0;
                     return (
-                      <View key={seg.name} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: seg.color, marginRight: 8 }} />
-                        <Text style={{ flex: 1, fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text2 }} numberOfLines={1}>
+                      <View key={seg.name} className="flex-row items-center">
+                        <View 
+                          className="w-2 h-2 rounded-full mr-2" 
+                          style={{ backgroundColor: seg.color }} 
+                        />
+                        <Text className="flex-1 text-[12px] font-geist text-text2" numberOfLines={1}>
                           {seg.name}
                         </Text>
-                        <Text style={{ fontSize: 12, fontFamily: 'GeistMono-SemiBold', color: tk.text3 }}>
+                        <Text className="text-[12px] font-geist-mono-semibold text-text3">
                           {pct}%
                         </Text>
                       </View>
@@ -159,33 +128,16 @@ export default function Insights() {
 
           {/* AI Insight card */}
           <Animated.View entering={FadeInDown.delay(200).duration(300)}>
-            <View
-              style={{
-                borderRadius: 20,
-                backgroundColor: tk.accentSoft,
-                borderWidth: 1,
-                borderColor: tk.accent + '30',
-                padding: 18,
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 10,
-                    backgroundColor: tk.accent,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Sparkles size={16} color={tk.accentText} strokeWidth={2} />
+            <View className="rounded-[20px] bg-accent-soft border border-accent/20 p-[18px]">
+              <View className="flex-row items-center gap-[10px] mb-[10px]">
+                <View className="w-8 h-8 rounded-[10px] bg-accent items-center justify-center">
+                  <Sparkles size={16} className="text-accent-text" strokeWidth={2} />
                 </View>
-                <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.accent, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                <Text className="text-[11px] font-geist-semibold text-accent tracking-[0.8px] uppercase">
                   Insight
                 </Text>
               </View>
-              <Text style={{ fontSize: 14, fontFamily: 'Geist-Regular', color: tk.text, lineHeight: 21 }}>
+              <Text className="text-[14px] font-geist text-text leading-[21px]">
                 {INSIGHTS[0]}
               </Text>
             </View>

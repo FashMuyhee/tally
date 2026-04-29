@@ -16,7 +16,6 @@ const META_ROWS = [
 ];
 
 export default function TransactionDetail() {
-  const { tk } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [tx, setTx] = useState<TransactionWithCategory | null>(null);
 
@@ -24,10 +23,10 @@ export default function TransactionDetail() {
     if (id) getTransaction(id).then(setTx);
   }, [id]);
 
-  if (!tx) return <View style={{ flex: 1 }} />;
+  if (!tx) return <View className="flex-1" />;
 
   const isIncome = tx.type === 'income';
-  const amountColor = isIncome ? tk.pos : tk.text;
+  const amountClass = isIncome ? 'text-pos' : 'text-text';
   const prefix = isIncome ? '+' : '-';
 
   function handleDelete() {
@@ -48,24 +47,24 @@ export default function TransactionDetail() {
   return (
     <Screen scroll padBottom={40}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
+      <View className="flex-row items-center px-5 pt-2 pb-4">
         <Pressable
           onPress={() => router.back()}
-          style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+          className="w-10 h-10 items-center justify-center"
         >
-          <ArrowLeft size={20} color={tk.text} strokeWidth={2} />
+          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
-        <View style={{ flex: 1 }} />
+        <View className="flex-1" />
         <Pressable
-          style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: tk.surface2, alignItems: 'center', justifyContent: 'center' }}
+          className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center"
         >
-          <Pencil size={15} color={tk.text2} strokeWidth={2} />
+          <Pencil size={15} className="text-text2" strokeWidth={2} />
         </Pressable>
       </View>
 
-      <View style={{ paddingHorizontal: 20 }}>
+      <View className="px-5">
         {/* Hero */}
-        <View style={{ alignItems: 'center', paddingVertical: 24, gap: 10 }}>
+        <View className="items-center py-6 gap-[10px]">
           <CatChip
             icon={tx.categoryIcon ?? 'MoreHorizontal'}
             color={tx.categoryColor ?? '#999'}
@@ -73,19 +72,19 @@ export default function TransactionDetail() {
             size={64}
             radius={20}
           />
-          <Text style={{ fontSize: 22, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -0.5 }}>
+          <Text className="text-[22px] font-geist-bold text-text -tracking-[0.5px]">
             {tx.merchant}
           </Text>
-          <Text style={{ fontSize: 52, fontFamily: 'GeistMono-Bold', color: amountColor, letterSpacing: -2.4 }}>
+          <Text className={`text-[52px] font-geist-mono-bold -tracking-[2.4px] ${amountClass}`}>
             {prefix}{formatAmount(tx.amount)}
           </Text>
-          <Text style={{ fontSize: 14, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+          <Text className="text-[14px] font-geist text-text3">
             {formatDate(tx.date ?? '')} {tx.time ? `at ${formatTime(tx.time)}` : ''}
           </Text>
         </View>
 
         {/* Meta card */}
-        <View style={{ backgroundColor: tk.surface, borderRadius: 20, borderWidth: 1, borderColor: tk.border, marginBottom: 16, overflow: 'hidden' }}>
+        <View className="bg-surface rounded-[20px] border border-border mb-4 overflow-hidden">
           {[
             { label: 'Category', value: tx.categoryName ?? 'Other' },
             { label: 'Payment', value: 'Cash' },
@@ -94,79 +93,41 @@ export default function TransactionDetail() {
           ].map((row, i, arr) => (
             <View
               key={row.label}
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                borderBottomWidth: i < arr.length - 1 ? 1 : 0,
-                borderBottomColor: tk.border,
-              }}
+              className={`flex-row justify-between items-center px-4 py-3.5 ${i < arr.length - 1 ? 'border-b border-border' : ''}`}
             >
-              <Text style={{ fontSize: 14, fontFamily: 'Geist-Regular', color: tk.text3 }}>{row.label}</Text>
-              <Text style={{ fontSize: 14, fontFamily: 'Geist-SemiBold', color: tk.text }}>{row.value}</Text>
+              <Text className="text-[14px] font-geist text-text3">{row.label}</Text>
+              <Text className="text-[14px] font-geist-semibold text-text">{row.value}</Text>
             </View>
           ))}
         </View>
 
         {/* Receipt card */}
-        <View style={{ backgroundColor: tk.surface, borderRadius: 20, borderWidth: 1, borderColor: tk.border, padding: 16, marginBottom: 24 }}>
-          <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.text3, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>
+        <View className="bg-surface rounded-[20px] border border-border p-4 mb-6">
+          <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-3">
             Receipt
           </Text>
           <Pressable
-            style={{
-              height: 100,
-              borderRadius: 12,
-              borderWidth: 1.5,
-              borderColor: tk.border2,
-              borderStyle: 'dashed',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-            }}
+            className="h-[100px] rounded-xl border-[1.5px] border-border2 border-dashed items-center justify-center gap-1.5"
           >
-            <Camera size={20} color={tk.text3} strokeWidth={2} />
-            <Text style={{ fontSize: 13, fontFamily: 'Geist-Medium', color: tk.text3 }}>+ Attach photo</Text>
+            <Camera size={20} className="text-text3" strokeWidth={2} />
+            <Text className="text-[13px] font-geist-medium text-text3">+ Attach photo</Text>
           </Pressable>
         </View>
 
         {/* Action row */}
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View className="flex-row gap-[10px]">
           <Pressable
-            style={({ pressed }) => ({
-              flex: 1,
-              height: 48,
-              borderRadius: 14,
-              backgroundColor: pressed ? tk.surface2 : tk.surface,
-              borderWidth: 1,
-              borderColor: tk.border,
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-              gap: 6,
-            })}
+            className="flex-1 h-12 rounded-2xl bg-surface border border-border items-center justify-center flex-row gap-1.5 active:bg-surface2"
           >
-            <Copy size={15} color={tk.text2} strokeWidth={2} />
-            <Text style={{ fontSize: 14, fontFamily: 'Geist-Medium', color: tk.text2 }}>Duplicate</Text>
+            <Copy size={15} className="text-text2" strokeWidth={2} />
+            <Text className="text-[14px] font-geist-medium text-text2">Duplicate</Text>
           </Pressable>
           <Pressable
             onPress={handleDelete}
-            style={({ pressed }) => ({
-              flex: 1,
-              height: 48,
-              borderRadius: 14,
-              backgroundColor: tk.negSoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-              gap: 6,
-              opacity: pressed ? 0.7 : 1,
-            })}
+            className="flex-1 h-12 rounded-2xl bg-neg-soft items-center justify-center flex-row gap-1.5 active:opacity-70"
           >
-            <Trash2 size={15} color={tk.neg} strokeWidth={2} />
-            <Text style={{ fontSize: 14, fontFamily: 'Geist-SemiBold', color: tk.neg }}>Delete</Text>
+            <Trash2 size={15} className="text-neg" strokeWidth={2} />
+            <Text className="text-[14px] font-geist-semibold text-neg">Delete</Text>
           </Pressable>
         </View>
       </View>

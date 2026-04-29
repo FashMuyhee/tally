@@ -5,6 +5,26 @@ Most recent entries at the top.
 
 ---
 
+## Session 5 — 2026-04-29
+
+### Tailwind CSS Migration (complete)
+Refactored the entire UI layer to strictly use utility-first Tailwind classes (NativeWind v5). All screens and core components now follow a standardized styling architecture.
+
+#### Key Refactors
+| Module | Changes |
+|---|---|
+| **Screens** | All 16 screens (Dashboard, Wallet, Insights, Profile, Onboarding flow, all Modals) migrated from inline styles to Tailwind classes. |
+| **Components** | All 16 core UI atoms and layout wrappers standardized with utility classes. |
+| **Charts** | BarChart and DonutChart now use Tailwind classes for structural elements and CSS variables for theme colors. |
+| **Typography** | Enforced `font-geist-*` and `font-geist-mono-*` classes project-wide. |
+
+#### Architectural Decisions
+- **Strict Utility-First**: Standardized on `className` for all layout, spacing, and typography. `style` props are now reserved strictly for dynamic values (animations, reanimated shared values).
+- **StyleSheet Removal**: Eliminated almost all `StyleSheet.create` blocks from the codebase.
+- **Theme Standard**: Moved away from `useTheme().tk` lookups for styling. Now uses global CSS variables (e.g., `bg-bg`, `text-text3`) defined in `global.css`.
+
+---
+
 ## Session 4 — 2026-04-29
 
 ### Barrel export refactor (complete)

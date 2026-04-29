@@ -44,62 +44,45 @@ export default function Profile() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: tk.bg }}>
+    <View className="flex-1 bg-bg">
       <Screen scroll padBottom={120}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
-          <Text style={{ fontSize: 32, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -1 }}>
+        <View className="px-5 pt-2 pb-4">
+          <Text className="text-[32px] font-geist-bold text-text -tracking-[1px]">
             Profile
           </Text>
         </View>
 
-        <View style={{ paddingHorizontal: 16, gap: 20 }}>
+        <View className="px-4 gap-5">
           {/* User card */}
           <Animated.View entering={FadeInDown.delay(50).duration(250)}>
             <Card padding={20}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 }}>
-                <View
-                  style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 18,
-                    backgroundColor: tk.surface3,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text style={{ fontSize: 22, fontFamily: 'Geist-Bold', color: tk.text }}>{initial}</Text>
+              <View className="flex-row items-center gap-[14px] mb-4">
+                <View className="w-14 h-14 rounded-[18px] bg-surface3 items-center justify-center">
+                  <Text className="text-[22px] font-geist-bold text-text">{initial}</Text>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 17, fontFamily: 'Geist-Bold', color: tk.text }}>
+                <View className="flex-1">
+                  <Text className="text-[17px] font-geist-bold text-text">
                     Hi, {name}
                   </Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: tk.pos }} />
-                    <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+                  <View className="flex-row items-center gap-[6px] mt-[2px]">
+                    <View className="w-[7px] h-[7px] rounded-full bg-pos" />
+                    <Text className="text-[12px] font-geist text-text3">
                       Synced to iCloud
                     </Text>
                   </View>
                 </View>
               </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  borderTopWidth: 1,
-                  borderTopColor: tk.border,
-                  paddingTop: 14,
-                  gap: 0,
-                }}
-              >
+              <View className="flex-row border-t border-border pt-[14px]">
                 {[
                   { label: 'Streak', value: '47 days' },
                   { label: 'Saved YTD', value: '₦318k' },
                   { label: 'Goal', value: '72%' },
                 ].map((stat, i) => (
-                  <View key={stat.label} style={{ flex: 1, alignItems: 'center' }}>
-                    <Text style={{ fontSize: 15, fontFamily: 'GeistMono-Bold', color: tk.text, letterSpacing: -0.5 }}>
+                  <View key={stat.label} className="flex-1 items-center">
+                    <Text className="text-[15px] font-geist-mono-bold text-text -tracking-[0.5px]">
                       {stat.value}
                     </Text>
-                    <Text style={{ fontSize: 11, fontFamily: 'Geist-Regular', color: tk.text3, marginTop: 2 }}>
+                    <Text className="text-[11px] font-geist text-text3 mt-[2px]">
                       {stat.label}
                     </Text>
                   </View>
@@ -113,7 +96,7 @@ export default function Profile() {
             <SectionHeader title="Sync & Backup" />
             <Card padding={0}>
               <SettingsRow
-                icon={<Cloud size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Cloud size={16} className="text-text2" strokeWidth={2} />}
                 label="iCloud sync"
                 value="Last backup · 2 min ago"
                 isToggle
@@ -121,12 +104,12 @@ export default function Profile() {
                 onToggleChange={setIcloudSync}
               />
               <SettingsRow
-                icon={<Download size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Download size={16} className="text-text2" strokeWidth={2} />}
                 label="Export data"
                 value="CSV"
               />
               <SettingsRow
-                icon={<Upload size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Upload size={16} className="text-text2" strokeWidth={2} />}
                 label="Import from backup"
                 last
               />
@@ -138,28 +121,28 @@ export default function Profile() {
             <SectionHeader title="Preferences" />
             <Card padding={0}>
               <SettingsRow
-                icon={<Bell size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Bell size={16} className="text-text2" strokeWidth={2} />}
                 label="Notifications"
                 value="On"
               />
               <SettingsRow
-                icon={<Tag size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Tag size={16} className="text-text2" strokeWidth={2} />}
                 label="Categories"
                 value="8"
                 onPress={() => router.push('/(modals)/categories' as never)}
               />
               <SettingsRow
-                icon={<Moon size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Moon size={16} className="text-text2" strokeWidth={2} />}
                 label="Appearance"
                 value="Light"
               />
               <SettingsRow
-                icon={<CreditCard size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<CreditCard size={16} className="text-text2" strokeWidth={2} />}
                 label="Currency"
                 value="₦ NGN"
               />
               <SettingsRow
-                icon={<RefreshCw size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<RefreshCw size={16} className="text-text2" strokeWidth={2} />}
                 label="Budget cycle"
                 value="Monthly"
                 last
@@ -172,12 +155,12 @@ export default function Profile() {
             <SectionHeader title="Privacy" />
             <Card padding={0}>
               <SettingsRow
-                icon={<Smartphone size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Smartphone size={16} className="text-text2" strokeWidth={2} />}
                 label="App lock"
                 value="Face ID"
               />
               <SettingsRow
-                icon={<Shield size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Shield size={16} className="text-text2" strokeWidth={2} />}
                 label="Hide balances"
                 isToggle
                 toggleValue={hideBalances}
@@ -192,15 +175,15 @@ export default function Profile() {
             <SectionHeader title="About" />
             <Card padding={0}>
               <SettingsRow
-                icon={<HelpCircle size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<HelpCircle size={16} className="text-text2" strokeWidth={2} />}
                 label="Help & FAQ"
               />
               <SettingsRow
-                icon={<Star size={16} color={tk.text2} strokeWidth={2} />}
+                icon={<Star size={16} className="text-text2" strokeWidth={2} />}
                 label="What's new"
               />
               <SettingsRow
-                icon={<Trash2 size={16} color={tk.neg} strokeWidth={2} />}
+                icon={<Trash2 size={16} className="text-neg" strokeWidth={2} />}
                 label="Reset all data"
                 danger
                 showChevron={false}

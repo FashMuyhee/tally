@@ -20,8 +20,6 @@ export function Screen({
   padBottom = 100,
   edges = ['top', 'left', 'right'],
 }: ScreenProps) {
-  const { tk } = useTheme();
-
   const content = scroll ? (
     <ScrollView
       showsVerticalScrollIndicator={false}
@@ -36,7 +34,8 @@ export function Screen({
   return (
     <SafeAreaView
       edges={edges}
-      style={[{ flex: 1, backgroundColor: tk.bg }, style]}
+      className="flex-1 bg-bg"
+      style={style}
     >
       {content}
     </SafeAreaView>

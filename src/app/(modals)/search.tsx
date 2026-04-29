@@ -31,57 +31,46 @@ export default function SearchModal() {
   const totalAmount = results.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tk.bg }} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
       {/* Search bar */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 10 }}>
+      <View className="flex-row items-center px-4 py-3 gap-[10px]">
         <View
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: tk.surface2,
-            borderRadius: 14,
-            paddingHorizontal: 12,
-            paddingVertical: 10,
-            gap: 8,
-            borderWidth: 1.5,
-            borderColor: query ? tk.text : 'transparent',
-          }}
+          className={`flex-1 flex-row items-center bg-surface2 rounded-2xl px-3 py-2.5 gap-2 border-[1.5px] ${query ? 'border-text' : 'border-transparent'}`}
         >
-          <Search size={16} color={tk.text3} strokeWidth={2} />
+          <Search size={16} className="text-text3" strokeWidth={2} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search transactions"
-            placeholderTextColor={tk.text3}
+            placeholderTextColor="var(--color-text3)"
             autoFocus
-            style={{ flex: 1, fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text }}
+            className="flex-1 text-[15px] font-geist text-text"
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery('')}>
-              <X size={16} color={tk.text3} strokeWidth={2} />
+              <X size={16} className="text-text3" strokeWidth={2} />
             </Pressable>
           )}
         </View>
         <Pressable onPress={() => router.back()}>
-          <Text style={{ fontSize: 14, fontFamily: 'Geist-Medium', color: tk.accent }}>Cancel</Text>
+          <Text className="text-[14px] font-geist-medium text-accent">Cancel</Text>
         </Pressable>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         {query.length > 0 && results.length > 0 && (
-          <View style={{ paddingHorizontal: 16, gap: 14 }}>
+          <View className="px-4 gap-[14px]">
             {/* Summary card */}
             <Card padding={16}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.text3, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+              <View className="flex-row justify-between items-center mb-2.5">
+                <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px]">
                   {results.length} Match{results.length !== 1 ? 'es' : ''}
                 </Text>
-                <Text style={{ fontSize: 16, fontFamily: 'GeistMono-SemiBold', color: tk.text }}>
+                <Text className="text-[16px] font-geist-mono-semibold text-text">
                   ₦{totalAmount.toLocaleString('en-NG')}
                 </Text>
               </View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View className="flex-row gap-2">
                 {PERIODS.map((p) => (
                   <FilterChip key={p} label={p} active={period === p} onPress={() => setPeriod(p)} />
                 ))}
@@ -110,18 +99,18 @@ export default function SearchModal() {
         )}
 
         {query.length === 0 && (
-          <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-            <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.text3, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>
+          <View className="px-4 pt-2">
+            <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-3">
               Recent Searches
             </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <View className="flex-row flex-wrap gap-2">
               {RECENT_SEARCHES.map((s) => (
                 <Pressable
                   key={s}
                   onPress={() => setQuery(s)}
-                  style={{ paddingHorizontal: 14, paddingVertical: 7, backgroundColor: tk.surface2, borderRadius: 20, borderWidth: 1, borderColor: tk.border }}
+                  className="px-[14px] py-[7px] bg-surface2 rounded-full border border-border"
                 >
-                  <Text style={{ fontSize: 13, fontFamily: 'Geist-Medium', color: tk.text2 }}>{s}</Text>
+                  <Text className="text-[13px] font-geist-medium text-text2">{s}</Text>
                 </Pressable>
               ))}
             </View>
@@ -129,8 +118,8 @@ export default function SearchModal() {
         )}
 
         {query.length > 0 && results.length === 0 && (
-          <View style={{ paddingTop: 60, alignItems: 'center' }}>
-            <Text style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+          <View className="pt-[60px] items-center">
+            <Text className="text-[15px] font-geist text-text3">
               No results for "{query}"
             </Text>
           </View>

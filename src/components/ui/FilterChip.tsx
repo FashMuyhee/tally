@@ -14,22 +14,10 @@ export function FilterChip({ label, active = false, onPress }: FilterChipProps) 
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        paddingHorizontal: 14,
-        paddingVertical: 7,
-        borderRadius: 20,
-        backgroundColor: active ? tk.text : tk.surface2,
-        borderWidth: 1,
-        borderColor: active ? tk.text : tk.border,
-        marginRight: 8,
-      }}
+      className={`px-[14px] py-[7px] rounded-full border ${active ? 'bg-text border-text' : 'bg-surface2 border-border'}`}
     >
       <Text
-        style={{
-          fontSize: 13,
-          fontFamily: 'Geist-Medium',
-          color: active ? tk.bg : tk.text2,
-        }}
+        className={`text-[13px] font-geist-medium ${active ? 'text-bg' : 'text-text2'}`}
       >
         {label}
       </Text>

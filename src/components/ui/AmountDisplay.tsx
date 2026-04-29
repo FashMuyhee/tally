@@ -16,24 +16,21 @@ export function AmountDisplay({ amount, symbol = '₦', size = 44, symbolSize, c
   const textColor = color ?? tk.text;
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+    <View className="flex-row items-end">
       <Text
+        className="font-geist-mono text-text2 mb-[2px]"
         style={{
           fontSize: symSize,
-          fontFamily: 'GeistMono-Regular',
-          color: tk.text2,
           lineHeight: size * 1.1,
-          marginBottom: 2,
         }}
       >
         {symbol}
       </Text>
       <Text
+        className="font-geist-mono-bold -tracking-[2px]"
         style={{
           fontSize: size,
-          fontFamily: 'GeistMono-Bold',
           color: textColor,
-          letterSpacing: -2,
           lineHeight: size * 1.1,
         }}
       >

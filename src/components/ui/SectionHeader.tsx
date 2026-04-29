@@ -9,16 +9,14 @@ interface SectionHeaderProps {
 }
 
 export function SectionHeader({ title, action, onAction }: SectionHeaderProps) {
-  const { tk } = useTheme();
-
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-      <Text style={{ fontSize: 11, fontFamily: 'Geist-Medium', letterSpacing: 0.8, color: tk.text3, textTransform: 'uppercase' }}>
+    <View className="flex-row justify-between items-center mb-3">
+      <Text className="text-[11px] font-geist-medium tracking-[0.8px] text-text3 uppercase">
         {title}
       </Text>
       {action && (
         <Pressable onPress={onAction}>
-          <Text style={{ fontSize: 13, fontFamily: 'Geist-Medium', color: tk.accent }}>
+          <Text className="text-[13px] font-geist-medium text-accent">
             {action}
           </Text>
         </Pressable>

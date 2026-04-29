@@ -24,49 +24,32 @@ export default function OnboardingCurrency() {
       ctaLabel="Continue →"
       onCta={() => router.push('/onboarding/sync')}
     >
-      <Text style={{ fontSize: 32, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -1, marginBottom: 8 }}>
+      <Text className="text-[32px] font-geist-bold text-text -tracking-[1px] mb-2">
         Pick your currency.
       </Text>
-      <Text style={{ fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text2, marginBottom: 32, lineHeight: 22 }}>
+      <Text className="text-[15px] font-geist text-text2 mb-8 leading-[22px]">
         Used for display throughout the app. You can change this anytime.
       </Text>
 
-      <View style={{ gap: 8 }}>
+      <View className="gap-2">
         {CURRENCIES.map((cur) => {
           const active = selected === cur.code;
           return (
             <Pressable
               key={cur.code}
               onPress={() => setSelected(cur.code)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                padding: 16,
-                borderRadius: 16,
-                borderWidth: 1.5,
-                borderColor: active ? tk.text : tk.border,
-                backgroundColor: active ? tk.surface : tk.surface2,
-              }}
+              className={`flex-row items-center p-4 rounded-2xl border-[1.5px] ${active ? 'border-text bg-surface' : 'border-border bg-surface2'}`}
             >
-              <Text style={{ fontSize: 20, fontFamily: 'GeistMono-Bold', color: tk.text, width: 40 }}>
+              <Text className="text-[20px] font-geist-mono-bold text-text w-10">
                 {cur.symbol}
               </Text>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 15, fontFamily: 'Geist-SemiBold', color: tk.text }}>{cur.code}</Text>
-                <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3 }}>{cur.name}</Text>
+              <View className="flex-1">
+                <Text className="text-[15px] font-geist-semibold text-text">{cur.code}</Text>
+                <Text className="text-[12px] font-geist text-text3">{cur.name}</Text>
               </View>
               {active && (
-                <View
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: 11,
-                    backgroundColor: tk.text,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Check size={12} color={tk.bg} strokeWidth={3} />
+                <View className="w-[22px] h-[22px] rounded-full bg-text items-center justify-center">
+                  <Check size={12} className="text-bg" strokeWidth={3} />
                 </View>
               )}
             </Pressable>

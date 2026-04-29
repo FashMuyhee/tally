@@ -19,71 +19,48 @@ export default function CategoriesModal() {
   return (
     <Screen scroll padBottom={40}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
+      <View className="flex-row items-center px-5 pt-2 pb-4">
         <Pressable
           onPress={() => router.back()}
-          style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+          className="w-10 h-10 items-center justify-center"
         >
-          <ArrowLeft size={20} color={tk.text} strokeWidth={2} />
+          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
-        <View style={{ flex: 1 }} />
+        <View className="flex-1" />
         <Pressable
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            paddingHorizontal: 14,
-            paddingVertical: 7,
-            backgroundColor: tk.text,
-            borderRadius: 20,
-          }}
+          className="flex-row items-center gap-[6px] px-[14px] py-[7px] bg-text rounded-full"
         >
-          <Plus size={14} color={tk.bg} strokeWidth={2.5} />
-          <Text style={{ fontSize: 13, fontFamily: 'Geist-SemiBold', color: tk.bg }}>New</Text>
+          <Plus size={14} className="text-bg" strokeWidth={2.5} />
+          <Text className="text-[13px] font-geist-semibold text-bg">New</Text>
         </Pressable>
       </View>
 
-      <View style={{ paddingHorizontal: 20 }}>
-        <Text style={{ fontSize: 28, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -0.8, marginBottom: 4 }}>
+      <View className="px-5">
+        <Text className="text-[28px] font-geist-bold text-text -tracking-[0.8px] mb-1">
           Categories
         </Text>
-        <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3, marginBottom: 24 }}>
+        <Text className="text-[13px] font-geist text-text3 mb-6">
           {categories.length} categories · drag to reorder
         </Text>
 
-        <View style={{ backgroundColor: tk.surface, borderRadius: 20, borderWidth: 1, borderColor: tk.border, overflow: 'hidden' }}>
+        <View className="bg-surface rounded-[20px] border border-border overflow-hidden">
           {categories.map((cat, i) => (
             <Animated.View key={cat.id} entering={FadeInDown.delay(i * 40).duration(200)}>
               <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingVertical: 12,
-                  paddingHorizontal: 14,
-                  borderBottomWidth: i < categories.length - 1 ? 1 : 0,
-                  borderBottomColor: tk.border,
-                  gap: 10,
-                }}
+                className={`flex-row items-center py-3 px-[14px] gap-[10px] ${i < categories.length - 1 ? 'border-b border-border' : ''}`}
               >
-                <GripVertical size={16} color={tk.text3} strokeWidth={2} />
+                <GripVertical size={16} className="text-text3" strokeWidth={2} />
                 <CatChip icon={cat.icon} color={cat.color} softColor={cat.softColor} size={36} radius={10} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontFamily: 'Geist-SemiBold', color: tk.text }}>{cat.name}</Text>
-                  <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3, marginTop: 1 }}>
+                <View className="flex-1">
+                  <Text className="text-[14px] font-geist-semibold text-text">{cat.name}</Text>
+                  <Text className="text-[12px] font-geist text-text3 mt-[1px]">
                     {cat.budget ? `${formatAmountShort(cat.budget)}/mo` : 'No budget'} · {txCounts[cat.id] ?? 0} txns
                   </Text>
                 </View>
                 <Pressable
-                  style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: 8,
-                    backgroundColor: tk.surface2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  className="w-[30px] h-[30px] rounded-lg bg-surface2 items-center justify-center"
                 >
-                  <Pencil size={13} color={tk.text3} strokeWidth={2} />
+                  <Pencil size={13} className="text-text3" strokeWidth={2} />
                 </Pressable>
               </View>
             </Animated.View>

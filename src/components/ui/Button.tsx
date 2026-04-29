@@ -27,67 +27,39 @@ export function Button({
 }: ButtonProps) {
   const { tk } = useTheme();
 
-  const getVariantStyle = () => {
-    switch (variant) {
-      case 'primary':
-        return {
-          backgroundColor: disabled ? tk.surface3 : tk.text,
-          borderWidth: 0,
-        };
-      case 'secondary':
-        return {
-          backgroundColor: tk.surface,
-          borderWidth: 1,
-          borderColor: tk.border2,
-        };
-      case 'ghost':
-        return {
-          backgroundColor: 'transparent',
-          borderWidth: 0,
-        };
-      case 'danger':
-        return {
-          backgroundColor: tk.negSoft,
-          borderWidth: 0,
-        };
-      default:
-        return {};
-    }
+  const variantClasses = {
+    primary: 'bg-text disabled:bg-surface3',
+    secondary: 'bg-surface border border-border2',
+    ghost: 'bg-transparent',
+    danger: 'bg-neg-soft',
   };
 
-  const getTextStyle = () => {
-    switch (variant) {
-      case 'primary':
-        return { color: disabled ? tk.text3 : tk.bg };
-      case 'secondary':
-        return { color: tk.text2 };
-      case 'ghost':
-        return { color: tk.text2 };
-      case 'danger':
-        return { color: tk.neg };
-      default:
-        return {};
-    }
+  const textClasses = {
+    primary: 'text-bg disabled:text-text3',
+    secondary: 'text-text2',
+    ghost: 'text-text2',
+    danger: 'text-neg',
   };
 
-  const height = size === 'large' ? 56 : size === 'small' ? 40 : 52;
-  const borderRadius = size === 'large' ? 28 : 26;
+  const sizeClasses = {
+    small: 'h-10 rounded-[20px]',
+    normal: 'h-[52px] rounded-[26px]',
+    large: 'h-14 rounded-[28px]',
+  };
+
+  const textSizeClasses = {
+    small: 'text-sm',
+    normal: 'text-[15px]',
+    large: 'text-[15px]',
+  };
 
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
+      className={`${variantClasses[variant]} ${sizeClasses[size]} flex-row items-center justify-center px-5`}
       style={({ pressed }) => [
-        {
-          height,
-          borderRadius,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingHorizontal: 20,
-          opacity: pressed ? 0.85 : 1,
-        },
-        getVariantStyle(),
+        { opacity: pressed ? 0.85 : 1 },
         style,
       ]}
     >
@@ -95,16 +67,10 @@ export function Button({
         <ActivityIndicator color={variant === 'primary' ? tk.bg : tk.text} size="small" />
       ) : (
         <>
-          {icon && <View style={{ marginRight: 8 }}>{icon}</View>}
+          {icon && <View className="mr-2">{icon}</View>}
           <Text
-            style={[
-              {
-                fontSize: size === 'small' ? 14 : 15,
-                fontFamily: 'Geist-SemiBold',
-              },
-              getTextStyle(),
-              textStyle,
-            ]}
+            className={`${textClasses[variant]} ${textSizeClasses[size]} font-geist-semibold`}
+            style={textStyle}
           >
             {label}
           </Text>

@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib';
 
 const TABS = [
-  { name: '/(tabs)/', label: 'Home', Icon: Home },
+  { name: '/(tabs)', label: 'Home', Icon: Home },
   { name: '/(tabs)/wallet', label: 'Wallet', Icon: Wallet },
   { name: '/(tabs)/insights', label: 'Insights', Icon: BarChart2 },
   { name: '/(tabs)/profile', label: 'Profile', Icon: User },
@@ -29,14 +29,13 @@ export function TabBar() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const fabScale = useSharedValue(1);
-  const [fabRotated, setFabRotated] = useState(false);
 
   const fabStyle = useAnimatedStyle(() => ({
     transform: [{ scale: fabScale.value }],
   }));
 
   function isActive(name: string) {
-    if (name === '/(tabs)/') return pathname === '/' || pathname === '/(tabs)';
+    if (name === '/(tabs)') return pathname === '/' || pathname === '/(tabs)';
     return pathname.includes(name.replace('/(tabs)', ''));
   }
 
@@ -56,58 +55,22 @@ export function TabBar() {
 
   return (
     <View
-      style={{
-        position: 'absolute',
-        bottom,
-        left: 16,
-        right: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-      }}
+      className="absolute left-4 right-4 flex-row items-center"
+      style={{ bottom }}
       pointerEvents="box-none"
     >
       {/* Left two tabs */}
-      <View
-        style={{
-          flex: 1,
-          flexDirection: 'row',
-          backgroundColor: tk.surface,
-          borderRadius: 28,
-          paddingVertical: 8,
-          paddingHorizontal: 8,
-          borderWidth: 1,
-          borderColor: tk.border2,
-          shadowColor: '#000',
-          shadowOpacity: 0.08,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 8,
-          marginRight: 10,
-        }}
-      >
+      <View className="flex-1 flex-row bg-surface rounded-[28px] py-2 px-2 border border-border2 shadow-sm shadow-black/10 mr-[10px] elevation-4">
         {TABS.slice(0, 2).map(({ name, label, Icon }) => {
           const active = isActive(name);
           return (
             <Pressable
               key={name}
               onPress={() => handleTabPress(name)}
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: 6,
-                borderRadius: 20,
-                backgroundColor: active ? tk.accentSoft : 'transparent',
-              }}
+              className={`flex-1 items-center py-[6px] rounded-[20px] ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
             >
-              <Icon size={20} color={active ? tk.accent : tk.text3} strokeWidth={2} />
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontFamily: 'Geist-Medium',
-                  color: active ? tk.accent : tk.text3,
-                  marginTop: 2,
-                }}
-              >
+              <Icon size={20} className={active ? 'text-accent' : 'text-text3'} strokeWidth={2} />
+              <Text className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}>
                 {label}
               </Text>
             </Pressable>
@@ -119,66 +82,24 @@ export function TabBar() {
       <Animated.View style={fabStyle}>
         <Pressable
           onPress={handleFabPress}
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 28,
-            backgroundColor: tk.accent,
-            alignItems: 'center',
-            justifyContent: 'center',
-            shadowColor: tk.accent,
-            shadowOpacity: 0.4,
-            shadowRadius: 12,
-            shadowOffset: { width: 0, height: 4 },
-            elevation: 8,
-          }}
+          className="w-14 h-14 rounded-full bg-accent items-center justify-center shadow-lg shadow-accent/40 elevation-8"
         >
-          <Plus size={24} color={tk.accentText} strokeWidth={2.5} />
+          <Plus size={24} className="text-accent-text" strokeWidth={2.5} />
         </Pressable>
       </Animated.View>
 
       {/* Right two tabs */}
-      <View
-        style={{
-          flex: 1,
-          flexDirection: 'row',
-          backgroundColor: tk.surface,
-          borderRadius: 28,
-          paddingVertical: 8,
-          paddingHorizontal: 8,
-          borderWidth: 1,
-          borderColor: tk.border2,
-          shadowColor: '#000',
-          shadowOpacity: 0.08,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 8,
-          marginLeft: 10,
-        }}
-      >
+      <View className="flex-1 flex-row bg-surface rounded-[28px] py-2 px-2 border border-border2 shadow-sm shadow-black/10 ml-[10px] elevation-4">
         {TABS.slice(2).map(({ name, label, Icon }) => {
           const active = isActive(name);
           return (
             <Pressable
               key={name}
               onPress={() => handleTabPress(name)}
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: 6,
-                borderRadius: 20,
-                backgroundColor: active ? tk.accentSoft : 'transparent',
-              }}
+              className={`flex-1 items-center py-[6px] rounded-[20px] ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
             >
-              <Icon size={20} color={active ? tk.accent : tk.text3} strokeWidth={2} />
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontFamily: 'Geist-Medium',
-                  color: active ? tk.accent : tk.text3,
-                  marginTop: 2,
-                }}
-              >
+              <Icon size={20} className={active ? 'text-accent' : 'text-text3'} strokeWidth={2} />
+              <Text className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}>
                 {label}
               </Text>
             </Pressable>

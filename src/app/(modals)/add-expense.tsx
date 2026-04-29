@@ -48,37 +48,37 @@ export default function AddExpense() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tk.bg }} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14 }}>
+      <View className="flex-row items-center px-5 py-[14px]">
         <Pressable
           onPress={() => router.back()}
-          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: tk.surface2, alignItems: 'center', justifyContent: 'center' }}
+          className="w-9 h-9 rounded-full bg-surface2 items-center justify-center"
         >
-          <X size={16} color={tk.text2} strokeWidth={2} />
+          <X size={16} className="text-text2" strokeWidth={2} />
         </Pressable>
-        <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontFamily: 'Geist-SemiBold', color: tk.text }}>
+        <Text className="flex-1 text-center text-[16px] font-geist-semibold text-text">
           New expense
         </Text>
-        <View style={{ width: 36 }} />
+        <View className="w-9" />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
         {/* Amount area */}
-        <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-          <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', color: tk.text3, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 8 }}>
+        <View className="items-center py-6">
+          <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-2">
             Amount
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-            <Text style={{ fontSize: 28, fontFamily: 'GeistMono-Regular', color: tk.text2, lineHeight: 70, marginBottom: 4 }}>₦</Text>
-            <Text style={{ fontSize: 64, fontFamily: 'GeistMono-Bold', color: tk.text, letterSpacing: -3, lineHeight: 72 }}>
+          <View className="flex-row items-end">
+            <Text className="text-[28px] font-geist-mono text-text2 leading-[70px] mb-1">₦</Text>
+            <Text className="text-[64px] font-geist-mono-bold text-text -tracking-[3px] leading-[72px]">
               {displayAmount}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          <View className="flex-row gap-2 mt-3">
             {QUICK_CHIPS.map((chip) => (
-              <View key={chip} style={{ paddingHorizontal: 14, paddingVertical: 6, backgroundColor: tk.surface2, borderRadius: 20 }}>
-                <Text style={{ fontSize: 13, fontFamily: 'Geist-Medium', color: tk.text2 }}>{chip}</Text>
+              <View key={chip} className="px-[14px] py-[6px] bg-surface2 rounded-full">
+                <Text className="text-[13px] font-geist-medium text-text2">{chip}</Text>
               </View>
             ))}
           </View>
@@ -92,22 +92,22 @@ export default function AddExpense() {
         />
 
         {/* Fields card */}
-        <View style={{ backgroundColor: tk.surface, borderRadius: 18, borderWidth: 1, borderColor: tk.border, marginBottom: 20, marginTop: 20 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: tk.border, gap: 10 }}>
-            <StickyNote size={16} color={tk.text3} strokeWidth={2} />
-            <Text style={{ flex: 1, fontSize: 15, fontFamily: 'Geist-Regular', color: note ? tk.text : tk.text3 }}>
+        <View className="bg-surface rounded-[18px] border border-border mb-5 mt-5">
+          <View className="flex-row items-center p-[14px] border-b border-border gap-[10px]">
+            <StickyNote size={16} className="text-text3" strokeWidth={2} />
+            <Text className={`flex-1 text-[15px] font-geist ${note ? 'text-text' : 'text-text3'}`}>
               {note || 'Add a note'}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: tk.border, gap: 10 }}>
-            <Calendar size={16} color={tk.text3} strokeWidth={2} />
-            <Text style={{ flex: 1, fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text }}>
+          <View className="flex-row items-center p-[14px] border-b border-border gap-[10px]">
+            <Calendar size={16} className="text-text3" strokeWidth={2} />
+            <Text className="flex-1 text-[15px] font-geist text-text">
               Today, {new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 14, gap: 10 }}>
-            <RepeatIcon size={16} color={tk.text3} strokeWidth={2} />
-            <Text style={{ flex: 1, fontSize: 15, fontFamily: 'Geist-Regular', color: tk.text }}>
+          <View className="flex-row items-center p-[14px] gap-[10px]">
+            <RepeatIcon size={16} className="text-text3" strokeWidth={2} />
+            <Text className="flex-1 text-[15px] font-geist text-text">
               Repeat monthly
             </Text>
             <Toggle value={recurring} onValueChange={setRecurring} />

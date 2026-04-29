@@ -31,60 +31,48 @@ export function StepShell({
   const { tk } = useTheme();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tk.bg }}>
+    <SafeAreaView className="flex-1 bg-bg">
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
+      <View className="flex-row items-center px-5 pt-2 pb-4">
         {showBack ? (
           <Pressable
             onPress={() => router.back()}
-            style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+            className="w-10 h-10 items-center justify-center"
           >
-            <ArrowLeft size={20} color={tk.text} strokeWidth={2} />
+            <ArrowLeft size={20} className="text-text" strokeWidth={2} />
           </Pressable>
         ) : (
-          <View style={{ width: 40 }} />
+          <View className="w-10" />
         )}
-        <Text style={{ flex: 1, textAlign: 'center', fontSize: 11, fontFamily: 'Geist-SemiBold', letterSpacing: 1, color: tk.text3, textTransform: 'uppercase' }}>
+        <Text className="flex-1 text-center text-[11px] font-geist-semibold tracking-[1px] text-text3 uppercase">
           STEP {step} OF {total}
         </Text>
-        <View style={{ width: 40 }} />
+        <View className="w-10" />
       </View>
 
       {/* Progress bar */}
-      <View style={{ flexDirection: 'row', paddingHorizontal: 20, gap: 6, marginBottom: 24 }}>
+      <View className="flex-row px-5 gap-[6px] mb-6">
         {Array.from({ length: total }).map((_, i) => (
           <View
             key={i}
-            style={{
-              flex: 1,
-              height: 3,
-              borderRadius: 2,
-              backgroundColor: i < step ? tk.text : tk.surface3,
-            }}
+            className={`flex-1 h-[3px] rounded-full ${i < step ? 'bg-text' : 'bg-surface3'}`}
           />
         ))}
       </View>
 
       {/* Content */}
-      <View style={{ flex: 1, paddingHorizontal: 20 }}>
+      <View className="flex-1 px-5">
         {children}
       </View>
 
       {/* CTA */}
-      <View style={{ paddingHorizontal: 20, paddingBottom: 24, gap: 12 }}>
+      <View className="px-5 pb-6 gap-3">
         {secondaryLabel && (
           <Pressable
             onPress={onSecondary}
-            style={{
-              height: 52,
-              borderRadius: 26,
-              borderWidth: 1,
-              borderColor: tk.border2,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className="h-[52px] rounded-full border border-border2 items-center justify-center"
           >
-            <Text style={{ fontSize: 15, fontFamily: 'Geist-Medium', color: tk.text2 }}>
+            <Text className="text-[15px] font-geist-medium text-text2">
               {secondaryLabel}
             </Text>
           </Pressable>
@@ -92,16 +80,9 @@ export function StepShell({
         <Pressable
           onPress={onCta}
           disabled={ctaDisabled}
-          style={({ pressed }) => ({
-            height: 56,
-            borderRadius: 28,
-            backgroundColor: ctaDisabled ? tk.surface3 : tk.text,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: pressed ? 0.85 : 1,
-          })}
+          className={`h-14 rounded-full items-center justify-center active:opacity-85 ${ctaDisabled ? 'bg-surface3' : 'bg-text'}`}
         >
-          <Text style={{ fontSize: 16, fontFamily: 'Geist-SemiBold', color: ctaDisabled ? tk.text3 : tk.bg }}>
+          <Text className={`text-[16px] font-geist-semibold ${ctaDisabled ? 'text-text3' : 'text-bg'}`}>
             {ctaLabel}
           </Text>
         </Pressable>

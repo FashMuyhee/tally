@@ -25,27 +25,19 @@ export function Toggle({ value, onValueChange }: ToggleProps) {
     transform: [{ translateX: translateX.value }],
   }));
 
-  const trackBg = value ? tk.accent : tk.surface3;
+  const trackBg = value ? 'var(--color-accent)' : 'var(--color-surface3)';
+  const thumbBg = value ? 'var(--color-accent-text)' : 'var(--color-text2)';
 
   return (
     <Pressable
       onPress={() => onValueChange(!value)}
-      style={{
-        width: 44,
-        height: 26,
-        borderRadius: 13,
-        backgroundColor: trackBg,
-        justifyContent: 'center',
-      }}
+      className="w-11 h-[26px] rounded-[13px] justify-center"
+      style={{ backgroundColor: trackBg }}
     >
       <Animated.View
+        className="w-5 h-5 rounded-full"
         style={[
-          {
-            width: 20,
-            height: 20,
-            borderRadius: 10,
-            backgroundColor: value ? tk.accentText : tk.text2,
-          },
+          { backgroundColor: thumbBg },
           thumbStyle,
         ]}
       />

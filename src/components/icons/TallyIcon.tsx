@@ -12,21 +12,17 @@ export function TallyIcon({ size = 56 }: TallyIconProps) {
 
   return (
     <View
+      className="bg-text items-center justify-center"
       style={{
         width: size,
         height: size,
         borderRadius: radius,
-        backgroundColor: tk.text,
-        alignItems: 'center',
-        justifyContent: 'center',
       }}
     >
       <Text
+        className="text-bg font-geist-bold -tracking-[1px]"
         style={{
-          color: tk.bg,
           fontSize: size * 0.43,
-          fontFamily: 'Geist-Bold',
-          letterSpacing: -1,
           lineHeight: size * 0.5,
         }}
       >

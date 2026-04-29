@@ -54,91 +54,73 @@ const NOTIFICATIONS = [
   },
 ];
 
-function getColors(type: string, tk: ReturnType<typeof useTheme>['tk']) {
-  switch (type) {
-    case 'warn': return { bg: tk.warnSoft, icon: tk.warn };
-    case 'pos': return { bg: tk.posSoft, icon: tk.pos };
-    default: return { bg: tk.accentSoft, icon: tk.accent };
-  }
+function NotificationItem({ n, index }: { n: typeof NOTIFICATIONS[0], index: number }) {
+  const IconComp = n.icon;
+  
+  // Map types to tailwind classes
+  const colorMap = {
+    warn: { bg: 'bg-warn-soft', icon: 'text-warn' },
+    pos: { bg: 'bg-pos-soft', icon: 'text-pos' },
+    info: { bg: 'bg-accent-soft', icon: 'text-accent' },
+  };
+  const theme = colorMap[n.type as keyof typeof colorMap] || colorMap.info;
+
+  return (
+    <Animated.View entering={FadeInDown.delay(index * 50).duration(250)}>
+      <View className="bg-surface rounded-[18px] p-4 border border-border flex-row gap-3">
+        <View className={`w-[38px] h-[38px] rounded-xl items-center justify-center shrink-0 ${theme.bg}`}>
+          <IconComp size={18} className={theme.icon} strokeWidth={2} />
+        </View>
+        <View className="flex-1">
+          <View className="flex-row items-center mb-[3px]">
+            <Text className="flex-1 text-[14px] font-geist-semibold text-text">
+              {n.title}
+            </Text>
+            {n.unread && (
+              <View className="w-[7px] h-[7px] rounded-full bg-accent ml-2" />
+            )}
+          </View>
+          <Text className="text-[11px] font-geist text-text3 mb-[6px]">
+            {n.time}
+          </Text>
+          <Text className="text-[13px] font-geist text-text2 leading-[18px]">
+            {n.body}
+          </Text>
+        </View>
+      </View>
+    </Animated.View>
+  );
 }
 
 export default function Notifications() {
-  const { tk } = useTheme();
-
   return (
     <Screen scroll padBottom={40}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
+      <View className="flex-row items-center px-5 pt-2 pb-4">
         <Pressable
           onPress={() => router.back()}
-          style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+          className="w-10 h-10 items-center justify-center"
         >
-          <ArrowLeft size={20} color={tk.text} strokeWidth={2} />
+          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
-        <View style={{ flex: 1 }} />
+        <View className="flex-1" />
         <Pressable>
-          <Text style={{ fontSize: 13, fontFamily: 'Geist-Medium', color: tk.accent }}>Mark all read</Text>
+          <Text className="text-[13px] font-geist-medium text-accent">Mark all read</Text>
         </Pressable>
       </View>
 
-      <View style={{ paddingHorizontal: 20 }}>
-        <Text style={{ fontSize: 28, fontFamily: 'Geist-Bold', color: tk.text, letterSpacing: -0.8, marginBottom: 4 }}>
+      <View className="px-5">
+        <Text className="text-[28px] font-geist-bold text-text -tracking-[0.8px] mb-1">
           Notifications
         </Text>
-        <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3, marginBottom: 24 }}>
+        <Text className="text-[13px] font-geist text-text3 mb-6">
           5 new · this week
         </Text>
 
-        <View style={{ gap: 10 }}>
-          {NOTIFICATIONS.map((n, i) => {
-            const colors = getColors(n.type, tk);
-            const IconComp = n.icon;
-            return (
-              <Animated.View key={n.id} entering={FadeInDown.delay(i * 50).duration(250)}>
-                <View
-                  style={{
-                    backgroundColor: tk.surface,
-                    borderRadius: 18,
-                    padding: 16,
-                    borderWidth: 1,
-                    borderColor: tk.border,
-                    flexDirection: 'row',
-                    gap: 12,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: 12,
-                      backgroundColor: colors.bg,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <IconComp size={18} color={colors.icon} strokeWidth={2} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 3 }}>
-                      <Text style={{ flex: 1, fontSize: 14, fontFamily: 'Geist-SemiBold', color: tk.text }}>
-                        {n.title}
-                      </Text>
-                      {n.unread && (
-                        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: tk.accent, marginLeft: 8 }} />
-                      )}
-                    </View>
-                    <Text style={{ fontSize: 11, fontFamily: 'Geist-Regular', color: tk.text3, marginBottom: 6 }}>
-                      {n.time}
-                    </Text>
-                    <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text2, lineHeight: 18 }}>
-                      {n.body}
-                    </Text>
-                  </View>
-                </View>
-              </Animated.View>
-            );
-          })}
+        <View className="gap-[10px]">
+          {NOTIFICATIONS.map((n, i) => (
+            <NotificationItem key={n.id} n={n} index={i} />
+          ))}
         </View>
       </View>
     </Screen>

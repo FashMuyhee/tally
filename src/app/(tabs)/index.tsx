@@ -49,7 +49,7 @@ export default function Dashboard() {
   const recentTxs = transactions.slice(0, 4);
 
   return (
-    <View style={{ flex: 1, backgroundColor: tk.bg }}>
+    <View className="flex-1 bg-bg">
       <Screen scroll padBottom={120}>
         <PageHeader
           title={name}
@@ -61,17 +61,8 @@ export default function Dashboard() {
           }}
           leftAction={{
             icon: () => (
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 14,
-                  backgroundColor: tk.surface3,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontSize: 16, fontFamily: 'Geist-Bold', color: tk.text }}>
+              <View className="w-10 h-10 rounded-[14px] bg-surface3 items-center justify-center">
+                <Text className="text-[16px] font-geist-bold text-text">
                   {initial}
                 </Text>
               </View>
@@ -80,7 +71,7 @@ export default function Dashboard() {
           }}
         />
 
-        <View style={{ paddingHorizontal: 16, gap: 16 }}>
+        <View className="px-4 gap-4">
           <BalanceCard
             balance={totalBalance}
             income={totalIncome}
@@ -92,24 +83,24 @@ export default function Dashboard() {
           {/* Budget progress card */}
           <Animated.View entering={FadeInRight.delay(150).duration(300)}>
             <Card padding={20}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <Text style={{ fontSize: 11, fontFamily: 'Geist-SemiBold', letterSpacing: 0.8, color: tk.text3, textTransform: 'uppercase' }}>
+              <View className="flex-row justify-between items-center mb-3">
+                <Text className="text-[11px] font-geist-semibold tracking-[0.8px] text-text3 uppercase">
                   April Budget
                 </Text>
-                <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3 }}>3 days left</Text>
+                <Text className="text-[12px] font-geist text-text3">3 days left</Text>
               </View>
-              <Text style={{ fontSize: 28, fontFamily: 'GeistMono-Bold', color: tk.text, letterSpacing: -1.5, marginBottom: 4 }}>
+              <Text className="text-[28px] font-geist-mono-bold text-text -tracking-[1.5px] mb-1">
                 {formatAmountShort(budgetRemaining, symbol)}
               </Text>
-              <Text style={{ fontSize: 13, fontFamily: 'Geist-Regular', color: tk.text3, marginBottom: 12 }}>
+              <Text className="text-[13px] font-geist text-text3 mb-3">
                 of {formatAmountShort(totalBudget, symbol)} left
               </Text>
-              <Progress value={budgetUsed} color={budgetUsed > 0.9 ? tk.neg : tk.accent} height={8} />
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-                <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+              <Progress value={budgetUsed} color={budgetUsed > 0.9 ? 'var(--color-neg)' : 'var(--color-accent)'} height={8} />
+              <View className="flex-row justify-between mt-2">
+                <Text className="text-[12px] font-geist text-text3">
                   {Math.round(budgetUsed * 100)}% used
                 </Text>
-                <Text style={{ fontSize: 12, fontFamily: 'Geist-Medium', color: tk.pos }}>
+                <Text className="text-[12px] font-geist-medium text-pos">
                   ✓ On track
                 </Text>
               </View>
@@ -123,22 +114,19 @@ export default function Dashboard() {
               {topCategories.map((cat, i) => (
                 <View
                   key={cat.id}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    padding: 14,
-                    borderBottomWidth: i < topCategories.length - 1 ? 1 : 0,
-                    borderBottomColor: tk.border,
-                  }}
+                  className={`flex-row items-center p-[14px] ${i < topCategories.length - 1 ? 'border-b border-border' : ''}`}
                 >
                   <CatChip icon={cat.icon} color={cat.color} softColor={cat.softColor} size={36} radius={10} />
-                  <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={{ fontSize: 14, fontFamily: 'Geist-SemiBold', color: tk.text, marginBottom: 4 }}>{cat.name}</Text>
-                    <View style={{ height: 4, backgroundColor: tk.surface3, borderRadius: 2 }}>
-                      <View style={{ height: 4, width: `${Math.round(cat.pct * 100)}%`, backgroundColor: cat.color, borderRadius: 2 }} />
+                  <View className="flex-1 ml-[10px]">
+                    <Text className="text-[14px] font-geist-semibold text-text mb-1">{cat.name}</Text>
+                    <View className="h-1 bg-surface3 rounded-[2px]">
+                      <View 
+                        className="h-1 rounded-[2px]" 
+                        style={{ width: `${Math.round(cat.pct * 100)}%`, backgroundColor: cat.color }} 
+                      />
                     </View>
                   </View>
-                  <Text style={{ fontSize: 13, fontFamily: 'GeistMono-SemiBold', color: tk.text, marginLeft: 12 }}>
+                  <Text className="text-[13px] font-geist-mono-semibold text-text ml-3">
                     {formatAmountShort(cat.spent, symbol)}
                   </Text>
                 </View>
@@ -151,8 +139,8 @@ export default function Dashboard() {
             <SectionHeader title="Recent Activity" action="See all" onAction={() => router.push('/(tabs)/wallet' as never)} />
             <Card padding={0}>
               {recentTxs.length === 0 ? (
-                <View style={{ padding: 24, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 14, fontFamily: 'Geist-Regular', color: tk.text3 }}>No transactions yet</Text>
+                <View className="p-6 items-center">
+                  <Text className="text-[14px] font-geist text-text3">No transactions yet</Text>
                 </View>
               ) : (
                 recentTxs.map((tx, i) => (

@@ -38,9 +38,15 @@ function Bar({ value, maxValue, index, color, trackColor, height }: {
   const animStyle = useAnimatedStyle(() => ({ height: barHeight.value }));
 
   return (
-    <View style={{ height, justifyContent: 'flex-end', alignItems: 'center' }}>
-      <View style={{ width: 28, height, backgroundColor: trackColor, borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' }}>
-        <Animated.View style={[{ width: 28, backgroundColor: color, borderRadius: 6 }, animStyle]} />
+    <View className="items-center justify-end" style={{ height }}>
+      <View
+        className="w-7 rounded-md justify-end overflow-hidden"
+        style={{ height, backgroundColor: trackColor }}
+      >
+        <Animated.View
+          className="w-7 rounded-md"
+          style={[{ backgroundColor: color }, animStyle]}
+        />
       </View>
     </View>
   );
@@ -54,27 +60,27 @@ export function BarChart({ data, height = 120, symbol = '₦' }: BarChartProps) 
   return (
     <View>
       {activeItem && (
-        <View style={{ alignItems: 'center', marginBottom: 12 }}>
-          <Text style={{ fontSize: 12, fontFamily: 'Geist-Medium', color: tk.text3 }}>
+        <View className="items-center mb-3">
+          <Text className="text-[12px] font-geist-medium text-text3">
             {activeItem.label}
           </Text>
-          <Text style={{ fontSize: 16, fontFamily: 'GeistMono-SemiBold', color: tk.text, marginTop: 2 }}>
+          <Text className="text-[16px] font-geist-mono-semibold text-text mt-[2px]">
             {formatAmountShort(activeItem.value, symbol)}
           </Text>
         </View>
       )}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+      <View className="flex-row justify-between items-end">
         {data.map((item, i) => (
-          <View key={item.label} style={{ alignItems: 'center', gap: 6 }}>
+          <View key={item.label} className="items-center gap-[6px]">
             <Bar
               value={item.value}
               maxValue={maxValue}
               index={i}
-              color={item.active ? tk.accent : tk.surface3}
-              trackColor={tk.surface2}
+              color={item.active ? 'var(--color-accent)' : 'var(--color-surface3)'}
+              trackColor="var(--color-surface2)"
               height={height}
             />
-            <Text style={{ fontSize: 10, fontFamily: 'Geist-Medium', color: tk.text3 }}>
+            <Text className="text-[10px] font-geist-medium text-text3">
               {item.label}
             </Text>
           </View>

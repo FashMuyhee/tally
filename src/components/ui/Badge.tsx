@@ -9,35 +9,14 @@ interface BadgeProps {
   style?: ViewStyle;
 }
 
-export function Badge({ label, icon: Icon, style }: BadgeProps) {
-  const { tk } = useTheme();
-
+export function Badge({ label, icon: Icon, className, style }: BadgeProps & { className?: string }) {
   return (
     <View
-      style={[
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          alignSelf: 'flex-start',
-          backgroundColor: tk.surface2,
-          borderRadius: 20,
-          paddingHorizontal: 12,
-          paddingVertical: 6,
-          gap: 6,
-        },
-        style,
-      ]}
+      className={`flex-row items-center self-start bg-surface2 rounded-full px-3 py-[6px] gap-[6px] ${className}`}
+      style={style}
     >
-      {Icon && <Icon size={12} color={tk.text3} strokeWidth={2.5} />}
-      <Text
-        style={{
-          fontSize: 11,
-          fontFamily: 'Geist-SemiBold',
-          color: tk.text3,
-          letterSpacing: 0.5,
-          textTransform: 'uppercase',
-        }}
-      >
+      {Icon && <Icon size={12} className="text-text3" strokeWidth={2.5} />}
+      <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.5px]">
         {label}
       </Text>
     </View>

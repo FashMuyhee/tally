@@ -41,13 +41,12 @@ export function CatChip({ icon, color, softColor, size = 40, radius = 12 }: CatC
 
   return (
     <View
+      className="items-center justify-center"
       style={{
         width: size,
         height: size,
         borderRadius: radius,
         backgroundColor: softColor,
-        alignItems: 'center',
-        justifyContent: 'center',
       }}
     >
       <IconComp size={iconSize} color={color} strokeWidth={2} />

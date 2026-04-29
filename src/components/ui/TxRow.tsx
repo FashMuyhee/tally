@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { formatAmount, formatTime, useTheme } from '@/lib';
-import { CatChip } from '@/components/ui'
+import { CatChip } from './CatChip';
 
 interface TxRowProps {
   id: string;
@@ -31,23 +31,13 @@ export function TxRow({
   isRecurring,
   showBorder = true,
 }: TxRowProps) {
-  const { tk } = useTheme();
   const isIncome = type === 'income';
-  const amountColor = isIncome ? tk.pos : tk.text;
   const prefix = isIncome ? '+' : '-';
 
   return (
     <Pressable
       onPress={() => router.push(`/(modals)/transaction/${id}` as never)}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        borderBottomWidth: showBorder ? 1 : 0,
-        borderBottomColor: tk.border,
-        backgroundColor: pressed ? tk.surface2 : 'transparent',
-      })}
+      className={`flex-row items-center py-3 px-4 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`}
     >
       <CatChip
         icon={categoryIcon}
@@ -56,15 +46,15 @@ export function TxRow({
         size={40}
         radius={12}
       />
-      <View style={{ flex: 1, marginLeft: 12 }}>
-        <Text style={{ fontSize: 15, fontFamily: 'Geist-SemiBold', color: tk.text }} numberOfLines={1}>
+      <View className="flex-1 ml-3">
+        <Text className="text-[15px] font-geist-semibold text-text" numberOfLines={1}>
           {merchant}
         </Text>
-        <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3, marginTop: 1 }}>
+        <Text className="text-[12px] font-geist text-text3 mt-[1px]">
           {categoryName}{time ? ` · ${formatTime(time)}` : ''}{isRecurring ? ' · Recurring' : ''}
         </Text>
       </View>
-      <Text style={{ fontSize: 15, fontFamily: 'GeistMono-SemiBold', color: amountColor, letterSpacing: -0.5 }}>
+      <Text className={`text-[15px] font-geist-mono-semibold ${isIncome ? 'text-pos' : 'text-text'} -tracking-[0.5px]`}>
         {prefix}{formatAmount(amount)}
       </Text>
     </Pressable>

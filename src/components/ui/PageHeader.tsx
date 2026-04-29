@@ -31,48 +31,26 @@ export function PageHeader({
 
   return (
     <View
-      style={[
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: 20,
-          paddingTop: 8,
-          paddingBottom: 16,
-        },
-        style,
-      ]}
+      className="flex-row items-center px-5 pt-2 pb-4"
+      style={style}
     >
       {leftAction && (
         <Pressable
           onPress={leftAction.onPress}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            borderWidth: 1,
-            borderColor: tk.border,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginRight: 12,
-          }}
+          className="w-10 h-10 rounded-full border border-border items-center justify-center mr-3"
         >
-          <leftAction.icon size={18} color={tk.text2} strokeWidth={2} />
+          <leftAction.icon size={18} className="text-text2" strokeWidth={2} />
         </Pressable>
       )}
 
-      <View style={{ flex: 1 }}>
+      <View className="flex-1">
         {subtitle && (
-          <Text style={{ fontSize: 12, fontFamily: 'Geist-Regular', color: tk.text3 }}>
+          <Text className="text-[12px] font-geist text-text3">
             {subtitle}
           </Text>
         )}
         <Text
-          style={{
-            fontSize: large ? 32 : 16,
-            fontFamily: large ? 'Geist-Bold' : 'Geist-SemiBold',
-            color: tk.text,
-            letterSpacing: large ? -1 : 0,
-          }}
+          className={`${large ? 'text-[32px] font-geist-bold -tracking-[1px]' : 'text-[16px] font-geist-semibold'} text-text`}
         >
           {title}
         </Text>
@@ -81,29 +59,11 @@ export function PageHeader({
       {rightAction && (
         <Pressable
           onPress={rightAction.onPress}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            borderWidth: 1,
-            borderColor: tk.border,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          className="w-10 h-10 rounded-full border border-border items-center justify-center"
         >
-          <rightAction.icon size={18} color={tk.text2} strokeWidth={2} />
+          <rightAction.icon size={18} className="text-text2" strokeWidth={2} />
           {rightAction.badge && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 8,
-                right: 8,
-                width: 7,
-                height: 7,
-                borderRadius: 4,
-                backgroundColor: tk.accent,
-              }}
-            />
+            <View className="absolute top-2 right-2 w-[7px] h-[7px] rounded-full bg-accent" />
           )}
         </Pressable>
       )}

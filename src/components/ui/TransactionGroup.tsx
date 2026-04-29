@@ -23,29 +23,13 @@ export function TransactionGroup({
     .reduce((sum, t) => sum + (t.amount || 0), 0);
 
   return (
-    <View style={{ marginBottom: 20 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 8,
-          paddingHorizontal: 4,
-        }}
-      >
-        <Text
-          style={{
-            fontSize: 11,
-            fontFamily: 'Geist-SemiBold',
-            color: tk.text3,
-            textTransform: 'uppercase',
-            letterSpacing: 0.8,
-          }}
-        >
+    <View className="mb-5">
+      <View className="flex-row justify-between items-center mb-2 px-1">
+        <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px]">
           {formatDate(date)}
         </Text>
         {dayTotal > 0 && (
-          <Text style={{ fontSize: 13, fontFamily: 'GeistMono-SemiBold', color: tk.text3 }}>
+          <Text className="text-[13px] font-geist-mono-semibold text-text3">
             -{currencySymbol}{dayTotal.toLocaleString('en-NG')}
           </Text>
         )}
