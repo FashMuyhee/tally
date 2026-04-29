@@ -43,6 +43,7 @@ export default function OnboardingName() {
         placeholder="Your name"
         placeholderTextColor={tk.text3}
         cursorColor={tk.accent}
+        selectionColor={tk.accent}
         autoFocus
         returnKeyType="done"
         onSubmitEditing={handleContinue}

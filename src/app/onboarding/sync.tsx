@@ -1,26 +1,22 @@
 import { router } from 'expo-router';
 import {
   CheckIcon as Check,
-  CloudIcon as Cloud,
   LockIcon as Lock,
   RefreshCwIcon as RefreshCw,
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { StepShell } from '@/features/onboarding/components';
 import { getUser, updateUser } from '@/db/queries';
-import { haptics, useTheme } from '@/lib';
+import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
-
-const SYNC_OPTIONS = [
-  { id: 'icloud', label: 'iCloud Drive', icon: Cloud },
-  { id: 'gdrive', label: 'Google Drive', icon: Cloud },
-] as const;
+import { SYNC_OPTIONS } from '@/features/profile/constants';
 
 export default function OnboardingSync() {
-  const { tk } = useTheme();
   const setUser = useAppStore((s) => s.setUser);
-  const [selected, setSelected] = useState<'icloud' | 'gdrive'>('icloud');
+  const [selected, setSelected] = useState<'icloud' | 'gdrive'>(
+    Platform.select({ android: 'gdrive', ios: 'gdrive', default: 'gdrive' }),
+  );
   const [saving, setSaving] = useState(false);
 
   async function completeOnboarding(withSync: boolean) {
@@ -65,7 +61,10 @@ export default function OnboardingSync() {
           return (
             <Pressable
               key={opt.id}
-              onPress={() => { haptics.select(); setSelected(opt.id); }}
+              onPress={() => {
+                haptics.select();
+                setSelected(opt.id);
+              }}
               className={`flex-row items-center p-4 rounded-2xl border-[1.5px] ${active ? 'border-text bg-surface' : 'border-border bg-surface2'}`}
             >
               <IconComp size={20} className={active ? 'text-text' : 'text-text3'} strokeWidth={2} />
