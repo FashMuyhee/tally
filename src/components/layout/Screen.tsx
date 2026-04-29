@@ -31,6 +31,7 @@ export function Screen({
   const content = scroll ? (
     <ScrollView
       showsVerticalScrollIndicator={false}
+      className="bg-bg h-screen"
       contentContainerStyle={[{ paddingBottom: padBottom }, contentStyle]}
     >
       {children}

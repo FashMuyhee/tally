@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { View, useColorScheme } from 'react-native';
+import { StatusBar, View, useColorScheme } from 'react-native';
 import { vars } from 'nativewind';
 import { DARK, LIGHT, ThemeTokens } from './tokens';
 import { useAppStore } from '@/stores';
@@ -61,6 +61,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         style={[{ flex: 1 }, buildCssVars(tk)]}
         className={`will-change-variable ${isDark ? 'dark' : ''}`}
       >
+        <StatusBar
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={tk.bg}
+        />
         {children}
       </View>
     </ThemeContext.Provider>
