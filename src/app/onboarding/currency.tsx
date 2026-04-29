@@ -2,21 +2,33 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { CurrencyOption, StepShell } from '@/features/onboarding/components';
+import { updateUser } from '@/db/queries';
+import { haptics } from '@/lib';
+import { CURRENCIES } from '@/features/profile/constants';
 
-const CURRENCIES = [
-  { code: 'NGN', symbol: '₦', name: 'Nigerian Naira' },
-  { code: 'USD', symbol: '$', name: 'US Dollar' },
-  { code: 'EUR', symbol: '€', name: 'Euro' },
-  { code: 'GBP', symbol: '£', name: 'British Pound' },
-  { code: 'GHS', symbol: '₵', name: 'Ghanaian Cedi' },
-  { code: 'KES', symbol: 'KSh', name: 'Kenyan Shilling' },
-];
+
 
 export default function OnboardingCurrency() {
   const [selected, setSelected] = useState('NGN');
+  const [saving, setSaving] = useState(false);
+
+  async function handleContinue() {
+    if (saving) return;
+    setSaving(true);
+    const cur = CURRENCIES.find((c) => c.code === selected)!;
+    await updateUser({ currency: cur.code, currencySymbol: cur.symbol });
+    haptics.tap();
+    router.push('/onboarding/sync');
+    setSaving(false);
+  }
 
   return (
-    <StepShell step={2} ctaLabel="Continue →" onCta={() => router.push('/onboarding/sync')}>
+    <StepShell
+      step={2}
+      ctaLabel="Continue →"
+      onCta={handleContinue}
+      ctaDisabled={saving}
+    >
       <Text className="text-[32px] font-geist-bold text-text tracking-[-1px] mb-2">
         Pick your currency.
       </Text>

@@ -4,7 +4,7 @@ import { LucideIcon } from 'lucide-nativewind';
 
 interface BadgeProps {
   label: string;
-  icon?: LucideIcon;
+  icon?: LucideIcon | any;
   className?: string;
   style?: ViewStyle;
 }

@@ -8,8 +8,8 @@ import {
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { StepShell } from '@/features/onboarding/components';
-import { updateUser } from '@/db/queries';
-import { useTheme } from '@/lib';
+import { getUser, updateUser } from '@/db/queries';
+import { haptics, useTheme } from '@/lib';
 import { useAppStore } from '@/stores';
 
 const SYNC_OPTIONS = [
@@ -19,16 +19,22 @@ const SYNC_OPTIONS = [
 
 export default function OnboardingSync() {
   const { tk } = useTheme();
-  const [selected, setSelected] = useState<'icloud' | 'gdrive'>('icloud');
   const setUser = useAppStore((s) => s.setUser);
+  const [selected, setSelected] = useState<'icloud' | 'gdrive'>('icloud');
+  const [saving, setSaving] = useState(false);
 
-  async function finish() {
-    await updateUser({ onboardingComplete: true, syncProvider: selected, syncEnabled: true });
-    router.replace('/(tabs)');
-  }
-
-  async function skip() {
-    await updateUser({ onboardingComplete: true });
+  async function completeOnboarding(withSync: boolean) {
+    if (saving) return;
+    setSaving(true);
+    await updateUser({
+      onboardingComplete: true,
+      ...(withSync && { syncProvider: selected, syncEnabled: true }),
+    });
+    // Load the fully-populated user into the store so the rest of the app
+    // immediately has the name and currency the user just entered.
+    const user = await getUser();
+    setUser(user);
+    haptics.success();
     router.replace('/(tabs)');
   }
 
@@ -36,16 +42,16 @@ export default function OnboardingSync() {
     <StepShell
       step={3}
       ctaLabel="Finish setup →"
-      onCta={finish}
+      onCta={() => completeOnboarding(true)}
+      ctaDisabled={saving}
       secondaryLabel="Skip — keep local only"
-      onSecondary={skip}
+      onSecondary={() => completeOnboarding(false)}
     >
-      {/* Icon */}
       <View className="w-14 h-14 rounded-2xl bg-accent-soft items-center justify-center mb-6">
         <RefreshCw size={24} className="text-accent" strokeWidth={2} />
       </View>
 
-      <Text className="text-[32px] font-geist-bold text-text -tracking-[1px] mb-2">
+      <Text className="text-[32px] font-geist-bold text-text tracking-[-1px] mb-2">
         Backup & sync.
       </Text>
       <Text className="text-[15px] font-geist text-text2 mb-8 leading-[22px]">
@@ -59,7 +65,7 @@ export default function OnboardingSync() {
           return (
             <Pressable
               key={opt.id}
-              onPress={() => setSelected(opt.id)}
+              onPress={() => { haptics.select(); setSelected(opt.id); }}
               className={`flex-row items-center p-4 rounded-2xl border-[1.5px] ${active ? 'border-text bg-surface' : 'border-border bg-surface2'}`}
             >
               <IconComp size={20} className={active ? 'text-text' : 'text-text3'} strokeWidth={2} />
@@ -76,7 +82,6 @@ export default function OnboardingSync() {
         })}
       </View>
 
-      {/* Encryption note */}
       <View className="flex-row items-center gap-2">
         <Lock size={13} className="text-text3" strokeWidth={2} />
         <Text className="text-[12px] font-geist text-text3 flex-1">

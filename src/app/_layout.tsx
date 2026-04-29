@@ -6,8 +6,10 @@ import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { initDatabase } from '@/db';
+import { getUser } from '@/db/queries';
 import { seedDatabase } from '@/db/seed';
 import { ThemeProvider } from '@/lib';
+import { useAppStore } from '@/stores';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,6 +19,7 @@ SplashScreen.preventAutoHideAsync();
  * global providers (Theme, Navigation, Gesture Handler).
  */
 export default function RootLayout() {
+  const setUser = useAppStore((s) => s.setUser);
   const [dbReady, setDbReady] = useState(false);
   const [fontsLoaded] = useFonts({
     'Geist-Regular': require('../../assets/fonts/Geist-Regular.ttf'),
@@ -32,6 +35,9 @@ export default function RootLayout() {
     async function setup() {
       await initDatabase();
       await seedDatabase();
+      // Hydrate store so every screen has the user's name + currency immediately.
+      const user = await getUser();
+      setUser(user);
       setDbReady(true);
     }
     setup();
