@@ -7,7 +7,7 @@ import { TallyIcon } from '@/components/icons';
 
 export default function Welcome() {
   return (
-    <StyledSafeAreaView className="flex-1 bg-bg">
+    <StyledSafeAreaView>
       <View className="flex-1 px-6 pt-8">
         {/* Logo */}
         <Animated.View entering={FadeInDown.delay(0).duration(300)}>
@@ -25,7 +25,7 @@ export default function Welcome() {
             className="absolute top-[10%] left-[5%] bg-surface rounded-2xl p-3.5 border border-border shadow-sm shadow-black/5 min-w-[160px]"
           >
             <Text className="text-[12px] font-geist-medium text-text3">Groceries</Text>
-            <Text className="text-[18px] font-geist-mono-bold text-text mt-[2px] -tracking-[1px]">
+            <Text className="text-[18px] font-geist-mono-bold text-text mt-[2px] tracking-[-1px]">
               ₦14,200
             </Text>
             <View className="h-1 bg-surface3 rounded-full mt-2">
@@ -39,7 +39,7 @@ export default function Welcome() {
             className="absolute bottom-[12%] right-[2%] bg-surface rounded-2xl p-3.5 border border-border shadow-sm shadow-black/5 min-w-[160px]"
           >
             <Text className="text-[12px] font-geist-medium text-text3">Saved this month</Text>
-            <Text className="text-[18px] font-geist-mono-bold text-pos mt-[2px] -tracking-[1px]">
+            <Text className="text-[18px] font-geist-mono-bold text-pos mt-[2px] tracking-[-1px]">
               +₦84,300
             </Text>
           </Animated.View>
@@ -55,7 +55,7 @@ export default function Welcome() {
 
         {/* Copy */}
         <Animated.View entering={FadeInDown.delay(150).duration(400)} className="mb-8">
-          <Text className="text-[40px] font-geist-bold text-text -tracking-[1.6px] leading-[46px] mb-3">
+          <Text className="text-[40px] font-geist-bold text-text tracking-[-1.6px] leading-[46px] mb-3">
             {'Money,\nmade quiet.'}
           </Text>
           <Text className="text-[15px] font-geist text-text2 leading-[22px]">

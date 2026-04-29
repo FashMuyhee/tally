@@ -1,8 +1,16 @@
+import { cn } from '@/lib';
+import { styled } from 'nativewind';
 import React from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaView, SafeAreaViewProps } from 'react-native-safe-area-context';
 
 type Edge = 'top' | 'bottom' | 'left' | 'right';
+
+/**
+ * A Tailwind-compatible version of SafeAreaView from react-native-safe-area-context.
+ * Enables the use of `className` for styling safe area boundaries.
+ */
+export const NWSafeAreaView = styled(SafeAreaView);
 
 interface StyledSafeAreaViewProps extends SafeAreaViewProps {
   className?: string;
@@ -27,8 +35,8 @@ export function StyledSafeAreaView({
   })();
 
   return (
-    <SafeAreaView edges={resolvedEdges} {...rest}>
+    <NWSafeAreaView edges={resolvedEdges} className={cn('flex-1 bg-bg', rest.className)} {...rest}>
       {children}
-    </SafeAreaView>
+    </NWSafeAreaView>
   );
 }

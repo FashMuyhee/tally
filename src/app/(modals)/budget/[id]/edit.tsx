@@ -34,7 +34,7 @@ export default function EditBudget() {
   const dailyAvg = amount / 30;
 
   return (
-    <StyledSafeAreaView className="flex-1 bg-bg" noTopEdgeAndroid>
+    <StyledSafeAreaView noTopEdgeAndroid>
       {/* Header */}
       <View className="flex-row items-center px-5 py-[14px]">
         <Pressable

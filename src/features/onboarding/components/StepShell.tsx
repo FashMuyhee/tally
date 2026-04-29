@@ -30,11 +30,14 @@ export function StepShell({
   showBack = true,
 }: StepShellProps) {
   return (
-    <StyledSafeAreaView className="flex-1 bg-bg">
+    <StyledSafeAreaView>
       <View className="flex-row items-center px-5 pt-2 pb-4">
         {showBack ? (
           <Pressable
-            onPress={() => { haptics.tap(); router.back(); }}
+            onPress={() => {
+              haptics.tap();
+              router.back();
+            }}
             className="w-10 h-10 items-center justify-center"
           >
             <ArrowLeft size={20} className="text-text" strokeWidth={2} />
@@ -62,18 +65,28 @@ export function StepShell({
       <View className="px-5 pb-6 gap-3">
         {secondaryLabel && (
           <Pressable
-            onPress={() => { haptics.tap(); onSecondary?.(); }}
+            onPress={() => {
+              haptics.tap();
+              onSecondary?.();
+            }}
             className="h-[52px] rounded-full border border-border2 items-center justify-center"
           >
             <Text className="text-[15px] font-geist-medium text-text2">{secondaryLabel}</Text>
           </Pressable>
         )}
         <Pressable
-          onPress={() => { if (!ctaDisabled) { haptics.tap(); onCta(); } }}
+          onPress={() => {
+            if (!ctaDisabled) {
+              haptics.tap();
+              onCta();
+            }
+          }}
           disabled={ctaDisabled}
           className={`h-14 rounded-full items-center justify-center active:opacity-85 ${ctaDisabled ? 'bg-surface3' : 'bg-text'}`}
         >
-          <Text className={`text-[16px] font-geist-semibold ${ctaDisabled ? 'text-text3' : 'text-bg'}`}>
+          <Text
+            className={`text-[16px] font-geist-semibold ${ctaDisabled ? 'text-text3' : 'text-bg'}`}
+          >
             {ctaLabel}
           </Text>
         </Pressable>

@@ -33,14 +33,14 @@ export default function AddExpense() {
   const categories = SAMPLE.categories.filter((c) => c.type === 'expense');
 
   return (
-    <StyledSafeAreaView className="flex-1 bg-bg" noTopEdgeAndroid>
+    <StyledSafeAreaView  noTopEdgeAndroid>
       <View className="flex-row items-center px-5 py-[14px]">
         <Pressable
           onPress={() => {
             haptics.tap();
             router.back();
           }}
-          className="w-9 h-9 rounded-full bg-surface2 items-center justify-center"
+          className="w-9 h-9 rounded-full bg-surface3 items-center justify-center"
         >
           <X size={16} className="text-text2" strokeWidth={2} />
         </Pressable>
@@ -50,7 +50,7 @@ export default function AddExpense() {
         <View className="w-9" />
       </View>
 
-      <View className="px-5 pb-safe-offset-3 flex-1">
+      <View className="px-5 pb-safe-offset-3">
         <ScrollView
           ref={scrollRef}
           showsVerticalScrollIndicator={false}
