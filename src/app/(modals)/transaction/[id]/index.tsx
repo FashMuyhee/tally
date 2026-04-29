@@ -8,9 +8,11 @@ import {
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { Text } from 'react-native';
+import { toast } from 'react-native-pretty-toast';
 import { Screen } from '@/components/layout';
 import { deleteTransaction, getTransaction, TransactionWithCategory } from '@/db/queries';
 import { haptics } from '@/lib';
+import { useAppStore } from '@/stores';
 import {
   ReceiptCard,
   TransactionHero,
@@ -19,6 +21,7 @@ import {
 
 export default function TransactionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const [tx, setTx] = useState<TransactionWithCategory | null>(null);
 
   useEffect(() => {
@@ -36,10 +39,17 @@ export default function TransactionDetail() {
         onPress: async () => {
           haptics.error();
           await deleteTransaction(tx!.id);
+          bumpMutation();
+          toast.success('Transaction deleted');
           router.back();
         },
       },
     ]);
+  }
+
+  function handleEdit() {
+    haptics.tap();
+    router.push(`/(modals)/transaction/${id}/edit` as never);
   }
 
   const metaRows = [
@@ -57,13 +67,13 @@ export default function TransactionDetail() {
             haptics.tap();
             router.back();
           }}
-          className="w-10 bg-surface2 rounded-[10px]  h-10 items-center justify-center"
+          className="w-10 bg-surface2 rounded-[10px] h-10 items-center justify-center"
         >
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
         <View className="flex-1" />
         <Pressable
-          onPress={() => haptics.tap()}
+          onPress={handleEdit}
           className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center"
         >
           <Pencil size={15} className="text-text2" strokeWidth={2} />

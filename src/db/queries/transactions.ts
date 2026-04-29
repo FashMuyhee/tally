@@ -79,3 +79,20 @@ export async function insertTransaction(data: {
 export async function deleteTransaction(id: string) {
   await db.delete(transactions).where(eq(transactions.id, id));
 }
+
+export async function updateTransaction(
+  id: string,
+  data: {
+    type?: string;
+    amount?: number;
+    categoryId?: string;
+    merchant?: string;
+    note?: string | null;
+    date?: string;
+    time?: string | null;
+    isRecurring?: boolean;
+    recurringPeriod?: string | null;
+  }
+) {
+  await db.update(transactions).set(data).where(eq(transactions.id, id));
+}
