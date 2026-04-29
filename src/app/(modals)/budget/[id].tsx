@@ -105,7 +105,7 @@ export default function BudgetDetail() {
           </Svg>
           <View className="absolute inset-0 items-center justify-center">
             <Text className="text-[13px] font-geist text-text3 mb-1">Spent</Text>
-            <Text className="text-[32px] font-geist-mono-bold text-text -tracking-[1.5px]">
+            <Text className="text-[32px] font-geist-mono-bold text-text tracking-[-1.5px]">
               {formatAmountShort(spent)}
             </Text>
             <Text className="text-[13px] font-geist text-text3 mt-[2px]">

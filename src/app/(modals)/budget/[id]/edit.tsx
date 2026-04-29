@@ -71,7 +71,7 @@ export default function EditBudget() {
           </Text>
           <View className="flex-row items-end">
             <Text className="text-[28px] font-geist-mono text-text2 leading-[70px] mb-1">₦</Text>
-            <Text className="text-[64px] font-geist-mono-bold text-text -tracking-[3px] leading-[72px]">
+            <Text className="text-[64px] font-geist-mono-bold text-text tracking-[-3px] leading-[72px]">
               {amount.toLocaleString('en-NG')}
             </Text>
           </View>
@@ -88,7 +88,7 @@ export default function EditBudget() {
               style={{ width: `${sliderPct * 100}%` }}
             />
             <View
-              className="absolute w-5 h-5 rounded-full bg-surface border-2 border-text -ml-[10px] shadow-sm shadow-black/15"
+              className="absolute w-5 h-5 rounded-full bg-surface border-2 border-text ml-[-10px] shadow-sm shadow-black/15"
               style={{
                 left: `${sliderPct * 100}%`,
                 top: -7,

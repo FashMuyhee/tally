@@ -67,10 +67,10 @@ export default function TransactionDetail() {
             size={64}
             radius={20}
           />
-          <Text className="text-[22px] font-geist-bold text-text -tracking-[0.5px]">
+          <Text className="text-[22px] font-geist-bold text-text tracking-[-0.5px]">
             {tx.merchant}
           </Text>
-          <Text className={`text-[52px] font-geist-mono-bold -tracking-[2.4px] ${amountClass}`}>
+          <Text className={`text-[52px] font-geist-mono-bold tracking-[-2.4px] ${amountClass}`}>
             {prefix}
             {formatAmount(tx.amount)}
           </Text>

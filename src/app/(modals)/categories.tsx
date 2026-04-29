@@ -31,7 +31,7 @@ export default function CategoriesModal() {
       </View>
 
       <View className="px-5">
-        <Text className="text-[28px] font-geist-bold text-text -tracking-[0.8px] mb-1">
+        <Text className="text-[28px] font-geist-bold text-text tracking-[-0.8px] mb-1">
           Categories
         </Text>
         <Text className="text-[13px] font-geist text-text3 mb-6">
@@ -54,7 +54,7 @@ export default function CategoriesModal() {
                 />
                 <View className="flex-1">
                   <Text className="text-[14px] font-geist-semibold text-text">{cat.name}</Text>
-                  <Text className="text-[12px] font-geist text-text3 mt-[1px]">
+                  <Text className="text-[12px] font-geist text-text3 mt-[px]"> 
                     {cat.budget ? `${formatAmountShort(cat.budget)}/mo` : 'No budget'} ·{' '}
                     {txCounts[cat.id] ?? 0} txns
                   </Text>

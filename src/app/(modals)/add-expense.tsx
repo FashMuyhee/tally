@@ -74,7 +74,7 @@ export default function AddExpense() {
           </Text>
           <View className="flex-row items-end">
             <Text className="text-[28px] font-geist-mono text-text2 leading-[70px] mb-1">₦</Text>
-            <Text className="text-[64px] font-geist-mono-bold text-text -tracking-[3px] leading-[72px]">
+            <Text className="text-[64px] font-geist-mono-bold text-text tracking-[-3px] leading-[72px]">
               {displayAmount}
             </Text>
           </View>
