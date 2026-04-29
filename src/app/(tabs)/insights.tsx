@@ -61,14 +61,14 @@ export default function Insights() {
                     key={p}
                     onPress={() => setActivePeriod(p)}
                     className={cn(
-                      'flex-1 py-2 rounded-[10px] items-center',
+                      'flex-1 py-2 rounded-[10px] items-center will-change-variable',
                       active && 'bg-surface shadow-sm shadow-black/5 elevation-2',
                       !active && 'bg-transparent',
                     )}
                   >
                     <Text
                       className={cn(
-                        'text-[13px]',
+                        'text-[13px] will-change-variable',
                         active ? 'font-geist-semibold text-text' : 'font-geist text-text3',
                       )}
                     >

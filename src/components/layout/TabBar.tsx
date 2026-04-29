@@ -61,11 +61,11 @@ export function TabBar() {
             <Pressable
               key={name}
               onPress={() => handleTabPress(name)}
-              className={`flex-1 items-center py-[6px] rounded-[20px] ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
+              className={`flex-1 items-center py-[6px] rounded-[20px] will-change-variable ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
             >
               <Icon size={20} className={active ? 'text-accent' : 'text-text3'} strokeWidth={2} />
               <Text
-                className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}
+                className={`text-[10px] font-geist-medium will-change-variable ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}
               >
                 {label}
               </Text>
