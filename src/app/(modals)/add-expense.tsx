@@ -7,19 +7,11 @@ import {
   XIcon as X,
 } from 'lucide-nativewind';
 import React, { useCallback, useRef, useState } from 'react';
-import {
-  Keyboard,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { AppSwitch, Button, CategoryGrid, Numpad } from '@/components/ui';
 import { insertTransaction } from '@/db/queries';
 import { haptics, useTheme, SAMPLE } from '@/lib';
+import { StyledSafeAreaView } from '@/components';
 
 export default function AddExpense() {
   const { tk } = useTheme();
@@ -99,7 +91,7 @@ export default function AddExpense() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
+    <StyledSafeAreaView className="flex-1 bg-bg" edges={['top']}>
       {/* Header */}
       <View className="flex-row items-center px-5 py-[14px]">
         <Pressable
@@ -113,115 +105,110 @@ export default function AddExpense() {
         </Text>
         <View className="w-9" />
       </View>
-
-      <ScrollView
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
-      >
-        {/* Amount display */}
-        <View className="items-center py-5">
-          <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-2">
-            Amount
-          </Text>
-          {/* Show the live expression while building, resolved amount otherwise */}
-          {expression.length > 0 && (
-            <Text className="text-[14px] font-geist-mono text-text3 mb-1">{expression}</Text>
-          )}
-          <View className="flex-row items-end">
-            <Text className="text-[28px] font-geist-mono text-text2 leading-[66px] mb-1">₦</Text>
-            <Text className="text-[60px] font-geist-mono-bold text-text tracking-[-3px] leading-[68px]">
-              {displayAmount}
+      <View className="px-5 pb-safe flex-1">
+        <ScrollView
+          ref={scrollRef}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: 40 }}
+        >
+          {/* Amount display */}
+          <View className="items-center py-5">
+            <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-2">
+              Amount
             </Text>
-          </View>
-        </View>
-
-        {/* Category picker */}
-        <CategoryGrid
-          categories={categories}
-          selectedId={selectedCat}
-          onSelect={handleCategorySelect}
-        />
-
-        {/* Fields card */}
-        <View className="bg-surface rounded-[18px] border border-border mb-5 mt-5">
-          {/* Note input */}
-          <Pressable
-            onPress={() => {
-              setNoteActive(true);
-              // Scroll down so keyboard doesn't obscure the field
-              setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
-            }}
-            className="flex-row items-center p-[14px] border-b border-border gap-[10px]"
-          >
-            <StickyNote size={16} className="text-text3" strokeWidth={2} />
-            {noteActive ? (
-              <TextInput
-                autoFocus
-                value={note}
-                onChangeText={setNote}
-                onBlur={() => setNoteActive(false)}
-                placeholder="Add a note…"
-                placeholderTextColor={tk.text3}
-                returnKeyType="done"
-                onSubmitEditing={() => {
-                  Keyboard.dismiss();
-                  setNoteActive(false);
-                }}
-                className="flex-1 text-[15px] font-geist text-text p-0"
-                style={{ color: tk.text }}
-              />
-            ) : (
-              <Text className={`flex-1 text-[15px] font-geist ${note ? 'text-text' : 'text-text3'}`}>
-                {note || 'Add a note…'}
-              </Text>
+            {/* Show the live expression while building, resolved amount otherwise */}
+            {expression.length > 0 && (
+              <Text className="text-[14px] font-geist-mono text-text3 mb-1">{expression}</Text>
             )}
-          </Pressable>
-
-          {/* Date / time row */}
-          <Pressable
-            onPress={() => {
-              Keyboard.dismiss();
-              // On Android show date picker immediately; iOS uses inline sheet
-              setShowDatePicker(true);
-            }}
-            className="flex-row items-center p-[14px] border-b border-border gap-[10px]"
-          >
-            <Calendar size={16} className="text-text3" strokeWidth={2} />
-            <Text className="flex-1 text-[15px] font-geist text-text">
-              {formattedDate}
-            </Text>
-            {/* Tapping the time separately */}
-            <Pressable
-              onPress={(e) => {
-                e.stopPropagation();
-                Keyboard.dismiss();
-                setShowTimePicker(true);
-              }}
-            >
-              <Text className="text-[15px] font-geist-medium text-accent">{formattedTime}</Text>
-            </Pressable>
-          </Pressable>
-
-          {/* Recurring toggle */}
-          <View className="flex-row items-center p-[14px] gap-[10px]">
-            <RepeatIcon size={16} className="text-text3" strokeWidth={2} />
-            <Text className="flex-1 text-[15px] font-geist text-text">Repeat monthly</Text>
-            <AppSwitch value={recurring} onValueChange={setRecurring} />
+            <View className="flex-row items-end">
+              <Text className="text-[28px] font-geist-mono text-text2 leading-[66px] mb-1">₦</Text>
+              <Text className="text-[60px] font-geist-mono-bold text-text tracking-[-3px] leading-[68px]">
+                {displayAmount}
+              </Text>
+            </View>
           </View>
-        </View>
 
-        {/* Calculator numpad */}
-        <Numpad
-          expression={expression}
-          onExpressionChange={setExpression}
-          onValue={setAmount}
-        />
+          {/* Category picker */}
+          <CategoryGrid
+            categories={categories}
+            selectedId={selectedCat}
+            onSelect={handleCategorySelect}
+          />
 
+          {/* Calculator numpad */}
+          <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
+
+          {/* Fields card */}
+          <View className="bg-surface rounded-[18px] border border-border mb-5 mt-5">
+            {/* Note input */}
+            <Pressable
+              onPress={() => {
+                setNoteActive(true);
+                // Scroll down so keyboard doesn't obscure the field
+                setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
+              }}
+              className="flex-row items-center p-[14px] border-b border-border gap-[10px]"
+            >
+              <StickyNote size={16} className="text-text3" strokeWidth={2} />
+              {noteActive ? (
+                <TextInput
+                  autoFocus
+                  value={note}
+                  onChangeText={setNote}
+                  onBlur={() => setNoteActive(false)}
+                  placeholder="Add a note…"
+                  placeholderTextColor={tk.text3}
+                  returnKeyType="done"
+                  onSubmitEditing={() => {
+                    Keyboard.dismiss();
+                    setNoteActive(false);
+                  }}
+                  className="flex-1 text-[15px] font-geist text-text p-0"
+                  style={{ color: tk.text }}
+                />
+              ) : (
+                <Text
+                  className={`flex-1 text-[15px] font-geist ${note ? 'text-text' : 'text-text3'}`}
+                >
+                  {note || 'Add a note…'}
+                </Text>
+              )}
+            </Pressable>
+
+            {/* Date / time row */}
+            <Pressable
+              onPress={() => {
+                Keyboard.dismiss();
+                // On Android show date picker immediately; iOS uses inline sheet
+                setShowDatePicker(true);
+              }}
+              className="flex-row items-center p-[14px] border-b border-border gap-[10px]"
+            >
+              <Calendar size={16} className="text-text3" strokeWidth={2} />
+              <Text className="flex-1 text-[15px] font-geist text-text">{formattedDate}</Text>
+              {/* Tapping the time separately */}
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation();
+                  Keyboard.dismiss();
+                  setShowTimePicker(true);
+                }}
+              >
+                <Text className="text-[15px] font-geist-medium text-accent">{formattedTime}</Text>
+              </Pressable>
+            </Pressable>
+
+            {/* Recurring toggle */}
+            <View className="flex-row items-center p-[14px] gap-[10px]">
+              <RepeatIcon size={16} className="text-text3" strokeWidth={2} />
+              <Text className="flex-1 text-[15px] font-geist text-text">Repeat monthly</Text>
+              <AppSwitch value={recurring} onValueChange={setRecurring} />
+            </View>
+          </View>
+        </ScrollView>
         <Button label="Add expense →" onPress={handleSave} size="large" />
-      </ScrollView>
-
+      </View>
       {/* Date pickers — rendered outside ScrollView to avoid layout issues */}
       {showDatePicker && (
         <DateTimePicker
@@ -240,6 +227,6 @@ export default function AddExpense() {
           onChange={handleTimeChange}
         />
       )}
-    </SafeAreaView>
+    </StyledSafeAreaView>
   );
 }

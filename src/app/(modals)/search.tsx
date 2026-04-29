@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { SearchIcon as Search, XIcon as X } from 'lucide-nativewind';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, FilterChip, SectionHeader, TxRow } from '@/components/ui';
 import { getTransactions, TransactionWithCategory } from '@/db/queries';
 import { useTheme } from '@/lib';
+import { StyledSafeAreaView } from '@/components';
 
 const RECENT_SEARCHES = ['Bolt', 'Netflix', 'Shoprite', 'IKEDC', 'Uber'];
 const PERIODS = ['7d', '30d', 'All'] as const;
@@ -32,7 +32,7 @@ export default function SearchModal() {
   const totalAmount = results.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
+    <StyledSafeAreaView className="flex-1 bg-bg" edges={['top']}>
       {/* Search bar */}
       <View className="flex-row items-center px-4 py-3 gap-[10px]">
         <View
@@ -132,6 +132,6 @@ export default function SearchModal() {
           </View>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </StyledSafeAreaView>
   );
 }
