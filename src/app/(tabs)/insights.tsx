@@ -5,7 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Screen, TabBar } from '@/components/layout';
 import { Card, SectionHeader } from '@/components/ui';
 import { BarChart, DonutChart } from '@/components/charts';
-import { useTheme, SAMPLE, formatAmountShort } from '@/lib';
+import { useTheme, SAMPLE, formatAmountShort, cn } from '@/lib';
 
 const PERIODS = ['Week', 'Month', 'Year', 'All'] as const;
 type Period = (typeof PERIODS)[number];
@@ -60,10 +60,17 @@ export default function Insights() {
                   <Pressable
                     key={p}
                     onPress={() => setActivePeriod(p)}
-                    className={`flex-1 py-2 rounded-[10px] items-center ${active ? 'bg-surface shadow-sm shadow-black/5 elevation-2' : 'bg-transparent'}`}
+                    className={cn(
+                      'flex-1 py-2 rounded-[10px] items-center',
+                      active && 'bg-surface shadow-sm shadow-black/5 elevation-2',
+                      !active && 'bg-transparent',
+                    )}
                   >
                     <Text
-                      className={`text-[13px] ${active ? 'font-geist-semibold text-text' : 'font-geist text-text3'}`}
+                      className={cn(
+                        'text-[13px]',
+                        active ? 'font-geist-semibold text-text' : 'font-geist text-text3',
+                      )}
                     >
                       {p}
                     </Text>
