@@ -31,6 +31,7 @@ export function SettingsRow({
   return (
     <Pressable
       onPress={onPress}
+      disabled={isToggle}
       className={`flex-row items-center py-[13px] px-4 active:bg-surface2 ${last ? '' : 'border-b border-border'}`}
     >
       <View className="w-8 h-8 rounded-lg bg-surface2 items-center justify-center mr-3">

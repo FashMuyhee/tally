@@ -22,7 +22,7 @@ export function AppSwitch({ value, onValueChange, disabled }: AppSwitchProps) {
       Host: React.ComponentType<{ style?: object; children: React.ReactNode }>;
       Switch: React.ComponentType<{
         value: boolean;
-        onValueChange: (v: boolean) => void;
+        onCheckedChange: (v: boolean) => void;
         disabled?: boolean;
         colors?: {
           checkedTrackColor?: string;
@@ -37,7 +37,7 @@ export function AppSwitch({ value, onValueChange, disabled }: AppSwitchProps) {
       <Host style={{ height: 32, width: 52 }}>
         <JCSwitch
           value={value}
-          onValueChange={onValueChange}
+          onCheckedChange={onValueChange}
           disabled={disabled}
           colors={{
             checkedTrackColor: tk.accent,
