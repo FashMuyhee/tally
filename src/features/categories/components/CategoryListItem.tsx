@@ -20,10 +20,9 @@ type Props = {
 export function CategoryListItem({ icon, color, softColor, name, budget, txCount, showBorder, enterDelay, onEdit }: Props) {
   return (
     <Animated.View entering={FadeInDown.delay(enterDelay).duration(200)}>
-      <View className={`flex-row items-center py-3 px-[14px] gap-[10px] ${showBorder ? 'border-b border-border' : ''}`}>
-        <GripVertical size={16} className="text-text3" strokeWidth={2} />
+      <View className={`flex-row items-center py-5 px-[14px] gap-[10px] ${showBorder ? 'border-b border-border' : ''}`}>
         <CatChip icon={icon} color={color} softColor={softColor} size={36} radius={10} />
-        <View className="flex-1">
+        <View className="flex-1 gap-y-1">
           <Text className="text-[14px] font-geist-semibold text-text">{name}</Text>
           <Text className="text-[12px] font-geist text-text3">
             {budget ? `${formatAmountShort(budget)}/mo` : 'No budget'} · {txCount} txns
