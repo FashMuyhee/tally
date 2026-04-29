@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { User } from '../db/schema';
+import { TransactionType } from '../lib/enums';
 
 // Intentionally flat store — no slices — the surface area is small enough not to need them.
 
 type Theme = 'light' | 'dark' | 'system';
-type TransactionFilter = 'all' | 'expense' | 'income';
+type TransactionFilter = 'all' | TransactionType.Expense | TransactionType.Income;
 type InsightsPeriod = 'week' | 'month' | 'year' | 'all';
 
 interface AppStore {

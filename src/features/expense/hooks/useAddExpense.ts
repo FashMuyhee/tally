@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { insertTransaction } from '@/db/queries';
-import { haptics } from '@/lib';
+import { haptics, TransactionType } from '@/lib';
 
 export function useAddExpense() {
   const scrollRef = useRef<ScrollView>(null);
@@ -34,7 +34,7 @@ export function useAddExpense() {
     try {
       await insertTransaction({
         id: `tx_${Date.now()}`,
-        type: 'expense',
+        type: TransactionType.Expense,
         amount: num,
         categoryId: selectedCat,
         merchant: merchant.trim() || 'New expense',

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { FilterChip } from '@/components/ui';
-import { haptics } from '@/lib';
+import { haptics, TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 
 export function TransactionFilters() {
@@ -15,10 +15,10 @@ export function TransactionFilters() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}
       >
-        {(['all', 'expense', 'income'] as const).map((f) => (
+        {(['all', TransactionType.Expense, TransactionType.Income] as const).map((f) => (
           <FilterChip
             key={f}
-            label={f === 'all' ? 'All' : f === 'expense' ? 'Expenses' : 'Income'}
+            label={f === 'all' ? 'All' : f === TransactionType.Expense ? 'Expenses' : 'Income'}
             active={filter === f}
             onPress={() => {
               haptics.select();

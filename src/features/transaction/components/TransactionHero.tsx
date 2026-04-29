@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { CatChip } from '@/components/ui';
-import { formatAmount, formatDate, formatTime } from '@/lib';
+import { formatAmount, formatDate, formatTime, TransactionType } from '@/lib';
 
 type Props = {
   icon: string;
@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function TransactionHero({ icon, color, softColor, merchant, amount, type, date, time }: Props) {
-  const isIncome = type === 'income';
+  const isIncome = type === TransactionType.Income;
   const amountClass = isIncome ? 'text-pos' : 'text-text';
   const prefix = isIncome ? '+' : '-';
 

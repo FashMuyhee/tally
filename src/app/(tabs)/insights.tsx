@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Screen, TabBar } from '@/components/layout';
-import { SAMPLE, formatAmountShort } from '@/lib';
+import { SAMPLE, formatAmountShort, CategoryType } from '@/lib';
 import {
   CategoryBreakdownCard,
   InsightCard,
@@ -35,7 +35,7 @@ export default function Insights() {
   const spent = SAMPLE.spent;
 
   const catSegments = SAMPLE.categories
-    .filter((c) => c.type === 'expense' && c.budget)
+    .filter((c) => c.type === CategoryType.Expense && c.budget)
     .slice(0, 5)
     .map((c) => ({ value: c.budget ?? 0, color: c.color, name: c.name }));
 

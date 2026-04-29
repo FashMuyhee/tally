@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Card, FilterChip, SectionHeader, TxRow } from '@/components/ui';
 import { getTransactions, TransactionWithCategory } from '@/db/queries';
-import { useTheme } from '@/lib';
+import { useTheme, TransactionType } from '@/lib';
 import { StyledSafeAreaView } from '@/components';
 
 const RECENT_SEARCHES = ['Bolt', 'Netflix', 'Shoprite', 'IKEDC', 'Uber'];
@@ -29,7 +29,7 @@ export default function SearchModal() {
     );
   }, [query, transactions]);
 
-  const totalAmount = results.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const totalAmount = results.filter((t) => t.type === TransactionType.Expense).reduce((s, t) => s + t.amount, 0);
 
   return (
     <StyledSafeAreaView noTopEdgeAndroid>

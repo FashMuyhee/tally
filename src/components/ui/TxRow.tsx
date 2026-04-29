@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { cn, formatAmount, formatTime, haptics } from '@/lib';
+import { cn, formatAmount, formatTime, haptics, TransactionType } from '@/lib';
 import { CatChip } from './CatChip';
 
 interface TxRowProps {
@@ -35,7 +35,7 @@ export function TxRow({
   isRecurring,
   showBorder = true,
 }: TxRowProps) {
-  const isIncome = type === 'income';
+  const isIncome = type === TransactionType.Income;
   const prefix = isIncome ? '+' : '-';
 
   return (
