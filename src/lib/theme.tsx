@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { View, useColorScheme } from 'react-native';
+import { Appearance, View, useColorScheme } from 'react-native';
 import { vars } from 'nativewind';
 import { DARK, LIGHT, ThemeTokens } from './tokens';
 import { useAppStore } from '@/stores';
@@ -51,6 +51,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const isDark = theme === 'dark' ? true : theme === 'light' ? false : systemScheme === 'dark';
   const tk = isDark ? DARK : LIGHT;
+
+  React.useEffect(() => {
+    Appearance.setColorScheme(isDark ? 'dark' : 'light');
+  }, [isDark]);
 
   return (
     <ThemeContext.Provider value={{ tk, isDark }}>

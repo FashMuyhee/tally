@@ -17,7 +17,7 @@ import {
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { Screen, TabBar } from '@/components/layout';
+import { Screen } from '@/components/layout';
 import { haptics, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
 import { SettingsRow, SettingsSection, UserCard } from '@/features/profile/components';
