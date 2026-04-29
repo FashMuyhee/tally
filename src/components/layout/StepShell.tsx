@@ -62,9 +62,7 @@ export function StepShell({
       </View>
 
       {/* Content */}
-      <View className="flex-1 px-5">
-        {children}
-      </View>
+      <View className="flex-1 px-5">{children}</View>
 
       {/* CTA */}
       <View className="px-5 pb-6 gap-3">
@@ -73,9 +71,7 @@ export function StepShell({
             onPress={onSecondary}
             className="h-[52px] rounded-full border border-border2 items-center justify-center"
           >
-            <Text className="text-[15px] font-geist-medium text-text2">
-              {secondaryLabel}
-            </Text>
+            <Text className="text-[15px] font-geist-medium text-text2">{secondaryLabel}</Text>
           </Pressable>
         )}
         <Pressable
@@ -83,7 +79,9 @@ export function StepShell({
           disabled={ctaDisabled}
           className={`h-14 rounded-full items-center justify-center active:opacity-85 ${ctaDisabled ? 'bg-surface3' : 'bg-text'}`}
         >
-          <Text className={`text-[16px] font-geist-semibold ${ctaDisabled ? 'text-text3' : 'text-bg'}`}>
+          <Text
+            className={`text-[16px] font-geist-semibold ${ctaDisabled ? 'text-text3' : 'text-bg'}`}
+          >
             {ctaLabel}
           </Text>
         </Pressable>

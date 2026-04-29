@@ -63,7 +63,10 @@ export default function AddExpense() {
         <View className="w-9" />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+      >
         {/* Amount area */}
         <View className="items-center py-6">
           <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-2">
@@ -85,11 +88,7 @@ export default function AddExpense() {
         </View>
 
         {/* Category grid */}
-        <CategoryGrid
-          categories={categories}
-          selectedId={selectedCat}
-          onSelect={setSelectedCat}
-        />
+        <CategoryGrid categories={categories} selectedId={selectedCat} onSelect={setSelectedCat} />
 
         {/* Fields card */}
         <View className="bg-surface rounded-[18px] border border-border mb-5 mt-5">
@@ -102,14 +101,13 @@ export default function AddExpense() {
           <View className="flex-row items-center p-[14px] border-b border-border gap-[10px]">
             <Calendar size={16} className="text-text3" strokeWidth={2} />
             <Text className="flex-1 text-[15px] font-geist text-text">
-              Today, {new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}
+              Today,{' '}
+              {new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}
             </Text>
           </View>
           <View className="flex-row items-center p-[14px] gap-[10px]">
             <RepeatIcon size={16} className="text-text3" strokeWidth={2} />
-            <Text className="flex-1 text-[15px] font-geist text-text">
-              Repeat monthly
-            </Text>
+            <Text className="flex-1 text-[15px] font-geist text-text">Repeat monthly</Text>
             <Toggle value={recurring} onValueChange={setRecurring} />
           </View>
         </View>

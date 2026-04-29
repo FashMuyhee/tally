@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Filter, Search, Zap } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Screen, TabBar } from '@/components/layout';
 import { FilterChip, PageHeader, TransactionGroup } from '@/components/ui';
 import { useTransactions } from '@/hooks/useTransactions';
@@ -16,10 +16,12 @@ export default function Wallet() {
 
   const filteredGroups = useMemo(() => {
     if (filter === 'all') return groupedByDate;
-    return groupedByDate.map(([date, txs]) => {
-      const filtered = txs.filter((t) => t.type === filter);
-      return [date, filtered] as [string, typeof txs];
-    }).filter(([_, txs]) => txs.length > 0);
+    return groupedByDate
+      .map(([date, txs]) => {
+        const filtered = txs.filter((t) => t.type === filter);
+        return [date, filtered] as [string, typeof txs];
+      })
+      .filter(([_, txs]) => txs.length > 0);
   }, [groupedByDate, filter]);
 
   return (
@@ -34,9 +36,7 @@ export default function Wallet() {
         >
           <Search size={16} className="text-text3" strokeWidth={2} />
           <View className="flex-1">
-            <Text className="text-[15px] font-geist text-text3">
-              Search transactions
-            </Text>
+            <Text className="text-[15px] font-geist text-text3">Search transactions</Text>
           </View>
           <Zap size={16} className="text-accent" strokeWidth={2} />
         </Pressable>
@@ -66,9 +66,7 @@ export default function Wallet() {
         >
           {filteredGroups.length === 0 ? (
             <View className="pt-[60px] items-center">
-              <Text className="text-[15px] font-geist text-text3">
-                No transactions found
-              </Text>
+              <Text className="text-[15px] font-geist text-text3">No transactions found</Text>
             </View>
           ) : (
             filteredGroups.map(([date, txs]) => (

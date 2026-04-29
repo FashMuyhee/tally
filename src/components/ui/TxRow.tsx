@@ -13,7 +13,7 @@ interface TxRowProps {
   categorySoftColor: string;
   amount: number;
   type: string;
-  time?: string | null; 
+  time?: string | null;
   isRecurring?: boolean | null;
   showBorder?: boolean;
 }
@@ -55,11 +55,16 @@ export function TxRow({
           {merchant}
         </Text>
         <Text className="text-[12px] font-geist text-text3 mt-[1px]">
-          {categoryName}{time ? ` · ${formatTime(time)}` : ''}{isRecurring ? ' · Recurring' : ''}
+          {categoryName}
+          {time ? ` · ${formatTime(time)}` : ''}
+          {isRecurring ? ' · Recurring' : ''}
         </Text>
       </View>
-      <Text className={`text-[15px] font-geist-mono-semibold ${isIncome ? 'text-pos' : 'text-text'} -tracking-[0.5px]`}>
-        {prefix}{formatAmount(amount)}
+      <Text
+        className={`text-[15px] font-geist-mono-semibold ${isIncome ? 'text-pos' : 'text-text'} -tracking-[0.5px]`}
+      >
+        {prefix}
+        {formatAmount(amount)}
       </Text>
     </Pressable>
   );

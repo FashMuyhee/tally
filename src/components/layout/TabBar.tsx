@@ -1,19 +1,9 @@
 import { router, usePathname } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import {
-  BarChart2,
-  Home,
-  Plus,
-  User,
-  Wallet,
-} from 'lucide-react-native';
+import { BarChart2, Home, Plus, User, Wallet } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib';
 
@@ -74,7 +64,9 @@ export function TabBar() {
               className={`flex-1 items-center py-[6px] rounded-[20px] ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
             >
               <Icon size={20} className={active ? 'text-accent' : 'text-text3'} strokeWidth={2} />
-              <Text className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}>
+              <Text
+                className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}
+              >
                 {label}
               </Text>
             </Pressable>
@@ -103,7 +95,9 @@ export function TabBar() {
               className={`flex-1 items-center py-[6px] rounded-[20px] ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
             >
               <Icon size={20} className={active ? 'text-accent' : 'text-text3'} strokeWidth={2} />
-              <Text className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}>
+              <Text
+                className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}
+              >
                 {label}
               </Text>
             </Pressable>

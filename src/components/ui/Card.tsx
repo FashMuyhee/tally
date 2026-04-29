@@ -1,6 +1,6 @@
-import React from "react";
-import { View, ViewProps, ViewStyle } from "react-native";
-import { useTheme } from "@/lib";
+import React from 'react';
+import { View, ViewProps, ViewStyle } from 'react-native';
+import { useTheme } from '@/lib';
 
 interface CardProps {
   children: React.ReactNode;
@@ -8,7 +8,7 @@ interface CardProps {
   padding?: number;
   radius?: number;
   noBorder?: boolean;
-  className?: ViewProps["className"];
+  className?: ViewProps['className'];
 }
 
 export function Card({
@@ -27,7 +27,7 @@ export function Card({
           borderRadius: radius,
           padding,
           borderWidth: 1,
-          borderColor: noBorder ? "transparent" : undefined,
+          borderColor: noBorder ? 'transparent' : undefined,
         },
         style,
       ]}

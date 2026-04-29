@@ -5,7 +5,12 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Screen } from '@/components/layout';
 import { Card, CatChip, SectionHeader, TxRow } from '@/components/ui';
-import { getBudget, BudgetWithCategory, getTransactions, TransactionWithCategory } from '@/db/queries';
+import {
+  getBudget,
+  BudgetWithCategory,
+  getTransactions,
+  TransactionWithCategory,
+} from '@/db/queries';
 import { formatAmount, formatAmountShort, useTheme } from '@/lib';
 
 export default function BudgetDetail() {
@@ -78,9 +83,19 @@ export default function BudgetDetail() {
         {/* Progress ring */}
         <View className="items-center my-5">
           <Svg width={SIZE} height={SIZE}>
-            <Circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--color-surface3)" strokeWidth={STROKE} />
             <Circle
-              cx={cx} cy={cy} r={r} fill="none"
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill="none"
+              stroke="var(--color-surface3)"
+              strokeWidth={STROKE}
+            />
+            <Circle
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill="none"
               stroke={color}
               strokeWidth={STROKE}
               strokeDasharray={`${dash} ${circumference}`}
@@ -104,7 +119,11 @@ export default function BudgetDetail() {
           <View className="flex-row">
             {[
               { label: 'Daily avg', value: formatAmountShort(dailyAvg) },
-              { label: 'Left', value: formatAmountShort(remaining), color: remaining > 0 ? 'text-pos' : 'text-neg' },
+              {
+                label: 'Left',
+                value: formatAmountShort(remaining),
+                color: remaining > 0 ? 'text-pos' : 'text-neg',
+              },
               { label: 'Forecast', value: formatAmountShort(forecast) },
             ].map((stat, i, arr) => (
               <View
@@ -112,7 +131,9 @@ export default function BudgetDetail() {
                 className={`flex-1 items-center py-[14px] ${i < arr.length - 1 ? 'border-r border-border' : ''}`}
               >
                 <Text className="text-[13px] font-geist text-text3 mb-[3px]">{stat.label}</Text>
-                <Text className={`text-[15px] font-geist-mono-semibold ${stat.color ?? 'text-text'}`}>
+                <Text
+                  className={`text-[15px] font-geist-mono-semibold ${stat.color ?? 'text-text'}`}
+                >
                   {stat.value}
                 </Text>
               </View>

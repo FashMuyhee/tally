@@ -20,7 +20,14 @@ interface BarChartProps {
   symbol?: string;
 }
 
-function Bar({ value, maxValue, index, color, trackColor, height }: {
+function Bar({
+  value,
+  maxValue,
+  index,
+  color,
+  trackColor,
+  height,
+}: {
   value: number;
   maxValue: number;
   index: number;
@@ -43,10 +50,7 @@ function Bar({ value, maxValue, index, color, trackColor, height }: {
         className="w-7 rounded-md justify-end overflow-hidden"
         style={{ height, backgroundColor: trackColor }}
       >
-        <Animated.View
-          className="w-7 rounded-md"
-          style={[{ backgroundColor: color }, animStyle]}
-        />
+        <Animated.View className="w-7 rounded-md" style={[{ backgroundColor: color }, animStyle]} />
       </View>
     </View>
   );
@@ -61,9 +65,7 @@ export function BarChart({ data, height = 120, symbol = '₦' }: BarChartProps) 
     <View>
       {activeItem && (
         <View className="items-center mb-3">
-          <Text className="text-[12px] font-geist-medium text-text3">
-            {activeItem.label}
-          </Text>
+          <Text className="text-[12px] font-geist-medium text-text3">{activeItem.label}</Text>
           <Text className="text-[16px] font-geist-mono-semibold text-text mt-[2px]">
             {formatAmountShort(activeItem.value, symbol)}
           </Text>
@@ -80,9 +82,7 @@ export function BarChart({ data, height = 120, symbol = '₦' }: BarChartProps) 
               trackColor="var(--color-surface2)"
               height={height}
             />
-            <Text className="text-[10px] font-geist-medium text-text3">
-              {item.label}
-            </Text>
+            <Text className="text-[10px] font-geist-medium text-text3">{item.label}</Text>
           </View>
         ))}
       </View>

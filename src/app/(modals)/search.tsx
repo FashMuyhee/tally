@@ -22,9 +22,10 @@ export default function SearchModal() {
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return transactions.filter((t) =>
-      t.merchant.toLowerCase().includes(query.toLowerCase()) ||
-      (t.note ?? '').toLowerCase().includes(query.toLowerCase())
+    return transactions.filter(
+      (t) =>
+        t.merchant.toLowerCase().includes(query.toLowerCase()) ||
+        (t.note ?? '').toLowerCase().includes(query.toLowerCase()),
     );
   }, [query, transactions]);
 
@@ -57,7 +58,10 @@ export default function SearchModal() {
         </Pressable>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40 }}
+      >
         {query.length > 0 && results.length > 0 && (
           <View className="px-4 gap-[14px]">
             {/* Summary card */}
@@ -72,7 +76,12 @@ export default function SearchModal() {
               </View>
               <View className="flex-row gap-2">
                 {PERIODS.map((p) => (
-                  <FilterChip key={p} label={p} active={period === p} onPress={() => setPeriod(p)} />
+                  <FilterChip
+                    key={p}
+                    label={p}
+                    active={period === p}
+                    onPress={() => setPeriod(p)}
+                  />
                 ))}
               </View>
             </Card>
@@ -119,9 +128,7 @@ export default function SearchModal() {
 
         {query.length > 0 && results.length === 0 && (
           <View className="pt-[60px] items-center">
-            <Text className="text-[15px] font-geist text-text3">
-              No results for "{query}"
-            </Text>
+            <Text className="text-[15px] font-geist text-text3">No results for "{query}"</Text>
           </View>
         )}
       </ScrollView>

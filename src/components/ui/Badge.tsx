@@ -9,7 +9,12 @@ interface BadgeProps {
   style?: ViewStyle;
 }
 
-export function Badge({ label, icon: Icon, className, style }: BadgeProps & { className?: string }) {
+export function Badge({
+  label,
+  icon: Icon,
+  className,
+  style,
+}: BadgeProps & { className?: string }) {
   return (
     <View
       className={`flex-row items-center self-start bg-surface2 rounded-full px-3 py-[6px] gap-[6px] ${className}`}

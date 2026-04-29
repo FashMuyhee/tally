@@ -19,11 +19,7 @@ export default function OnboardingCurrency() {
   const [selected, setSelected] = useState('NGN');
 
   return (
-    <StepShell
-      step={2}
-      ctaLabel="Continue →"
-      onCta={() => router.push('/onboarding/sync')}
-    >
+    <StepShell step={2} ctaLabel="Continue →" onCta={() => router.push('/onboarding/sync')}>
       <Text className="text-[32px] font-geist-bold text-text -tracking-[1px] mb-2">
         Pick your currency.
       </Text>
@@ -40,9 +36,7 @@ export default function OnboardingCurrency() {
               onPress={() => setSelected(cur.code)}
               className={`flex-row items-center p-4 rounded-2xl border-[1.5px] ${active ? 'border-text bg-surface' : 'border-border bg-surface2'}`}
             >
-              <Text className="text-[20px] font-geist-mono-bold text-text w-10">
-                {cur.symbol}
-              </Text>
+              <Text className="text-[20px] font-geist-mono-bold text-text w-10">{cur.symbol}</Text>
               <View className="flex-1">
                 <Text className="text-[15px] font-geist-semibold text-text">{cur.code}</Text>
                 <Text className="text-[12px] font-geist text-text3">{cur.name}</Text>

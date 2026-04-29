@@ -35,10 +35,7 @@ export function PageHeader({
   const { tk } = useTheme();
 
   return (
-    <View
-      className="flex-row items-center px-5 pt-2 pb-4"
-      style={style}
-    >
+    <View className="flex-row items-center px-5 pt-2 pb-4" style={style}>
       {leftAction && (
         <Pressable
           onPress={leftAction.onPress}
@@ -49,11 +46,7 @@ export function PageHeader({
       )}
 
       <View className="flex-1">
-        {subtitle && (
-          <Text className="text-[12px] font-geist text-text3">
-            {subtitle}
-          </Text>
-        )}
+        {subtitle && <Text className="text-[12px] font-geist text-text3">{subtitle}</Text>}
         <Text
           className={`${large ? 'text-[32px] font-geist-bold -tracking-[1px]' : 'text-[16px] font-geist-semibold'} text-text`}
         >

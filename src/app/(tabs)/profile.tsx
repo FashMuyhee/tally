@@ -39,7 +39,7 @@ export default function Profile() {
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Reset', style: 'destructive', onPress: () => {} },
-      ]
+      ],
     );
   }
 
@@ -47,9 +47,7 @@ export default function Profile() {
     <View className="flex-1 bg-bg">
       <Screen scroll padBottom={120}>
         <View className="px-5 pt-2 pb-4">
-          <Text className="text-[32px] font-geist-bold text-text -tracking-[1px]">
-            Profile
-          </Text>
+          <Text className="text-[32px] font-geist-bold text-text -tracking-[1px]">Profile</Text>
         </View>
 
         <View className="px-4 gap-5">
@@ -61,14 +59,10 @@ export default function Profile() {
                   <Text className="text-[22px] font-geist-bold text-text">{initial}</Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[17px] font-geist-bold text-text">
-                    Hi, {name}
-                  </Text>
+                  <Text className="text-[17px] font-geist-bold text-text">Hi, {name}</Text>
                   <View className="flex-row items-center gap-[6px] mt-[2px]">
                     <View className="w-[7px] h-[7px] rounded-full bg-pos" />
-                    <Text className="text-[12px] font-geist text-text3">
-                      Synced to iCloud
-                    </Text>
+                    <Text className="text-[12px] font-geist text-text3">Synced to iCloud</Text>
                   </View>
                 </View>
               </View>
@@ -82,9 +76,7 @@ export default function Profile() {
                     <Text className="text-[15px] font-geist-mono-bold text-text -tracking-[0.5px]">
                       {stat.value}
                     </Text>
-                    <Text className="text-[11px] font-geist text-text3 mt-[2px]">
-                      {stat.label}
-                    </Text>
+                    <Text className="text-[11px] font-geist text-text3 mt-[2px]">{stat.label}</Text>
                   </View>
                 ))}
               </View>

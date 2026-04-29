@@ -83,9 +83,9 @@ export default function EditBudget() {
         {/* Slider */}
         <View className="mb-6">
           <View className="h-[6px] bg-surface3 rounded-[3px] mb-2 relative">
-            <View 
-              className="h-[6px] bg-text rounded-[3px]" 
-              style={{ width: `${sliderPct * 100}%` }} 
+            <View
+              className="h-[6px] bg-text rounded-[3px]"
+              style={{ width: `${sliderPct * 100}%` }}
             />
             <View
               className="absolute w-5 h-5 rounded-full bg-surface border-2 border-text -ml-[10px] shadow-sm shadow-black/15"
@@ -111,7 +111,9 @@ export default function EditBudget() {
                 onPress={() => setAmount(p)}
                 className={`px-[14px] py-2 rounded-full border ${active ? 'bg-text border-text' : 'bg-surface2 border-border'}`}
               >
-                <Text className={`text-[13px] font-geist-mono-semibold ${active ? 'text-bg' : 'text-text2'}`}>
+                <Text
+                  className={`text-[13px] font-geist-mono-semibold ${active ? 'text-bg' : 'text-text2'}`}
+                >
                   {formatAmountShort(p)}
                 </Text>
               </Pressable>

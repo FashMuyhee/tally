@@ -6,27 +6,27 @@
 
 ## Tech Stack
 
-| Concern | Library | Version |
-|---|---|---|
-| Framework | Expo | `^55.0.18` |
-| React Native | react-native | `0.83.6` |
-| React | react | `19.2.0` |
-| Navigation | Expo Router | `~55.0.13` (v6, `src/app/` root) |
-| Styling | NativeWind | `^5.0.0-preview.3` |
-| CSS Engine | Tailwind CSS v4 | `@tailwindcss/postcss` |
-| CSS Interop | react-native-css | `^3.0.7` |
-| Animations | react-native-reanimated | `4.2.1` |
-| Worklets | react-native-worklets | `^0.7.4` |
-| Gestures | react-native-gesture-handler | `~2.30.0` |
-| Local DB | expo-sqlite + drizzle-orm | `~55.0.15` / `^0.45.2` |
-| State | Zustand | `^5.0.12` |
-| Charts | victory-native + react-native-svg | `^41.20.2` / `15.15.3` |
-| Icons | lucide-react-native | `^1.12.0` |
-| Dates | date-fns | `^4.1.0` |
-| Lists | @shopify/flash-list | `2.0.2` |
-| File system | expo-file-system | `~55.0.17` |
-| Haptics | expo-haptics | `~55.0.14` |
-| Safe area | react-native-safe-area-context | `~5.6.2` |
+| Concern      | Library                           | Version                          |
+| ------------ | --------------------------------- | -------------------------------- |
+| Framework    | Expo                              | `^55.0.18`                       |
+| React Native | react-native                      | `0.83.6`                         |
+| React        | react                             | `19.2.0`                         |
+| Navigation   | Expo Router                       | `~55.0.13` (v6, `src/app/` root) |
+| Styling      | NativeWind                        | `^5.0.0-preview.3`               |
+| CSS Engine   | Tailwind CSS v4                   | `@tailwindcss/postcss`           |
+| CSS Interop  | react-native-css                  | `^3.0.7`                         |
+| Animations   | react-native-reanimated           | `4.2.1`                          |
+| Worklets     | react-native-worklets             | `^0.7.4`                         |
+| Gestures     | react-native-gesture-handler      | `~2.30.0`                        |
+| Local DB     | expo-sqlite + drizzle-orm         | `~55.0.15` / `^0.45.2`           |
+| State        | Zustand                           | `^5.0.12`                        |
+| Charts       | victory-native + react-native-svg | `^41.20.2` / `15.15.3`           |
+| Icons        | lucide-react-native               | `^1.12.0`                        |
+| Dates        | date-fns                          | `^4.1.0`                         |
+| Lists        | @shopify/flash-list               | `2.0.2`                          |
+| File system  | expo-file-system                  | `~55.0.17`                       |
+| Haptics      | expo-haptics                      | `~55.0.14`                       |
+| Safe area    | react-native-safe-area-context    | `~5.6.2`                         |
 
 ### Critical Build Notes
 
@@ -99,43 +99,47 @@ tally/
 ## Design System
 
 ### App identity
+
 - **Name:** Tally
 - **Tagline:** "Money, made quiet."
 - **Logo:** 56×56 dark square (`borderRadius: 18`), "t." in white Geist Bold
 
 ### Fonts
+
 - UI: **Geist** (Regular, Medium, SemiBold, Bold) — `fontFamily: 'Geist-SemiBold'` etc.
 - Numbers/amounts: **Geist Mono** (Regular, SemiBold, Bold) — always used for currency
 - All font files live in `assets/fonts/`
 
 ### Color Tokens (`src/lib/tokens.ts`)
 
-| Token | Light | Dark |
-|---|---|---|
-| `bg` | `#FAFAF7` | `#0A0A0B` |
-| `surface` | `#FFFFFF` | `#141416` |
-| `surface2` | `#F4F3EE` | `#1C1C20` |
-| `surface3` | `#EBEAE3` | `#26262B` |
-| `border` | `rgba(20,20,18,0.06)` | `rgba(255,255,255,0.08)` |
-| `border2` | `rgba(20,20,18,0.10)` | `rgba(255,255,255,0.14)` |
-| `text` | `#141413` | `#F5F4EF` |
-| `text2` | `rgba(20,20,19,0.6)` | `rgba(245,244,239,0.65)` |
-| `text3` | `rgba(20,20,19,0.4)` | `rgba(245,244,239,0.4)` |
-| `accent` | `#C2733B` | `#E8B27A` |
-| `accentSoft` | `rgba(194,115,59,0.1)` | `rgba(232,178,122,0.14)` |
-| `accentText` | `#FFFFFF` | `#1A1108` |
-| `pos` | `#2E8757` | `#7DD8A8` |
-| `posSoft` | `rgba(46,135,87,0.08)` | `rgba(125,216,168,0.12)` |
-| `neg` | `#C84A3D` | `#F0A19B` |
-| `negSoft` | `rgba(200,74,61,0.08)` | `rgba(240,161,155,0.12)` |
-| `warn` | `#A88224` | `#E8C76B` |
-| `warnSoft` | `rgba(168,130,36,0.08)` | `rgba(232,199,107,0.12)` |
+| Token        | Light                   | Dark                     |
+| ------------ | ----------------------- | ------------------------ |
+| `bg`         | `#FAFAF7`               | `#0A0A0B`                |
+| `surface`    | `#FFFFFF`               | `#141416`                |
+| `surface2`   | `#F4F3EE`               | `#1C1C20`                |
+| `surface3`   | `#EBEAE3`               | `#26262B`                |
+| `border`     | `rgba(20,20,18,0.06)`   | `rgba(255,255,255,0.08)` |
+| `border2`    | `rgba(20,20,18,0.10)`   | `rgba(255,255,255,0.14)` |
+| `text`       | `#141413`               | `#F5F4EF`                |
+| `text2`      | `rgba(20,20,19,0.6)`    | `rgba(245,244,239,0.65)` |
+| `text3`      | `rgba(20,20,19,0.4)`    | `rgba(245,244,239,0.4)`  |
+| `accent`     | `#C2733B`               | `#E8B27A`                |
+| `accentSoft` | `rgba(194,115,59,0.1)`  | `rgba(232,178,122,0.14)` |
+| `accentText` | `#FFFFFF`               | `#1A1108`                |
+| `pos`        | `#2E8757`               | `#7DD8A8`                |
+| `posSoft`    | `rgba(46,135,87,0.08)`  | `rgba(125,216,168,0.12)` |
+| `neg`        | `#C84A3D`               | `#F0A19B`                |
+| `negSoft`    | `rgba(200,74,61,0.08)`  | `rgba(240,161,155,0.12)` |
+| `warn`       | `#A88224`               | `#E8C76B`                |
+| `warnSoft`   | `rgba(168,130,36,0.08)` | `rgba(232,199,107,0.12)` |
 
 ### Category Colors
+
 Defined in `CAT_COLORS` and `CAT_SOFT_COLORS` in `tokens.ts`:
 `catFood` `catTrans` `catShop` `catHome` `catEnt` `catHealth` `catBills` `catOther`
 
 ### Currency
+
 - Default: NGN `₦`
 - All amounts stored in **full units** (not kobo) as `REAL` in SQLite
 - Display: Geist Mono, `letterSpacing: -2`, `fontVariantNumeric: 'tabular-nums'`
@@ -159,6 +163,7 @@ DB is initialised in `src/db/client.ts` via raw SQL `execAsync` (DDL). Seed data
 ## State Management (`src/stores/useAppStore.ts`)
 
 Zustand store fields:
+
 - `user` / `setUser`
 - `theme: 'light' | 'dark' | 'system'` / `setTheme`
 - `transactionFilter: 'all' | 'expense' | 'income'` / `setTransactionFilter`
@@ -169,23 +174,23 @@ Zustand store fields:
 
 ## Screens (16 total)
 
-| Screen | Route |
-|---|---|
-| Welcome / Splash | `/welcome` |
-| Onboarding — Name | `/onboarding/name` |
-| Onboarding — Currency | `/onboarding/currency` |
-| Onboarding — Sync | `/onboarding/sync` |
-| Dashboard | `/(tabs)/` |
-| Activity / Wallet | `/(tabs)/wallet` |
-| Insights | `/(tabs)/insights` |
-| Profile | `/(tabs)/profile` |
-| Add Expense | `/(modals)/add-expense` |
-| Notifications | `/(modals)/notifications` |
-| Search | `/(modals)/search` |
-| Categories Editor | `/(modals)/categories` |
-| Transaction Detail | `/(modals)/transaction/[id]` |
-| Budget Detail | `/(modals)/budget/[id]` |
-| Edit Budget | `/(modals)/budget/[id]/edit` |
+| Screen                | Route                        |
+| --------------------- | ---------------------------- |
+| Welcome / Splash      | `/welcome`                   |
+| Onboarding — Name     | `/onboarding/name`           |
+| Onboarding — Currency | `/onboarding/currency`       |
+| Onboarding — Sync     | `/onboarding/sync`           |
+| Dashboard             | `/(tabs)/`                   |
+| Activity / Wallet     | `/(tabs)/wallet`             |
+| Insights              | `/(tabs)/insights`           |
+| Profile               | `/(tabs)/profile`            |
+| Add Expense           | `/(modals)/add-expense`      |
+| Notifications         | `/(modals)/notifications`    |
+| Search                | `/(modals)/search`           |
+| Categories Editor     | `/(modals)/categories`       |
+| Transaction Detail    | `/(modals)/transaction/[id]` |
+| Budget Detail         | `/(modals)/budget/[id]`      |
+| Edit Budget           | `/(modals)/budget/[id]/edit` |
 
 ---
 
@@ -193,19 +198,20 @@ Zustand store fields:
 
 Each module folder has an `index.ts` barrel. **Always import from the module path, never from the file path.**
 
-| Module | Import path | Exports |
-|---|---|---|
-| UI components | `@/components/ui` | Card, CatChip, TxRow, Progress, Toggle, FilterChip, SectionHeader, AmountDisplay, SettingsRow |
-| Chart components | `@/components/charts` | BarChart, DonutChart |
-| Layout components | `@/components/layout` | Screen, TabBar, StepShell |
-| Icon components | `@/components/icons` | TallyIcon |
-| All components | `@/components` | re-exports all of the above |
-| DB queries | `@/db/queries` | all query functions + TS types from budgets, categories, transactions, users |
-| DB (full) | `@/db` | db, initDatabase, schema, queries |
-| Lib utilities | `@/lib` | all from format.ts + tokens.ts; ThemeProvider, useTheme from theme.tsx |
-| Store | `@/stores` | useAppStore |
+| Module            | Import path           | Exports                                                                                       |
+| ----------------- | --------------------- | --------------------------------------------------------------------------------------------- |
+| UI components     | `@/components/ui`     | Card, CatChip, TxRow, Progress, Toggle, FilterChip, SectionHeader, AmountDisplay, SettingsRow |
+| Chart components  | `@/components/charts` | BarChart, DonutChart                                                                          |
+| Layout components | `@/components/layout` | Screen, TabBar, StepShell                                                                     |
+| Icon components   | `@/components/icons`  | TallyIcon                                                                                     |
+| All components    | `@/components`        | re-exports all of the above                                                                   |
+| DB queries        | `@/db/queries`        | all query functions + TS types from budgets, categories, transactions, users                  |
+| DB (full)         | `@/db`                | db, initDatabase, schema, queries                                                             |
+| Lib utilities     | `@/lib`               | all from format.ts + tokens.ts; ThemeProvider, useTheme from theme.tsx                        |
+| Store             | `@/stores`            | useAppStore                                                                                   |
 
 **Rules:**
+
 - `import { Card, TxRow } from '@/components/ui'` ✓
 - `import { Card } from '@/components/ui/Card'` ✗ — never import from the file directly
 - Combine all imports from the same barrel into one destructured statement

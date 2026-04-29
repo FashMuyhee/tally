@@ -16,9 +16,7 @@ export function SectionHeader({ title, action, onAction }: SectionHeaderProps) {
       </Text>
       {action && (
         <Pressable onPress={onAction}>
-          <Text className="text-[13px] font-geist-medium text-accent">
-            {action}
-          </Text>
+          <Text className="text-[13px] font-geist-medium text-accent">{action}</Text>
         </Pressable>
       )}
     </View>

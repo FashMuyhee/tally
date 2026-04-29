@@ -1,7 +1,7 @@
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css";
-@import "nativewind/theme";
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import 'nativewind/theme';
 
 @theme {
   /* Colors */
@@ -40,52 +40,52 @@
 }
 
 :root {
-  --color-bg: #FAFAF7;
-  --color-surface: #FFFFFF;
-  --color-surface2: #F4F3EE;
-  --color-surface3: #EBEAE3;
+  --color-bg: #fafaf7;
+  --color-surface: #ffffff;
+  --color-surface2: #f4f3ee;
+  --color-surface3: #ebeae3;
   --color-border: rgba(20, 20, 18, 0.06);
-  --color-border2: rgba(20, 20, 18, 0.10);
+  --color-border2: rgba(20, 20, 18, 0.1);
   --color-text: #141413;
   --color-text2: rgba(20, 20, 19, 0.6);
   --color-text3: rgba(20, 20, 19, 0.4);
-  --color-accent: #C2733B;
+  --color-accent: #c2733b;
   --color-accent-soft: rgba(194, 115, 59, 0.1);
-  --color-accent-text: #FFFFFF;
-  --color-pos: #2E8757;
+  --color-accent-text: #ffffff;
+  --color-pos: #2e8757;
   --color-pos-soft: rgba(46, 135, 87, 0.08);
-  --color-neg: #C84A3D;
+  --color-neg: #c84a3d;
   --color-neg-soft: rgba(200, 74, 61, 0.08);
-  --color-warn: #A88224;
+  --color-warn: #a88224;
   --color-warn-soft: rgba(168, 130, 36, 0.08);
 
-  --color-cat-food: #E8A87C;
-  --color-cat-trans: #7BB8E8;
-  --color-cat-shop: #C4A8E8;
-  --color-cat-home: #E8D07B;
-  --color-cat-ent: #E87B7B;
-  --color-cat-health: #7BE8B4;
-  --color-cat-bills: #7B9EE8;
-  --color-cat-other: #B0B0B0;
+  --color-cat-food: #e8a87c;
+  --color-cat-trans: #7bb8e8;
+  --color-cat-shop: #c4a8e8;
+  --color-cat-home: #e8d07b;
+  --color-cat-ent: #e87b7b;
+  --color-cat-health: #7be8b4;
+  --color-cat-bills: #7b9ee8;
+  --color-cat-other: #b0b0b0;
 }
 
 .dark {
-  --color-bg: #0A0A0B;
+  --color-bg: #0a0a0b;
   --color-surface: #141416;
-  --color-surface2: #1C1C20;
-  --color-surface3: #26262B;
+  --color-surface2: #1c1c20;
+  --color-surface3: #26262b;
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border2: rgba(255, 255, 255, 0.14);
-  --color-text: #F5F4EF;
+  --color-text: #f5f4ef;
   --color-text2: rgba(245, 244, 239, 0.65);
   --color-text3: rgba(245, 244, 239, 0.4);
-  --color-accent: #E8B27A;
+  --color-accent: #e8b27a;
   --color-accent-soft: rgba(232, 178, 122, 0.14);
-  --color-accent-text: #1A1108;
-  --color-pos: #7DD8A8;
+  --color-accent-text: #1a1108;
+  --color-pos: #7dd8a8;
   --color-pos-soft: rgba(125, 216, 168, 0.12);
-  --color-neg: #F0A19B;
+  --color-neg: #f0a19b;
   --color-neg-soft: rgba(240, 161, 155, 0.12);
-  --color-warn: #E8C76B;
+  --color-warn: #e8c76b;
   --color-warn-soft: rgba(232, 199, 107, 0.12);
 }

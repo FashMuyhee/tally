@@ -6,7 +6,6 @@ import { StyledSafeAreaView } from '@/components/layout';
 import { TallyIcon } from '@/components/icons';
 
 export default function Welcome() {
-
   return (
     <StyledSafeAreaView className="flex-1 bg-bg">
       <View className="flex-1 px-6 pt-8">
@@ -80,16 +79,10 @@ export default function Welcome() {
             onPress={() => router.push('/onboarding/name')}
             className="h-14 rounded-full bg-text items-center justify-center active:opacity-85"
           >
-            <Text className="text-[16px] font-geist-semibold text-bg">
-              Get started →
-            </Text>
+            <Text className="text-[16px] font-geist-semibold text-bg">Get started →</Text>
           </Pressable>
-          <Pressable
-            className="h-[52px] rounded-full border border-border2 items-center justify-center active:opacity-70"
-          >
-            <Text className="text-[15px] font-geist-medium text-text2">
-              Restore from backup
-            </Text>
+          <Pressable className="h-[52px] rounded-full border border-border2 items-center justify-center active:opacity-70">
+            <Text className="text-[15px] font-geist-medium text-text2">Restore from backup</Text>
           </Pressable>
         </View>
       </View>

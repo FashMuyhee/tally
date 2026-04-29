@@ -36,10 +36,7 @@ export function Toggle({ value, onValueChange }: ToggleProps) {
     >
       <Animated.View
         className="w-5 h-5 rounded-full"
-        style={[
-          { backgroundColor: thumbBg },
-          thumbStyle,
-        ]}
+        style={[{ backgroundColor: thumbBg }, thumbStyle]}
       />
     </Pressable>
   );

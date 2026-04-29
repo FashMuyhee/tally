@@ -1,5 +1,13 @@
 import React from 'react';
-import { Pressable, Text, StyleSheet, ViewStyle, TextStyle, ActivityIndicator, View } from 'react-native';
+import {
+  Pressable,
+  Text,
+  StyleSheet,
+  ViewStyle,
+  TextStyle,
+  ActivityIndicator,
+  View,
+} from 'react-native';
 import { useTheme } from '@/lib';
 
 interface ButtonProps {
@@ -59,10 +67,7 @@ export function Button({
       onPress={onPress}
       disabled={disabled || loading}
       className={`${variantClasses[variant]} ${sizeClasses[size]} flex-row items-center justify-center px-5`}
-      style={({ pressed }) => [
-        { opacity: pressed ? 0.85 : 1 },
-        style,
-      ]}
+      style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }, style]}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? tk.bg : tk.text} size="small" />

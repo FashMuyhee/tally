@@ -1,10 +1,6 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme } from '@/lib';
 
 interface ProgressProps {
@@ -33,15 +29,9 @@ export function Progress({ value, color, height = 8, radius = 4, animate = true 
   }));
 
   return (
-    <View
-      className="bg-surface3 overflow-hidden"
-      style={{ height, borderRadius: radius }}
-    >
+    <View className="bg-surface3 overflow-hidden" style={{ height, borderRadius: radius }}>
       <Animated.View
-        style={[
-          { height, backgroundColor: fillColor, borderRadius: radius },
-          fillStyle,
-        ]}
+        style={[{ height, backgroundColor: fillColor, borderRadius: radius }, fillStyle]}
       />
     </View>
   );

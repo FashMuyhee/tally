@@ -21,15 +21,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const theme = useAppStore((s) => s.theme);
 
-  const isDark =
-    theme === 'dark' ? true : theme === 'light' ? false : systemScheme === 'dark';
+  const isDark = theme === 'dark' ? true : theme === 'light' ? false : systemScheme === 'dark';
   const tk = isDark ? DARK : LIGHT;
 
-  return (
-    <ThemeContext.Provider value={{ tk, isDark }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ tk, isDark }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

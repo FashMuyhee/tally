@@ -8,7 +8,7 @@ interface ScreenProps {
   style?: ViewStyle;
   contentStyle?: ViewStyle;
   padBottom?: number;
-  edges?: Array<'top' | 'bottom' | 'left' | 'right'>;
+  edges?: ('top' | 'bottom' | 'left' | 'right')[];
 }
 
 /**
@@ -35,10 +35,7 @@ export function Screen({
   );
 
   return (
-    <StyledSafeAreaView
-      edges={edges}
-      className="flex-1 bg-bg"
-    >
+    <StyledSafeAreaView edges={edges} className="flex-1 bg-bg">
       {content}
     </StyledSafeAreaView>
   );

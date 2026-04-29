@@ -1,11 +1,7 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import Animated, {
-  useSharedValue,
-  withTiming,
-  useAnimatedProps,
-} from 'react-native-reanimated';
+import Animated, { useSharedValue, withTiming, useAnimatedProps } from 'react-native-reanimated';
 import { useTheme } from '@/lib';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);

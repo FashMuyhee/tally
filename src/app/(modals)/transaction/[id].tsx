@@ -48,16 +48,11 @@ export default function TransactionDetail() {
     <Screen scroll padBottom={40}>
       {/* Header */}
       <View className="flex-row items-center px-5 pt-2 pb-4">
-        <Pressable
-          onPress={() => router.back()}
-          className="w-10 h-10 items-center justify-center"
-        >
+        <Pressable onPress={() => router.back()} className="w-10 h-10 items-center justify-center">
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
         <View className="flex-1" />
-        <Pressable
-          className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center"
-        >
+        <Pressable className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center">
           <Pencil size={15} className="text-text2" strokeWidth={2} />
         </Pressable>
       </View>
@@ -76,7 +71,8 @@ export default function TransactionDetail() {
             {tx.merchant}
           </Text>
           <Text className={`text-[52px] font-geist-mono-bold -tracking-[2.4px] ${amountClass}`}>
-            {prefix}{formatAmount(tx.amount)}
+            {prefix}
+            {formatAmount(tx.amount)}
           </Text>
           <Text className="text-[14px] font-geist text-text3">
             {formatDate(tx.date ?? '')} {tx.time ? `at ${formatTime(tx.time)}` : ''}
@@ -106,9 +102,7 @@ export default function TransactionDetail() {
           <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-3">
             Receipt
           </Text>
-          <Pressable
-            className="h-[100px] rounded-xl border-[1.5px] border-border2 border-dashed items-center justify-center gap-1.5"
-          >
+          <Pressable className="h-[100px] rounded-xl border-[1.5px] border-border2 border-dashed items-center justify-center gap-1.5">
             <Camera size={20} className="text-text3" strokeWidth={2} />
             <Text className="text-[13px] font-geist-medium text-text3">+ Attach photo</Text>
           </Pressable>
@@ -116,9 +110,7 @@ export default function TransactionDetail() {
 
         {/* Action row */}
         <View className="flex-row gap-[10px]">
-          <Pressable
-            className="flex-1 h-12 rounded-2xl bg-surface border border-border items-center justify-center flex-row gap-1.5 active:bg-surface2"
-          >
+          <Pressable className="flex-1 h-12 rounded-2xl bg-surface border border-border items-center justify-center flex-row gap-1.5 active:bg-surface2">
             <Copy size={15} className="text-text2" strokeWidth={2} />
             <Text className="text-[14px] font-geist-medium text-text2">Duplicate</Text>
           </Pressable>

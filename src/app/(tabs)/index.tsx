@@ -4,7 +4,15 @@ import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { Screen, TabBar } from '@/components/layout';
-import { BalanceCard, Card, CatChip, PageHeader, Progress, SectionHeader, TxRow } from '@/components/ui';
+import {
+  BalanceCard,
+  Card,
+  CatChip,
+  PageHeader,
+  Progress,
+  SectionHeader,
+  TxRow,
+} from '@/components/ui';
 import { getTransactions, TransactionWithCategory } from '@/db/queries';
 import { getBudgets, BudgetWithCategory } from '@/db/queries';
 import { formatAmount, formatAmountShort, getGreeting } from '@/lib';
@@ -62,9 +70,7 @@ export default function Dashboard() {
           leftAction={{
             icon: () => (
               <View className="w-10 h-10 rounded-[14px] bg-surface3 items-center justify-center">
-                <Text className="text-[16px] font-geist-bold text-text">
-                  {initial}
-                </Text>
+                <Text className="text-[16px] font-geist-bold text-text">{initial}</Text>
               </View>
             ),
             onPress: () => {},
@@ -95,34 +101,51 @@ export default function Dashboard() {
               <Text className="text-[13px] font-geist text-text3 mb-3">
                 of {formatAmountShort(totalBudget, symbol)} left
               </Text>
-              <Progress value={budgetUsed} color={budgetUsed > 0.9 ? 'var(--color-neg)' : 'var(--color-accent)'} height={8} />
+              <Progress
+                value={budgetUsed}
+                color={budgetUsed > 0.9 ? 'var(--color-neg)' : 'var(--color-accent)'}
+                height={8}
+              />
               <View className="flex-row justify-between mt-2">
                 <Text className="text-[12px] font-geist text-text3">
                   {Math.round(budgetUsed * 100)}% used
                 </Text>
-                <Text className="text-[12px] font-geist-medium text-pos">
-                  ✓ On track
-                </Text>
+                <Text className="text-[12px] font-geist-medium text-pos">✓ On track</Text>
               </View>
             </Card>
           </Animated.View>
 
           {/* Top categories */}
           <Animated.View entering={FadeInRight.delay(200).duration(300)}>
-            <SectionHeader title="Top Categories" action="See all" onAction={() => router.push('/(modals)/categories' as never)} />
+            <SectionHeader
+              title="Top Categories"
+              action="See all"
+              onAction={() => router.push('/(modals)/categories' as never)}
+            />
             <Card padding={0}>
               {topCategories.map((cat, i) => (
                 <View
                   key={cat.id}
                   className={`flex-row items-center p-[14px] ${i < topCategories.length - 1 ? 'border-b border-border' : ''}`}
                 >
-                  <CatChip icon={cat.icon} color={cat.color} softColor={cat.softColor} size={36} radius={10} />
+                  <CatChip
+                    icon={cat.icon}
+                    color={cat.color}
+                    softColor={cat.softColor}
+                    size={36}
+                    radius={10}
+                  />
                   <View className="flex-1 ml-[10px]">
-                    <Text className="text-[14px] font-geist-semibold text-text mb-1">{cat.name}</Text>
+                    <Text className="text-[14px] font-geist-semibold text-text mb-1">
+                      {cat.name}
+                    </Text>
                     <View className="h-1 bg-surface3 rounded-[2px]">
-                      <View 
-                        className="h-1 rounded-[2px]" 
-                        style={{ width: `${Math.round(cat.pct * 100)}%`, backgroundColor: cat.color }} 
+                      <View
+                        className="h-1 rounded-[2px]"
+                        style={{
+                          width: `${Math.round(cat.pct * 100)}%`,
+                          backgroundColor: cat.color,
+                        }}
                       />
                     </View>
                   </View>
@@ -136,7 +159,11 @@ export default function Dashboard() {
 
           {/* Recent activity */}
           <Animated.View entering={FadeInRight.delay(250).duration(300)}>
-            <SectionHeader title="Recent Activity" action="See all" onAction={() => router.push('/(tabs)/wallet' as never)} />
+            <SectionHeader
+              title="Recent Activity"
+              action="See all"
+              onAction={() => router.push('/(tabs)/wallet' as never)}
+            />
             <Card padding={0}>
               {recentTxs.length === 0 ? (
                 <View className="p-6 items-center">

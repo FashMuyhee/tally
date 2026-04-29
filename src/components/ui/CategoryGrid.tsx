@@ -19,12 +19,7 @@ interface CategoryGridProps {
 }
 
 /** Responsive grid of tappable category chips used on the add-expense sheet. */
-export function CategoryGrid({
-  categories,
-  selectedId,
-  onSelect,
-  columns = 4,
-}: CategoryGridProps) {
+export function CategoryGrid({ categories, selectedId, onSelect, columns = 4 }: CategoryGridProps) {
   const { tk } = useTheme();
 
   return (
@@ -42,7 +37,13 @@ export function CategoryGrid({
               borderColor: active ? cat.color + '60' : 'var(--color-border)',
             }}
           >
-            <CatChip icon={cat.icon} color={cat.color} softColor="transparent" size={28} radius={8} />
+            <CatChip
+              icon={cat.icon}
+              color={cat.color}
+              softColor="transparent"
+              size={28}
+              radius={8}
+            />
             <Text
               className="text-[10px] font-geist-medium text-center"
               style={{ color: active ? cat.color : 'var(--color-text3)' }}

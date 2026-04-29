@@ -36,20 +36,14 @@ export function SettingsRow({
       <View className="w-8 h-8 rounded-lg bg-surface2 items-center justify-center mr-3">
         {icon}
       </View>
-      <Text
-        className={`flex-1 text-[15px] font-geist ${danger ? 'text-neg' : 'text-text'}`}
-      >
+      <Text className={`flex-1 text-[15px] font-geist ${danger ? 'text-neg' : 'text-text'}`}>
         {label}
       </Text>
       {isToggle ? (
         <Toggle value={!!toggleValue} onValueChange={onToggleChange ?? (() => {})} />
       ) : (
         <View className="flex-row items-center gap-1">
-          {value && (
-            <Text className="text-[13px] font-geist text-text3">
-              {value}
-            </Text>
-          )}
+          {value && <Text className="text-[13px] font-geist text-text3">{value}</Text>}
           {showChevron && !danger && (
             <ChevronRight size={16} className="text-text3" strokeWidth={2} />
           )}

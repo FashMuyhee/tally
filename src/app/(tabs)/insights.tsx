@@ -8,7 +8,7 @@ import { BarChart, DonutChart } from '@/components/charts';
 import { useTheme, SAMPLE, formatAmountShort } from '@/lib';
 
 const PERIODS = ['Week', 'Month', 'Year', 'All'] as const;
-type Period = typeof PERIODS[number];
+type Period = (typeof PERIODS)[number];
 
 const WEEKLY_DATA = [
   { label: 'Mon', value: 18400 },
@@ -33,7 +33,7 @@ export default function Insights() {
   const symbol = '₦';
   const spent = SAMPLE.spent;
   const lastMonthSpent = 187300;
-  const pctChange = ((spent - lastMonthSpent) / lastMonthSpent * 100).toFixed(1);
+  const pctChange = (((spent - lastMonthSpent) / lastMonthSpent) * 100).toFixed(1);
 
   const catSegments = SAMPLE.categories
     .filter((c) => c.type === 'expense' && c.budget)
@@ -47,9 +47,7 @@ export default function Insights() {
       <Screen scroll padBottom={120}>
         {/* Header */}
         <View className="px-5 pt-2 pb-4">
-          <Text className="text-[32px] font-geist-bold text-text -tracking-[1px]">
-            Insights
-          </Text>
+          <Text className="text-[32px] font-geist-bold text-text -tracking-[1px]">Insights</Text>
         </View>
 
         <View className="px-4 gap-4">
@@ -64,7 +62,9 @@ export default function Insights() {
                     onPress={() => setActivePeriod(p)}
                     className={`flex-1 py-2 rounded-[10px] items-center ${active ? 'bg-surface shadow-sm shadow-black/5 elevation-2' : 'bg-transparent'}`}
                   >
-                    <Text className={`text-[13px] ${active ? 'font-geist-semibold text-text' : 'font-geist text-text3'}`}>
+                    <Text
+                      className={`text-[13px] ${active ? 'font-geist-semibold text-text' : 'font-geist text-text3'}`}
+                    >
                       {p}
                     </Text>
                   </Pressable>
@@ -108,11 +108,14 @@ export default function Insights() {
                     const pct = totalCat > 0 ? Math.round((seg.value / totalCat) * 100) : 0;
                     return (
                       <View key={seg.name} className="flex-row items-center">
-                        <View 
-                          className="w-2 h-2 rounded-full mr-2" 
-                          style={{ backgroundColor: seg.color }} 
+                        <View
+                          className="w-2 h-2 rounded-full mr-2"
+                          style={{ backgroundColor: seg.color }}
                         />
-                        <Text className="flex-1 text-[12px] font-geist text-text2" numberOfLines={1}>
+                        <Text
+                          className="flex-1 text-[12px] font-geist text-text2"
+                          numberOfLines={1}
+                        >
                           {seg.name}
                         </Text>
                         <Text className="text-[12px] font-geist-mono-semibold text-text3">
@@ -137,9 +140,7 @@ export default function Insights() {
                   Insight
                 </Text>
               </View>
-              <Text className="text-[14px] font-geist text-text leading-[21px]">
-                {INSIGHTS[0]}
-              </Text>
+              <Text className="text-[14px] font-geist text-text leading-[21px]">{INSIGHTS[0]}</Text>
             </View>
           </Animated.View>
         </View>

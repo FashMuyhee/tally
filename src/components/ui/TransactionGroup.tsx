@@ -34,7 +34,8 @@ export function TransactionGroup({
         </Text>
         {dayTotal > 0 && (
           <Text className="text-[13px] font-geist-mono-semibold text-text3">
-            -{currencySymbol}{dayTotal.toLocaleString('en-NG')}
+            -{currencySymbol}
+            {dayTotal.toLocaleString('en-NG')}
           </Text>
         )}
       </View>

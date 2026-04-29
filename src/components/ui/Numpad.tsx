@@ -24,9 +24,7 @@ export function Numpad({ onPress }: NumpadProps) {
               onPress={() => onPress(String(d))}
               className="flex-1 h-14 rounded-xl items-center justify-center bg-surface2 active:bg-surface3"
             >
-              <Text className="text-[20px] font-geist-mono-semibold text-text">
-                {String(d)}
-              </Text>
+              <Text className="text-[20px] font-geist-mono-semibold text-text">{String(d)}</Text>
             </Pressable>
           ))}
         </View>
