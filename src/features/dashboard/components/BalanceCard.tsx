@@ -23,7 +23,7 @@ export function BalanceCard({
 
   return (
     <Animated.View entering={FadeInDown.delay(100).duration(300)}>
-      <View className="rounded-[28px] bg-text p-6 overflow-hidden">
+      <View className="rounded-[28px] bg-text dark:bg-black p-6 overflow-hidden">
         {/* Decorative rings */}
         {[200, 160, 120].map((size, i) => (
           <View
@@ -45,7 +45,7 @@ export function BalanceCard({
           </Text>
           <Eye size={14} className="text-white/40 ml-[6px]" strokeWidth={2} />
         </View>
-        <Text className="text-[44px] font-geist-mono-bold text-bg tracking-[-2px] mb-5">
+        <Text className="text-[44px] font-geist-mono-bold text-white tracking-[-2px] mb-5">
           {currencySymbol}
           {balance.toLocaleString('en-NG')}
         </Text>
