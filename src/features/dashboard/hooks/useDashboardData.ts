@@ -7,6 +7,8 @@ import { format } from 'date-fns';
 
 export function useDashboardData() {
   const user = useAppStore((s) => s.user);
+  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
+
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
   const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -17,7 +19,7 @@ export function useDashboardData() {
     getTransactions().then(setTransactions);
     getBudgets(currentMonth).then(setBudgets);
     getCategories().then(setCategories);
-  }, []);
+  }, [lastMutationAt]);
 
   const name = user?.name ?? 'there';
   const symbol = user?.currencySymbol ?? '₦';
