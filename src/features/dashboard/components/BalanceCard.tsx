@@ -28,7 +28,7 @@ export function BalanceCard({
         {[200, 160, 120].map((size, i) => (
           <View
             key={i}
-            className="absolute border border-white/10 dark:border-gray-300"
+            className="absolute border border-accent-soft"
             style={{
               right: -size / 3,
               top: -size / 3,
