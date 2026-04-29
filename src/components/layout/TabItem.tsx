@@ -16,24 +16,18 @@ interface TabItemProps {
 export function TabItem({ label, Icon, active, onPress }: TabItemProps) {
   return (
     <Pressable
+      key={`tab_item_${label}`}
       onPress={onPress}
       className={cn(
-        'flex-1 items-center py-[6px] rounded-[20px] will-change-variable',
+        'flex-1 items-center py-[6px] rounded-[20px] ',
         active ? 'bg-accent-soft' : 'bg-transparent',
       )}
     >
-      <Icon
-        size={20}
-        className={cn(
-          'will-change-variable',
-          active ? 'text-accent' : 'text-text3 dark:text-white',
-        )}
-        strokeWidth={2}
-      />
+      <Icon size={20} className={cn('', active ? 'text-accent' : 'text-text3')} strokeWidth={2} />
       <Text
         className={cn(
-          'text-[10px] font-geist-medium mt-[2px] will-change-variable',
-          active ? 'text-accent' : 'text-text3 dark:text-white',
+          'text-[10px] font-geist-medium mt-[2px] ',
+          active ? 'text-accent' : 'text-text3',
         )}
       >
         {label}
