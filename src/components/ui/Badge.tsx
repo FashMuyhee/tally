@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle } from 'react-native';
 import { useTheme } from '@/lib';
-import { LucideIcon } from 'lucide-react-native';
+import { LucideIcon } from 'lucide-nativewind';
 
 interface BadgeProps {
   label: string;

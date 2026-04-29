@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTheme, formatAmountShort } from '@/lib';
-import { Eye } from 'lucide-react-native';
+import { EyeIcon as Eye } from 'lucide-nativewind';
 
 interface BalanceCardProps {
   balance: number;

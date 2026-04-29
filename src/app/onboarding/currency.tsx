@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import { CheckIcon as Check } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { StepShell } from '@/components/layout';

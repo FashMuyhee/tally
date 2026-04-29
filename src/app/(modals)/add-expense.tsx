@@ -1,6 +1,11 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Calendar, RepeatIcon, StickyNote, X } from 'lucide-react-native';
+import {
+  CalendarIcon as Calendar,
+  RepeatIcon,
+  StickyNoteIcon as StickyNote,
+  XIcon as X,
+} from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

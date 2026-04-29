@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
-import { LucideIcon } from 'lucide-react-native';
+import { LucideIcon } from 'lucide-nativewind';
 import { cn } from '@/lib';
 
 interface TabItemProps {
@@ -22,10 +22,13 @@ export function TabItem({ label, Icon, active, onPress }: TabItemProps) {
         active ? 'bg-accent-soft' : 'bg-transparent',
       )}
     >
-      <Icon 
-        size={20} 
-        className={cn('will-change-variable', active ? 'text-accent' : 'text-text3 dark:text-white')} 
-        strokeWidth={2} 
+      <Icon
+        size={20}
+        className={cn(
+          'will-change-variable',
+          active ? 'text-accent' : 'text-text3 dark:text-white',
+        )}
+        strokeWidth={2}
       />
       <Text
         className={cn(

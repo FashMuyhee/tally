@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Search, X } from 'lucide-react-native';
+import { SearchIcon as Search, XIcon as X } from 'lucide-nativewind';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

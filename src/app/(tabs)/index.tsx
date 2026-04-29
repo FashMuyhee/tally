@@ -1,5 +1,9 @@
 import { router } from 'expo-router';
-import { Bell, ChevronRight, Eye } from 'lucide-react-native';
+import {
+  BellIcon as Bell,
+  ChevronRightIcon as ChevronRight,
+  EyeIcon as Eye,
+} from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';

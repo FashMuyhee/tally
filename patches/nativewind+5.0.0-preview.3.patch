@@ -1,0 +1,31 @@
+diff --git a/node_modules/nativewind/dist/commonjs/index.js b/node_modules/nativewind/dist/commonjs/index.js
+index 42201ad..b76edeb 100644
+--- a/node_modules/nativewind/dist/commonjs/index.js
++++ b/node_modules/nativewind/dist/commonjs/index.js
+@@ -40,6 +40,12 @@ Object.defineProperty(exports, "vars", {
+     return _reactNativeCss.vars;
+   }
+ });
++Object.defineProperty(exports, "cssInterop", {
++  enumerable: true,
++  get: function () {
++    return _reactNativeCss.styled;
++  }
++});
+ var _stylesheet = require("./stylesheet.js");
+ Object.keys(_stylesheet).forEach(function (key) {
+   if (key === "default" || key === "__esModule") return;
+diff --git a/node_modules/nativewind/dist/module/index.js b/node_modules/nativewind/dist/module/index.js
+index 7f2e54e..0cd9505 100644
+--- a/node_modules/nativewind/dist/module/index.js
++++ b/node_modules/nativewind/dist/module/index.js
+@@ -1,7 +1,7 @@
+ "use strict";
+ 
+ export * from "./stylesheet.js";
+-export { styled, useCssElement, useUnstableNativeVariable,
++export { styled, styled as cssInterop, useCssElement, useUnstableNativeVariable,
+ // eslint-disable-next-line @typescript-eslint/no-deprecated
+ vars, VariableContextProvider } from "react-native-css";
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file

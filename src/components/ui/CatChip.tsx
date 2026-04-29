@@ -1,15 +1,15 @@
 import {
-  Car,
-  CreditCard,
-  Heart,
-  Home,
-  MoreHorizontal,
-  Play,
-  ShoppingBag,
-  ShoppingCart,
-  TrendingUp,
-  Zap,
-} from 'lucide-react-native';
+  CarIcon as Car,
+  CreditCardIcon as CreditCard,
+  HeartIcon as Heart,
+  HomeIcon as Home,
+  MoreHorizontalIcon as MoreHorizontal,
+  PlayIcon as Play,
+  ShoppingBagIcon as ShoppingBag,
+  ShoppingCartIcon as ShoppingCart,
+  TrendingUpIcon as TrendingUp,
+  ZapIcon as Zap,
+} from 'lucide-nativewind';
 import React from 'react';
 import { View } from 'react-native';
 

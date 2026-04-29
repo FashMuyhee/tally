@@ -1,20 +1,20 @@
 import { router } from 'expo-router';
 import {
-  Bell,
-  Cloud,
-  CreditCard,
-  Download,
-  HelpCircle,
-  Lock,
-  Moon,
-  RefreshCw,
-  Shield,
-  Smartphone,
-  Star,
-  Tag,
-  Trash2,
-  Upload,
-} from 'lucide-react-native';
+  BellIcon as Bell,
+  CloudIcon as Cloud,
+  CreditCardIcon as CreditCard,
+  DownloadIcon as Download,
+  HelpCircleIcon as HelpCircle,
+  LockIcon as Lock,
+  MoonIcon as Moon,
+  RefreshCwIcon as RefreshCw,
+  ShieldIcon as Shield,
+  SmartphoneIcon as Smartphone,
+  StarIcon as Star,
+  TagIcon as Tag,
+  Trash2Icon as Trash2,
+  UploadIcon as Upload,
+} from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';

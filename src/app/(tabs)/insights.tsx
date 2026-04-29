@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Sparkles, TrendingDown } from 'lucide-react-native';
+import { SparklesIcon as Sparkles, TrendingDownIcon as TrendingDown } from 'lucide-nativewind';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Screen, TabBar } from '@/components/layout';
 import { Card, SectionHeader } from '@/components/ui';

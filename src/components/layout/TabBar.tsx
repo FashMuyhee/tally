@@ -1,6 +1,12 @@
 import { router, usePathname } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { BarChart2, Home, Plus, User, Wallet } from 'lucide-react-native';
+import {
+  BarChart2Icon as BarChart2,
+  HomeIcon as Home,
+  PlusIcon as Plus,
+  UserIcon as User,
+  WalletIcon as Wallet,
+} from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { TabItem } from './TabItem';

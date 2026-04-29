@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Filter, Search, Zap } from 'lucide-react-native';
+import { FilterIcon as Filter, SearchIcon as Search, ZapIcon as Zap } from 'lucide-nativewind';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Screen, TabBar } from '@/components/layout';

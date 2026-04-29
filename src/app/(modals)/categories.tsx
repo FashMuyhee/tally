@@ -1,5 +1,10 @@
 import { router } from 'expo-router';
-import { ArrowLeft, GripVertical, Pencil, Plus } from 'lucide-react-native';
+import {
+  ArrowLeftIcon as ArrowLeft,
+  GripVerticalIcon as GripVertical,
+  PencilIcon as Pencil,
+  PlusIcon as Plus,
+} from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -54,7 +59,7 @@ export default function CategoriesModal() {
                 />
                 <View className="flex-1">
                   <Text className="text-[14px] font-geist-semibold text-text">{cat.name}</Text>
-                  <Text className="text-[12px] font-geist text-text3 mt-[px]"> 
+                  <Text className="text-[12px] font-geist text-text3 mt-[px]">
                     {cat.budget ? `${formatAmountShort(cat.budget)}/mo` : 'No budget'} ·{' '}
                     {txCounts[cat.id] ?? 0} txns
                   </Text>

@@ -44,14 +44,7 @@ export function DonutChart({ segments, size = 110, strokeWidth = 14 }: DonutChar
   return (
     <Svg width={size} height={size}>
       {/* Track */}
-      <Circle
-        cx={cx}
-        cy={cy}
-        r={r}
-        fill="none"
-        stroke={tk.surface3}
-        strokeWidth={strokeWidth}
-      />
+      <Circle cx={cx} cy={cy} r={r} fill="none" stroke={tk.surface3} strokeWidth={strokeWidth} />
       {segs.map((seg, i) => (
         <Circle
           key={i}

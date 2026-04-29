@@ -1,5 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Filter, Pencil } from 'lucide-react-native';
+import {
+  ArrowLeftIcon as ArrowLeft,
+  FilterIcon as Filter,
+  PencilIcon as Pencil,
+} from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -83,14 +87,7 @@ export default function BudgetDetail() {
         {/* Progress ring */}
         <View className="items-center my-5">
           <Svg width={SIZE} height={SIZE}>
-            <Circle
-              cx={cx}
-              cy={cy}
-              r={r}
-              fill="none"
-              stroke={tk.surface3}
-              strokeWidth={STROKE}
-            />
+            <Circle cx={cx} cy={cy} r={r} fill="none" stroke={tk.surface3} strokeWidth={STROKE} />
             <Circle
               cx={cx}
               cy={cy}

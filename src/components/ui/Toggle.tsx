@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { Pressable } from 'react-native';
 import Animated, {
-  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -19,7 +18,7 @@ export function Toggle({ value, onValueChange }: ToggleProps) {
 
   useEffect(() => {
     translateX.value = withSpring(value ? 20 : 2, { damping: 20, stiffness: 300 });
-  }, [value]);
+  }, [value, translateX]);
 
   const thumbStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }],

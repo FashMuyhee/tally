@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRightIcon as ChevronRight } from 'lucide-nativewind';
 import { Toggle } from './Toggle';
 
 interface SettingsRowProps {

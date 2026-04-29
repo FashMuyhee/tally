@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useTheme, formatDate, formatAmount } from '@/lib';
+import { formatDate, useTheme } from '@/lib';
 import { Card } from './Card';
 import { TxRow } from './TxRow';
 import { TransactionWithCategory } from '@/db/queries';
@@ -20,7 +20,7 @@ export function TransactionGroup({
   transactions,
   currencySymbol = '₦',
 }: TransactionGroupProps) {
-  const { tk } = useTheme();
+  useTheme();
 
   const dayTotal = transactions
     .filter((t) => t.type === 'expense')

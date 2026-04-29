@@ -1,6 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { ArrowLeft, Camera, Copy, Pencil, Trash2 } from 'lucide-react-native';
+import {
+  ArrowLeftIcon as ArrowLeft,
+  CameraIcon as Camera,
+  CopyIcon as Copy,
+  PencilIcon as Pencil,
+  Trash2Icon as Trash2,
+} from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';

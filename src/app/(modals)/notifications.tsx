@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import {
-  ArrowLeft,
-  ArrowUpRight,
-  Bell,
-  RefreshCw,
-  Sparkles,
-  TrendingUp,
-  TriangleAlert,
-} from 'lucide-react-native';
+  ArrowLeftIcon as ArrowLeft,
+  ArrowUpRightIcon as ArrowUpRight,
+  BellIcon as Bell,
+  RefreshCwIcon as RefreshCw,
+  SparklesIcon as Sparkles,
+  TrendingUpIcon as TrendingUp,
+  TriangleAlertIcon as TriangleAlert,
+} from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';

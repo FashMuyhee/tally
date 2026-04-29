@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { formatAmount, formatTime, useTheme } from '@/lib';
+import { formatAmount, formatTime } from '@/lib';
 import { CatChip } from './CatChip';
 
 interface TxRowProps {

@@ -1,5 +1,10 @@
 import { router } from 'expo-router';
-import { Check, Cloud, Lock, RefreshCw } from 'lucide-react-native';
+import {
+  CheckIcon as Check,
+  CloudIcon as Cloud,
+  LockIcon as Lock,
+  RefreshCwIcon as RefreshCw,
+} from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { StepShell } from '@/components/layout';
