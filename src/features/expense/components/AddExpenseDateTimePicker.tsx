@@ -103,7 +103,7 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
   };
   return (
     <>
-      <View className="flex-row items-center p-[14px] border-b border-border gap-[10px]">
+      <View className="flex-row items-center p-[14px] border-b border-border">
         <Calendar1Icon size={16} className="text-text3" strokeWidth={2} />
         <View className="flex-1 flex-row justify-between items-center">
           {renderDatePicker()}

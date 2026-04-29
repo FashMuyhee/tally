@@ -9,6 +9,7 @@ export function useAddExpense() {
   const [expression, setExpression] = useState('');
   const [amount, setAmount] = useState('0');
   const [selectedCat, setSelectedCat] = useState('cat_food');
+  const [merchant, setMerchant] = useState('');
   const [note, setNote] = useState('');
   const [recurring, setRecurring] = useState(false);
   const [date, setDate] = useState(new Date());
@@ -30,18 +31,25 @@ export function useAddExpense() {
       haptics.error();
       return;
     }
-    await insertTransaction({
-      id: `tx_${Date.now()}`,
-      type: 'expense',
-      amount: num,
-      categoryId: selectedCat,
-      merchant: note.trim() || 'New expense',
-      note: note.trim() || undefined,
-      date: date.toISOString().slice(0, 10),
-      time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
-      isRecurring: recurring,
-    });
-    haptics.success();
+    try {
+      await insertTransaction({
+        id: `tx_${Date.now()}`,
+        type: 'expense',
+        amount: num,
+        categoryId: selectedCat,
+        merchant: merchant.trim() || 'New expense',
+        note: note.trim() || undefined,
+        date: date.toISOString().slice(0, 10),
+        time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
+        isRecurring: recurring,
+      });
+
+      haptics.success();
+    } catch (error) {
+      console.log(error);
+      haptics.error();
+
+    }
     router.back();
   }
 
@@ -54,6 +62,8 @@ export function useAddExpense() {
     displayAmount,
     selectedCat,
     handleCategorySelect,
+    merchant,
+    setMerchant,
     note,
     setNote,
     recurring,

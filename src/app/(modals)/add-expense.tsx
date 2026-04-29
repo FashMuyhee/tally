@@ -21,6 +21,8 @@ export default function AddExpense() {
     displayAmount,
     selectedCat,
     handleCategorySelect,
+    merchant,
+    setMerchant,
     note,
     setNote,
     recurring,
@@ -68,6 +70,8 @@ export default function AddExpense() {
           <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
 
           <ExpenseFieldsCard
+            merchant={merchant}
+            onMerchantChange={setMerchant}
             note={note}
             onNoteChange={setNote}
             date={date}
