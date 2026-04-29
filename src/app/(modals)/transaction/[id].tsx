@@ -57,7 +57,7 @@ export default function TransactionDetail() {
             haptics.tap();
             router.back();
           }}
-          className="w-10 h-10 items-center justify-center"
+          className="w-10 bg-surface2 rounded-[10px]  h-10 items-center justify-center"
         >
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>

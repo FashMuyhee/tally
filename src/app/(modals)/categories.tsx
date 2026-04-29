@@ -16,50 +16,50 @@ export default function CategoriesModal() {
 
   return (
     <Screen scroll padBottom={40} noTopEdgeAndroid>
-        <View className="flex-row items-center px-5 pt-2 pb-4">
-          <Pressable
-            onPress={() => {
-              haptics.tap();
-              router.back();
-            }}
-            className="w-10 h-10 items-center justify-center"
-          >
-            <ArrowLeft size={20} className="text-text" strokeWidth={2} />
-          </Pressable>
-          <View className="flex-1" />
-          <Pressable
-            onPress={() => haptics.tap()}
-            className="flex-row items-center gap-[6px] px-[14px] py-[7px] bg-text rounded-full"
-          >
-            <Plus size={14} className="text-bg" strokeWidth={2.5} />
-            <Text className="text-[13px] font-geist-semibold text-bg">New</Text>
-          </Pressable>
-        </View>
+      <View className="flex-row items-center px-5 pt-2 pb-4">
+        <Pressable
+          onPress={() => {
+            haptics.tap();
+            router.back();
+          }}
+          className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
+        >
+          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
+        </Pressable>
+        <View className="flex-1" />
+        <Pressable
+          onPress={() => haptics.tap()}
+          className="flex-row items-center gap-[6px] px-[14px] py-[7px] bg-surface2 rounded-[10px]"
+        >
+          <Plus size={14} className="text-text" strokeWidth={2.5} />
+          <Text className="text-[13px] font-geist-semibold text-text">New</Text>
+        </Pressable>
+      </View>
 
-        <View className="px-5">
-          <Text className="text-[28px] font-geist-bold text-text tracking-[-0.8px] mb-1">
-            Categories
-          </Text>
-          <Text className="text-[13px] font-geist text-text3 mb-6">
-            {categories.length} categories · drag to reorder
-          </Text>
+      <View className="px-5">
+        <Text className="text-[28px] font-geist-bold text-text tracking-[-0.8px] mb-1">
+          Categories
+        </Text>
+        <Text className="text-[13px] font-geist text-text3 mb-6">
+          {categories.length} categories · drag to reorder
+        </Text>
 
-          <View className="bg-surface rounded-[20px] border border-border overflow-hidden">
-            {categories.map((cat, i) => (
-              <CategoryListItem
-                key={cat.id}
-                icon={cat.icon}
-                color={cat.color}
-                softColor={cat.softColor}
-                name={cat.name}
-                budget={cat.budget}
-                txCount={txCounts[cat.id] ?? 0}
-                showBorder={i < categories.length - 1}
-                enterDelay={i * 40}
-              />
-            ))}
-          </View>
+        <View className="bg-surface rounded-[20px] border border-border overflow-hidden">
+          {categories.map((cat, i) => (
+            <CategoryListItem
+              key={cat.id}
+              icon={cat.icon}
+              color={cat.color}
+              softColor={cat.softColor}
+              name={cat.name}
+              budget={cat.budget}
+              txCount={txCounts[cat.id] ?? 0}
+              showBorder={i < categories.length - 1}
+              enterDelay={i * 40}
+            />
+          ))}
         </View>
+      </View>
     </Screen>
   );
 }

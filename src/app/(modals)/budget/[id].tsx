@@ -25,7 +25,7 @@ export default function BudgetDetail() {
             haptics.tap();
             router.back();
           }}
-          className="w-10 h-10 items-center justify-center"
+          className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
         >
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
@@ -35,7 +35,7 @@ export default function BudgetDetail() {
             haptics.tap();
             router.push(`/(modals)/budget/${id}/edit` as never);
           }}
-          className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center"
+          className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
         >
           <Pencil size={15} className="text-text2" strokeWidth={2} />
         </Pressable>
