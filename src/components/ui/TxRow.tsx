@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { cn, formatAmount, formatTime } from '@/lib';
+import { cn, formatAmount, formatTime, haptics } from '@/lib';
 import { CatChip } from './CatChip';
 
 interface TxRowProps {
@@ -40,7 +40,7 @@ export function TxRow({
 
   return (
     <Pressable
-      onPress={() => router.push(`/(modals)/transaction/${id}` as never)}
+      onPress={() => { haptics.tap(); router.push(`/(modals)/transaction/${id}` as never); }}
       className={cn(`flex-row items-center py-3 px-4 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`)}
     >
       <CatChip

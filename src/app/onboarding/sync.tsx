@@ -7,7 +7,7 @@ import {
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { StepShell } from '@/components/layout';
+import { StepShell } from '@/features/onboarding/components';
 import { updateUser } from '@/db/queries';
 import { useTheme } from '@/lib';
 import { useAppStore } from '@/stores';

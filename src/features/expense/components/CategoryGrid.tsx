@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { useTheme } from '@/lib';
-import { CatChip } from './CatChip';
+import { CatChip } from '@/components/ui';
 
 interface Category {
   id: string;

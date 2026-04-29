@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { formatDate, useTheme } from '@/lib';
-import { Card } from './Card';
-import { TxRow } from './TxRow';
+import { Card, TxRow } from '@/components/ui';
 import { TransactionWithCategory } from '@/db/queries';
 
 interface TransactionGroupProps {

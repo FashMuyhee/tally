@@ -1,23 +1,18 @@
 import React from 'react';
 import { View, Text, ViewStyle } from 'react-native';
-import { useTheme } from '@/lib';
 import { LucideIcon } from 'lucide-nativewind';
 
 interface BadgeProps {
   label: string;
   icon?: LucideIcon;
+  className?: string;
   style?: ViewStyle;
 }
 
-export function Badge({
-  label,
-  icon: Icon,
-  className,
-  style,
-}: BadgeProps & { className?: string }) {
+export function Badge({ label, icon: Icon, className, style }: BadgeProps) {
   return (
     <View
-      className={`flex-row items-center self-start bg-surface2 rounded-full px-3 py-[6px] gap-[6px] ${className}`}
+      className={`flex-row items-center self-start bg-surface2 rounded-full px-3 py-[6px] gap-[6px] ${className ?? ''}`}
       style={style}
     >
       {Icon && <Icon size={12} className="text-text3" strokeWidth={2.5} />}

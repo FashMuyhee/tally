@@ -1,0 +1,1 @@
+export { useWalletFilters } from './useWalletFilters';

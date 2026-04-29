@@ -2,8 +2,7 @@ import { router } from 'expo-router';
 import { LockIcon as Lock } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { StepShell } from '@/components/layout';
-import { Badge } from '@/components/ui';
+import { Badge, StepShell } from '@/features/onboarding/components';
 import { useTheme } from '@/lib';
 
 export default function OnboardingName() {

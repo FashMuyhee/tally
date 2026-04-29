@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRightIcon as ChevronRight } from 'lucide-nativewind';
-import { AppSwitch } from './AppSwitch';
+import { AppSwitch } from '@/components/ui';
 
 interface SettingsRowProps {
   icon: React.ReactNode;

@@ -4,7 +4,7 @@ import { TabBar } from '@/components/layout';
 
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={() => <TabBar />} screenOptions={{ headerShown: false }}>
+    <Tabs tabBar={() => <TabBar />} screenOptions={{ headerShown: false, animation: 'none' }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="wallet" />
       <Tabs.Screen name="insights" />
