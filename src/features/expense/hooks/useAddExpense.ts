@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
+import { toast } from 'react-native-pretty-toast';
 import { insertTransaction } from '@/db/queries';
 import { haptics, TransactionType } from '@/lib';
+import { useAppStore } from '@/stores';
 
 export function useAddExpense() {
+  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const scrollRef = useRef<ScrollView>(null);
   const [expression, setExpression] = useState('');
   const [amount, setAmount] = useState('0');
@@ -13,6 +16,7 @@ export function useAddExpense() {
   const [note, setNote] = useState('');
   const [recurring, setRecurring] = useState(false);
   const [date, setDate] = useState(new Date());
+  const [saving, setSaving] = useState(false);
 
   const displayAmount = (() => {
     const num = parseFloat(amount);
@@ -27,30 +31,42 @@ export function useAddExpense() {
 
   async function handleSave() {
     const num = parseFloat(amount);
+
     if (!num || num <= 0) {
       haptics.error();
+      toast.error('Enter a valid amount');
       return;
     }
+
+    if (!merchant.trim()) {
+      haptics.error();
+      toast.error('Add a merchant or title');
+      return;
+    }
+
+    setSaving(true);
     try {
       await insertTransaction({
         id: `tx_${Date.now()}`,
         type: TransactionType.Expense,
         amount: num,
         categoryId: selectedCat,
-        merchant: merchant.trim() || 'New expense',
+        merchant: merchant.trim(),
         note: note.trim() || undefined,
         date: date.toISOString().slice(0, 10),
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
       });
-
       haptics.success();
-    } catch (error) {
-      console.log(error);
+      bumpMutation();
+      toast.success('Expense added');
+      router.back();
+    } catch {
       haptics.error();
-
+      toast.error('Failed to save expense');
+    } finally {
+      setSaving(false);
     }
-    router.back();
   }
 
   return {
@@ -70,6 +86,7 @@ export function useAddExpense() {
     setRecurring,
     date,
     setDate,
+    saving,
     handleSave,
   };
 }

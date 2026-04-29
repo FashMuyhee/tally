@@ -1,11 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { getTransactions, TransactionWithCategory } from '@/db/queries';
+import { useAppStore } from '@/stores';
 
-/**
- * Fetches all transactions and exposes them pre-grouped by date (newest first).
- * `refresh` can be called after a mutation to re-sync without remounting.
- */
 export function useTransactions() {
+  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -18,7 +16,7 @@ export function useTransactions() {
 
   useEffect(() => {
     refresh();
-  }, []);
+  }, [lastMutationAt]);
 
   const groupedByDate = useMemo(() => {
     const groups: Record<string, TransactionWithCategory[]> = {};

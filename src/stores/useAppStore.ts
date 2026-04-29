@@ -30,6 +30,9 @@ interface AppStore {
   setSyncProvider: (provider: 'icloud' | 'gdrive' | null) => void;
   setSyncEnabled: (enabled: boolean) => void;
   setLastSynced: (ts: string | null) => void;
+
+  lastMutationAt: number;
+  bumpMutation: () => void;
 }
 
 export const useAppStore = create<AppStore>((set) => ({
@@ -54,4 +57,7 @@ export const useAppStore = create<AppStore>((set) => ({
   setSyncProvider: (syncProvider) => set({ syncProvider }),
   setSyncEnabled: (syncEnabled) => set({ syncEnabled }),
   setLastSynced: (lastSynced) => set({ lastSynced }),
+
+  lastMutationAt: 0,
+  bumpMutation: () => set({ lastMutationAt: Date.now() }),
 }));

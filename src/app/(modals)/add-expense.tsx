@@ -29,6 +29,7 @@ export default function AddExpense() {
     setRecurring,
     date,
     setDate,
+    saving,
     handleSave,
   } = useAddExpense();
 
@@ -80,7 +81,7 @@ export default function AddExpense() {
             onRecurringChange={setRecurring}
           />
         </ScrollView>
-        <Button label="Add Expense" onPress={handleSave} size="large" />
+        <Button label="Add Expense" onPress={handleSave} size="large" loading={saving} />
       </View>
     </StyledSafeAreaView>
   );
