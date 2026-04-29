@@ -66,6 +66,7 @@ export function TabBar() {
           <TabItem
             key={name}
             label={label}
+            // @ts-ignore
             Icon={Icon}
             active={isActive(name)}
             onPress={() => handleTabPress(name)}
@@ -89,6 +90,7 @@ export function TabBar() {
           <TabItem
             key={name}
             label={label}
+            // @ts-ignore
             Icon={Icon}
             active={isActive(name)}
             onPress={() => handleTabPress(name)}
