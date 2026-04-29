@@ -18,17 +18,14 @@ import {
   TransactionHero,
   TransactionMetaCard,
 } from '@/features/transaction/components';
+import { useGetTransactionById } from '@/features/transaction/hooks';
 
 export default function TransactionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bumpMutation = useAppStore((s) => s.bumpMutation);
-  const [tx, setTx] = useState<TransactionWithCategory | null>(null);
+  const { transaction: tx, loading } = useGetTransactionById({ id });
 
-  useEffect(() => {
-    if (id) getTransaction(id).then(setTx);
-  }, [id]);
-
-  if (!tx) return <View className="flex-1" />;
+  if (loading || !tx) return <View className="flex-1" />;
 
   function handleDelete() {
     Alert.alert('Delete transaction', 'This cannot be undone.', [
@@ -53,10 +50,10 @@ export default function TransactionDetail() {
   }
 
   const metaRows = [
-    { label: 'Category', value: tx.categoryName ?? 'Other' },
+    { label: 'Category', value: tx?.categoryName ?? 'Other' },
     { label: 'Payment', value: 'Cash' },
-    { label: 'Note', value: tx.note ?? '—' },
-    { label: 'Repeat', value: tx.isRecurring ? (tx.recurringPeriod ?? 'Yes') : 'No' },
+    { label: 'Note', value: tx?.note ?? '—' },
+    { label: 'Repeat', value: tx?.isRecurring ? (tx?.recurringPeriod ?? 'Yes') : 'No' },
   ];
 
   return (
@@ -82,14 +79,14 @@ export default function TransactionDetail() {
 
       <View className="px-5">
         <TransactionHero
-          icon={tx.categoryIcon ?? 'MoreHorizontal'}
-          color={tx.categoryColor ?? '#999'}
-          softColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
-          merchant={tx.merchant}
-          amount={tx.amount}
-          type={tx.type}
-          date={tx.date ?? ''}
-          time={tx.time}
+          icon={tx?.categoryIcon ?? 'MoreHorizontal'}
+          color={tx?.categoryColor ?? '#999'}
+          softColor={tx?.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
+          merchant={tx?.merchant ?? ''}
+          amount={tx?.amount ?? 0}
+          type={tx?.type ?? ''}
+          date={tx?.date ?? ''}
+          time={tx?.time ?? ''}
         />
 
         <TransactionMetaCard rows={metaRows} />

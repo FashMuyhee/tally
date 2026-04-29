@@ -2,6 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { getTransactions, TransactionWithCategory } from '@/db/queries';
 import { useAppStore } from '@/stores';
 
+/**
+ * Hook to fetch and manage transactions
+ *  Triggers a re-fetch on every store mutation
+ */
 export function useTransactions() {
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);

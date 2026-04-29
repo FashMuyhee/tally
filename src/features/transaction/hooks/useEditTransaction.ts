@@ -6,6 +6,9 @@ import { getTransaction, updateTransaction, TransactionWithCategory } from '@/db
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 
+/**
+ * Hook to edit a transaction
+ */
 export function useEditTransaction() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bumpMutation = useAppStore((s) => s.bumpMutation);

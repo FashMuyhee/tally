@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { useTransactions } from '@/hooks/useTransactions';
 import { useAppStore } from '@/stores';
+import { useTransactions } from '@/features/transaction/hooks';
 
 export function useWalletFilters() {
   const filter = useAppStore((s) => s.transactionFilter);
   const setFilter = useAppStore((s) => s.setTransactionFilter);
   const { transactions, groupedByDate } = useTransactions();
-
+  
   const filteredGroups = useMemo(() => {
     if (filter === 'all') return groupedByDate;
     return groupedByDate
