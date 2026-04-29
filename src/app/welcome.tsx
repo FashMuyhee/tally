@@ -1,17 +1,14 @@
 import { router } from 'expo-router';
-import { Lock } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyledSafeAreaView } from '@/components/layout';
 import { TallyIcon } from '@/components/icons';
-import { useTheme } from '@/lib';
 
 export default function Welcome() {
-  const { tk } = useTheme();
 
   return (
-    <SafeAreaView className="flex-1 bg-bg">
+    <StyledSafeAreaView className="flex-1 bg-bg">
       <View className="flex-1 px-6 pt-8">
         {/* Logo */}
         <Animated.View entering={FadeInDown.delay(0).duration(300)}>
@@ -96,6 +93,6 @@ export default function Welcome() {
           </Pressable>
         </View>
       </View>
-    </SafeAreaView>
+    </StyledSafeAreaView>
   );
 }

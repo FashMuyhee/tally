@@ -1,7 +1,6 @@
 import React from 'react';
 import { ScrollView, View, ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '@/lib';
+import { StyledSafeAreaView } from './StyledSafeAreaView';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -32,12 +31,11 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView
+    <StyledSafeAreaView
       edges={edges}
       className="flex-1 bg-bg"
-      style={style}
     >
       {content}
-    </SafeAreaView>
+    </StyledSafeAreaView>
   );
 }
