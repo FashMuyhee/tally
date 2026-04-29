@@ -1,8 +1,9 @@
 import { router, usePathname } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { BarChart2, Home, Plus, User, Wallet } from 'lucide-react-native';
-import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, View } from 'react-native';
+import { TabItem } from './TabItem';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib';
@@ -55,23 +56,15 @@ export function TabBar() {
     >
       {/* Left two tabs */}
       <View className="flex-1 flex-row bg-surface rounded-[28px] py-2 px-2 border border-border2 shadow-sm shadow-black/10 mr-[10px] elevation-4">
-        {TABS.slice(0, 2).map(({ name, label, Icon }) => {
-          const active = isActive(name);
-          return (
-            <Pressable
-              key={name}
-              onPress={() => handleTabPress(name)}
-              className={`flex-1 items-center py-[6px] rounded-[20px] will-change-variable ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
-            >
-              <Icon size={20} className={active ? 'text-accent' : 'text-text3'} strokeWidth={2} />
-              <Text
-                className={`text-[10px] font-geist-medium will-change-variable ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {TABS.slice(0, 2).map(({ name, label, Icon }) => (
+          <TabItem
+            key={name}
+            label={label}
+            Icon={Icon}
+            active={isActive(name)}
+            onPress={() => handleTabPress(name)}
+          />
+        ))}
       </View>
 
       {/* FAB */}
@@ -86,23 +79,15 @@ export function TabBar() {
 
       {/* Right two tabs */}
       <View className="flex-1 flex-row bg-surface rounded-[28px] py-2 px-2 border border-border2 shadow-sm shadow-black/10 ml-[10px] elevation-4">
-        {TABS.slice(2).map(({ name, label, Icon }) => {
-          const active = isActive(name);
-          return (
-            <Pressable
-              key={name}
-              onPress={() => handleTabPress(name)}
-              className={`flex-1 items-center py-[6px] rounded-[20px] ${active ? 'bg-accent-soft' : 'bg-transparent'}`}
-            >
-              <Icon size={20} className={active ? 'text-accent' : 'text-text3'} strokeWidth={2} />
-              <Text
-                className={`text-[10px] font-geist-medium ${active ? 'text-accent' : 'text-text3'} mt-[2px]`}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {TABS.slice(2).map(({ name, label, Icon }) => (
+          <TabItem
+            key={name}
+            label={label}
+            Icon={Icon}
+            active={isActive(name)}
+            onPress={() => handleTabPress(name)}
+          />
+        ))}
       </View>
     </View>
   );
