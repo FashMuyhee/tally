@@ -35,7 +35,8 @@ export function DonutChart({ segments, size = 110, strokeWidth = 14 }: DonutChar
     progress.value = withTiming(1, { duration: 600 });
   }, []);
 
-  let offset = -circumference / 4; // start from top
+  // SVG arcs start at 3 o'clock; subtract a quarter-turn so the first segment starts at 12 o'clock.
+  let offset = -circumference / 4;
   const segs = segments.map((seg) => {
     const pct = total > 0 ? seg.value / total : 0;
     const dashLength = pct * circumference;

@@ -10,6 +10,10 @@ interface AmountDisplayProps {
   color?: string;
 }
 
+/**
+ * Displays a formatted currency amount with a smaller currency symbol.
+ * Uses the project's mono-space font for precise alignment of digits.
+ */
 export function AmountDisplay({ amount, symbol = '₦', size = 44, symbolSize, color }: AmountDisplayProps) {
   const { tk } = useTheme();
   const symSize = symbolSize ?? Math.round(size * 0.5);

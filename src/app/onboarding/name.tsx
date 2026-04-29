@@ -31,7 +31,8 @@ export default function OnboardingName() {
         value={name}
         onChangeText={setName}
         placeholder="Your name"
-        placeholderTextColor="var(--color-text3)"
+        placeholderTextColor={tk.text3}
+        cursorColor={tk.accent}
         autoFocus
         className={`text-[36px] font-geist-bold text-text border-b-2 pb-2 mb-3 ${name ? 'border-text' : 'border-surface3'}`}
       />

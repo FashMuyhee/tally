@@ -2,6 +2,7 @@ import { desc, eq } from 'drizzle-orm';
 import { db } from '../client';
 import { categories, transactions } from '../schema';
 
+/** Returns all transactions joined with their category, ordered by date+time descending. */
 export async function getTransactions() {
   return db
     .select({
@@ -56,6 +57,7 @@ export async function getTransaction(id: string) {
   return rows[0] ?? null;
 }
 
+/** Caller must supply a pre-generated `id` (e.g. `tx_${Date.now()}`) — SQLite TEXT PK, not autoincrement. */
 export async function insertTransaction(data: {
   id: string;
   type: string;

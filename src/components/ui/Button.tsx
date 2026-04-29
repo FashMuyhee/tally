@@ -14,6 +14,7 @@ interface ButtonProps {
   icon?: React.ReactNode;
 }
 
+/** Full-width pressable button. Supports 4 variants, 3 sizes, loading spinner, and optional leading icon. */
 export function Button({
   label,
   onPress,

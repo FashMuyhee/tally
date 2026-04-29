@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { User } from '../db/schema';
 
+// Intentionally flat store — no slices — the surface area is small enough not to need them.
+
 type Theme = 'light' | 'dark' | 'system';
 type TransactionFilter = 'all' | 'expense' | 'income';
 type InsightsPeriod = 'week' | 'month' | 'year' | 'all';

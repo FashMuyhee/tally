@@ -18,6 +18,10 @@ interface TxRowProps {
   showBorder?: boolean;
 }
 
+/**
+ * Renders a single transaction row with merchant info, category icon, and amount.
+ * Navigates to the transaction detail screen on press.
+ */
 export function TxRow({
   id,
   merchant,

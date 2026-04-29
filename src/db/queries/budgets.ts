@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '../client';
 import { budgets, categories } from '../schema';
 
+/** @param month ISO month string, e.g. "2025-04" */
 export async function getBudgets(month: string) {
   return db
     .select({

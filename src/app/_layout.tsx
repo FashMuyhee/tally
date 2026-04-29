@@ -11,6 +11,11 @@ import { ThemeProvider } from '@/lib';
 
 SplashScreen.preventAutoHideAsync();
 
+/**
+ * Root application layout component.
+ * Responsible for loading fonts, initializing the database, and setting up
+ * global providers (Theme, Navigation, Gesture Handler).
+ */
 export default function RootLayout() {
   const [dbReady, setDbReady] = useState(false);
   const [fontsLoaded] = useFonts({

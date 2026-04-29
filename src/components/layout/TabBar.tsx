@@ -24,6 +24,10 @@ const TABS = [
   { name: '/(tabs)/profile', label: 'Profile', Icon: User },
 ];
 
+/**
+ * Custom bottom tab bar with a floating action button (FAB).
+ * Handles navigation, active state highlights, and haptic feedback.
+ */
 export function TabBar() {
   const { tk } = useTheme();
   const insets = useSafeAreaInsets();

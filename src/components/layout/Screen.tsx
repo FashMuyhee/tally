@@ -11,6 +11,10 @@ interface ScreenProps {
   edges?: Array<'top' | 'bottom' | 'left' | 'right'>;
 }
 
+/**
+ * Standard screen wrapper component that handles safe area insets and scrolling.
+ * Used as the base layout for most screens in the app.
+ */
 export function Screen({
   children,
   scroll = true,

@@ -6,6 +6,11 @@ const sqliteDb = SQLite.openDatabaseSync('tally.db');
 
 export const db = drizzle(sqliteDb, { schema });
 
+/**
+ * Runs DDL via raw execAsync instead of drizzle migrations because
+ * expo-sqlite does not support the drizzle migrate() API on native.
+ * `IF NOT EXISTS` makes every call idempotent — safe to call on every launch.
+ */
 export async function initDatabase() {
   await sqliteDb.execAsync(`
     PRAGMA journal_mode = WAL;

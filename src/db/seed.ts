@@ -2,6 +2,7 @@ import { db } from './client';
 import { budgets, categories, transactions, users } from './schema';
 import { SAMPLE } from '@/lib';
 
+/** Populates the DB with demo data on first launch. No-ops if a user row already exists. */
 export async function seedDatabase() {
   const existingUsers = await db.select().from(users).limit(1);
   if (existingUsers.length > 0) return;

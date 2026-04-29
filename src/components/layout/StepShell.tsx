@@ -2,8 +2,7 @@ import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '@/lib';
+import { StyledSafeAreaView } from './StyledSafeAreaView';
 
 interface StepShellProps {
   children: React.ReactNode;
@@ -17,6 +16,10 @@ interface StepShellProps {
   showBack?: boolean;
 }
 
+/**
+ * A shell component for multi-step onboarding or wizard flows.
+ * Includes a progress indicator, back button, and primary/secondary actions.
+ */
 export function StepShell({
   children,
   step,
@@ -28,10 +31,8 @@ export function StepShell({
   onSecondary,
   showBack = true,
 }: StepShellProps) {
-  const { tk } = useTheme();
-
   return (
-    <SafeAreaView className="flex-1 bg-bg">
+    <StyledSafeAreaView className="flex-1 bg-bg">
       {/* Header */}
       <View className="flex-row items-center px-5 pt-2 pb-4">
         {showBack ? (
@@ -87,6 +88,6 @@ export function StepShell({
           </Text>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </StyledSafeAreaView>
   );
 }

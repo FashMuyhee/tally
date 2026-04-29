@@ -13,6 +13,10 @@ const ThemeContext = createContext<ThemeContextValue>({
   isDark: false,
 });
 
+/**
+ * Resolves active theme: user store pref takes priority, falls back to OS color scheme.
+ * `tk` exposes the resolved token map; `isDark` is exposed for icon/SVG color logic.
+ */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const theme = useAppStore((s) => s.theme);

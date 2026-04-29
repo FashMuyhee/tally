@@ -1,3 +1,7 @@
+/**
+ * Light theme color tokens.
+ * Matches the CSS variables in global.css.
+ */
 export const LIGHT = {
   bg: '#FAFAF7',
   surface: '#FFFFFF',
@@ -19,6 +23,10 @@ export const LIGHT = {
   warnSoft: 'rgba(168,130,36,0.08)',
 } as const;
 
+/**
+ * Dark theme color tokens.
+ * Matches the CSS variables in global.css.
+ */
 export const DARK = {
   bg: '#0A0A0B',
   surface: '#141416',
@@ -40,6 +48,9 @@ export const DARK = {
   warnSoft: 'rgba(232,199,107,0.12)',
 } as const;
 
+/**
+ * Solid colors for transaction categories.
+ */
 export const CAT_COLORS = {
   catFood: '#E8A87C',
   catTrans: '#7BB8E8',
@@ -51,6 +62,9 @@ export const CAT_COLORS = {
   catOther: '#B0B0B0',
 } as const;
 
+/**
+ * Translucent versions of category colors for badges and backgrounds.
+ */
 export const CAT_SOFT_COLORS = {
   catFood: 'rgba(232,168,124,0.15)',
   catTrans: 'rgba(123,184,232,0.15)',
@@ -83,6 +97,9 @@ export type ThemeTokens = {
   warnSoft: string;
 };
 
+/**
+ * Sample data for initial app state and development preview.
+ */
 export const SAMPLE = {
   user: { name: 'Tobi', initial: 'T', currency: 'NGN', symbol: '₦' },
   balance: 248500,

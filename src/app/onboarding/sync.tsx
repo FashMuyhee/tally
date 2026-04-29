@@ -19,12 +19,12 @@ export default function OnboardingSync() {
 
   async function finish() {
     await updateUser({ onboardingComplete: true, syncProvider: selected, syncEnabled: true });
-    router.replace('/(tabs)/');
+    router.replace('/(tabs)');
   }
 
   async function skip() {
     await updateUser({ onboardingComplete: true });
-    router.replace('/(tabs)/');
+    router.replace('/(tabs)');
   }
 
   return (

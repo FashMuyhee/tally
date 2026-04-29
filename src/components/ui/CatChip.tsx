@@ -13,6 +13,7 @@ import {
 import React from 'react';
 import { View } from 'react-native';
 
+// Icon names are stored as strings in the DB — this map resolves them to Lucide components.
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>> = {
   ShoppingCart,
   Car,

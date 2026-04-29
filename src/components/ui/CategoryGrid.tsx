@@ -18,6 +18,7 @@ interface CategoryGridProps {
   columns?: number;
 }
 
+/** Responsive grid of tappable category chips used on the add-expense sheet. */
 export function CategoryGrid({
   categories,
   selectedId,

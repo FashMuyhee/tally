@@ -11,6 +11,10 @@ interface TransactionGroupProps {
   currencySymbol?: string;
 }
 
+/**
+ * Renders a group of transactions for a specific date.
+ * Includes a header with the date and total daily expenditure.
+ */
 export function TransactionGroup({
   date,
   transactions,

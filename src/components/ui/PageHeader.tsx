@@ -19,6 +19,11 @@ interface PageHeaderProps {
   large?: boolean;
 }
 
+/**
+ * Top header bar used by tab screens and modals.
+ * `large` renders a 32px bold title (tab screens); default is 16px semibold (modal sheets).
+ * `badge` on rightAction renders an accent dot for notification indicators.
+ */
 export function PageHeader({
   title,
   subtitle,
