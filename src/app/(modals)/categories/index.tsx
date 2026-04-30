@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { toast } from 'react-native-pretty-toast';
 import { Screen } from '@/components/layout';
-import { ModalHeader } from '@/components/ui';
+import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteCategory, getCategoryTransactionCount, getCategories } from '@/db/queries';
 import { CategoryListItem } from '@/features/categories/components';
 import { haptics } from '@/lib';
@@ -16,6 +16,9 @@ export default function CategoriesModal() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
   const [categories, setCategories] = useState<Category[]>([]);
   const [txCounts, setTxCounts] = useState<Record<string, number>>({});
+
+  /** Pending delete — holds the category that awaits confirmation. */
+  const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
 
   useEffect(() => {
     loadCategories();
@@ -47,19 +50,17 @@ export default function CategoriesModal() {
       return;
     }
 
-    Alert.alert('Delete category', `Delete "${cat.name}"? This cannot be undone.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          haptics.error();
-          await deleteCategory(cat.id);
-          bumpMutation();
-          toast.success('Category deleted');
-        },
-      },
-    ]);
+    haptics.tap();
+    setPendingDelete(cat);
+  }
+
+  async function doDeleteCategory() {
+    if (!pendingDelete) return;
+    haptics.error();
+    await deleteCategory(pendingDelete.id);
+    bumpMutation();
+    toast.success('Category deleted');
+    setPendingDelete(null);
   }
 
   const expenseCategories = categories.filter((c) => c.type === 'expense');
@@ -122,6 +123,16 @@ export default function CategoriesModal() {
           </View>
         )}
       </ScrollView>
+
+      <ConfirmSheet
+        visible={!!pendingDelete}
+        title="Delete category"
+        message={`Delete "${pendingDelete?.name}"? This cannot be undone.`}
+        confirmLabel="Delete"
+        danger
+        onConfirm={doDeleteCategory}
+        onCancel={() => setPendingDelete(null)}
+      />
     </Screen>
   );
 }

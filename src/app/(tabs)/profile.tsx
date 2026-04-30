@@ -4,7 +4,6 @@ import {
   CreditCardIcon as CreditCard,
   DownloadIcon as Download,
   HelpCircleIcon as HelpCircle,
-  LockIcon as Lock,
   MoonIcon as Moon,
   RefreshCwIcon as RefreshCw,
   ShieldIcon as Shield,
@@ -16,9 +15,10 @@ import {
   ZapIcon as Zap,
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { toast } from 'react-native-pretty-toast';
 import { Screen } from '@/components/layout';
+import { ConfirmSheet } from '@/components/ui';
 import { resetAndReseed } from '@/db';
 import { haptics, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
@@ -47,6 +47,7 @@ export default function Profile() {
   const hideBalances = useAppStore((s) => s.hideBalances);
   const setHideBalances = useAppStore((s) => s.setHideBalances);
   const [icloudSync, setIcloudSync] = useState(true);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   const { categories } = useGetCategories();
 
@@ -59,30 +60,15 @@ export default function Profile() {
     setTheme(next);
   }
 
-  function confirmReset() {
-    haptics.tap();
-    Alert.alert(
-      'Reset all data',
-      'This will permanently delete all transactions, budgets, and settings and restore demo data. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Reset',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              haptics.error();
-              await resetAndReseed();
-              bumpMutation();
-              toast.success('Data reset — demo data restored');
-            } catch {
-              haptics.error();
-              toast.error('Reset failed — please try again');
-            }
-          },
-        },
-      ],
-    );
+  async function doReset() {
+    try {
+      await resetAndReseed();
+      bumpMutation();
+      toast.success('Data reset — demo data restored');
+    } catch {
+      haptics.error();
+      toast.error('Reset failed — please try again');
+    }
   }
 
   return (
@@ -182,12 +168,22 @@ export default function Profile() {
               label="Reset all data"
               danger
               showChevron={false}
-              onPress={confirmReset}
+              onPress={() => { haptics.tap(); setResetConfirmOpen(true); }}
               last
             />
           </SettingsSection>
         </View>
       </Screen>
+
+      <ConfirmSheet
+        visible={resetConfirmOpen}
+        title="Reset all data"
+        message="This will permanently delete all transactions, budgets, and settings and restore demo data. This cannot be undone."
+        confirmLabel="Reset"
+        danger
+        onConfirm={doReset}
+        onCancel={() => setResetConfirmOpen(false)}
+      />
     </View>
   );
 }
