@@ -9,6 +9,7 @@ import { TxFilterBar } from '@/features/shared/components';
 import { TransactionGroup } from '@/features/activity/components';
 import { BarChart } from '@/components/charts';
 import { formatAmountShort, useTheme } from '@/lib';
+import { ListIcon } from 'lucide-nativewind';
 
 export default function CategoryDetail() {
   const { tk } = useTheme();
@@ -109,7 +110,10 @@ export default function CategoryDetail() {
         <View className="px-4">
           {groupedByDate.length === 0 ? (
             <View className="pt-10 items-center">
-              <Text className="text-[14px] font-geist text-text3">
+              <View className="bg-surface border border-border w-[42px] h-[42px] rounded-md items-center justify-center mb-2">
+                <ListIcon className="text-text3" size={20} strokeWidth={1.8} />
+              </View>
+              <Text className="text-[14px] font-geist-semibold text-text3">
                 No transactions match this filter
               </Text>
             </View>
