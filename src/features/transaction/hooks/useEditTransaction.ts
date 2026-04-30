@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { toast } from 'react-native-pretty-toast';
 import { getTransaction, updateTransaction, TransactionWithCategory } from '@/db/queries';
 import { formatDisplayAmount, haptics } from '@/lib';
@@ -12,7 +12,7 @@ import { useAppStore } from '@/stores';
 export function useEditTransaction() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bumpMutation = useAppStore((s) => s.bumpMutation);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [tx, setTx] = useState<TransactionWithCategory | null>(null);
   const [loading, setLoading] = useState(true);

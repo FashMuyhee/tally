@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, Switch } from 'react-native';
-import { useTheme } from '@/lib';
+import { haptics, useTheme } from '@/lib';
 
 interface AppSwitchProps {
   value: boolean;
@@ -37,7 +37,10 @@ export function AppSwitch({ value, onValueChange, disabled }: AppSwitchProps) {
       <Host style={{ height: 32, width: 52 }}>
         <JCSwitch
           value={value}
-          onCheckedChange={onValueChange}
+          onCheckedChange={() => {
+            haptics.tap();
+            onValueChange(!value);
+          }}
           disabled={disabled}
           colors={{
             checkedTrackColor: tk.accent,
@@ -54,7 +57,10 @@ export function AppSwitch({ value, onValueChange, disabled }: AppSwitchProps) {
   return (
     <Switch
       value={value}
-      onValueChange={onValueChange}
+      onValueChange={() => {
+        haptics.tap();
+        onValueChange(!value);
+      }}
       disabled={disabled}
       trackColor={{ false: tk.surface3, true: tk.accent }}
       thumbColor={tk.accentText}

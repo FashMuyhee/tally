@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initDatabase } from '@/db';
 import { getUser } from '@/db/queries';
 import { seedDatabase } from '@/db/seed';
@@ -56,6 +57,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
+        <KeyboardProvider>
         <ThemeProvider>
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false }}>
@@ -76,6 +78,7 @@ export default function RootLayout() {
             </Stack>
           </ToastProvider>
         </ThemeProvider>
+        </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

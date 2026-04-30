@@ -1,5 +1,6 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import { CategoryFormFields, CategoryPreviewHero } from '@/features/categories/components';
@@ -18,18 +19,15 @@ export default function AddCategory() {
   } = useAddCategory();
 
   return (
-    <StyledSafeAreaView >
+    <StyledSafeAreaView>
       <ModalHeader dismissVariant="close" title="New category" />
 
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
-      >
-      <ScrollView
+      <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 40 }}
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: 16 }}
+        bottomOffset={80}
       >
         <CategoryPreviewHero name={name} icon={icon} color={color} softColor={softColor} />
 
@@ -48,12 +46,11 @@ export default function AddCategory() {
             onBudgetChange={setBudgetAmount}
           />
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View className="px-5 pb-safe-offset-3">
         <Button label="Create category" onPress={handleSave} size="large" loading={saving} />
       </View>
-      </KeyboardAvoidingView>
     </StyledSafeAreaView>
   );
 }

@@ -1,6 +1,7 @@
 import { Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import {
@@ -48,7 +49,7 @@ export default function EditBudget() {
       : '';
 
   return (
-    <StyledSafeAreaView >
+    <StyledSafeAreaView>
       <ModalHeader
         dismissVariant="close"
         title="Edit budget"
@@ -60,15 +61,12 @@ export default function EditBudget() {
         }}
       />
 
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
-      >
-      <ScrollView
+      <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 40 }}
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: 16 }}
+        bottomOffset={80}
       >
         <BudgetAmountHero
           amount={amount}
@@ -84,12 +82,11 @@ export default function EditBudget() {
           <AlertThresholdPicker value={alertThreshold} onChange={setAlertThreshold} />
           <RollOverRow value={rollOver} onChange={setRollOver} />
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View className="px-5 pb-safe-offset-3">
         <Button label="Save changes" onPress={handleSave} size="large" loading={saving} />
       </View>
-      </KeyboardAvoidingView>
     </StyledSafeAreaView>
   );
 }

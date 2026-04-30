@@ -1,5 +1,6 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
 import {
   AmountDisplay,
@@ -38,7 +39,6 @@ export default function EditTransaction() {
 
   if (loading || !tx) return <View className="flex-1 bg-bg" />;
 
-  // Keep category grid scoped to the transaction's original type.
   const txType = tx.type as TransactionType;
   const relevantCats = categories?.filter((c) => c.type === txType) ?? categories ?? [];
 
@@ -46,52 +46,49 @@ export default function EditTransaction() {
     <StyledSafeAreaView>
       <ModalHeader dismissVariant="close" title="Edit transaction" />
 
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
+      <KeyboardAwareScrollView
+        ref={scrollRef}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        className="flex-1 px-5"
+        contentContainerStyle={{ paddingBottom: 16 }}
+        bottomOffset={80}
       >
-        <View className="px-5 pb-safe-offset-3 flex-1">
-          <ScrollView
-            ref={scrollRef}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ paddingBottom: 40 }}
-          >
-            <AmountDisplay
-              expression={expression}
-              displayAmount={displayAmount}
-              transactionType={
-                txType === TransactionType.Income ? TransactionType.Income : TransactionType.Expense
-              }
-            />
+        <AmountDisplay
+          expression={expression}
+          displayAmount={displayAmount}
+          transactionType={
+            txType === TransactionType.Income ? TransactionType.Income : TransactionType.Expense
+          }
+        />
 
-            <CategoryGrid
-              categories={relevantCats}
-              selectedId={selectedCat}
-              onSelect={handleCategorySelect}
-            />
+        <CategoryGrid
+          categories={relevantCats}
+          selectedId={selectedCat}
+          onSelect={handleCategorySelect}
+        />
 
-            <Numpad
-              expression={expression || tx.amount.toString()}
-              onExpressionChange={setExpression}
-              onValue={setAmount}
-            />
+        <Numpad
+          expression={expression || tx.amount.toString()}
+          onExpressionChange={setExpression}
+          onValue={setAmount}
+        />
 
-            <TransactionFieldsCard
-              merchant={merchant}
-              onMerchantChange={setMerchant}
-              note={note}
-              onNoteChange={setNote}
-              date={date}
-              onDateChange={setDate}
-              recurring={recurring}
-              onRecurringChange={setRecurring}
-            />
-          </ScrollView>
-          <Button label="Save changes" onPress={handleSave} size="large" loading={saving} />
-        </View>
-      </KeyboardAvoidingView>
+        <TransactionFieldsCard
+          merchant={merchant}
+          onMerchantChange={setMerchant}
+          note={note}
+          onNoteChange={setNote}
+          date={date}
+          onDateChange={setDate}
+          recurring={recurring}
+          onRecurringChange={setRecurring}
+        />
+      </KeyboardAwareScrollView>
+
+      <View className="px-5 pb-safe-offset-3">
+        <Button label="Save changes" onPress={handleSave} size="large" loading={saving} />
+      </View>
     </StyledSafeAreaView>
   );
 }
