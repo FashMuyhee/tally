@@ -11,9 +11,20 @@ export function formatAmount(amount: number, symbol = '₦'): string {
  * Example: 1500000 -> ₦1.5M
  */
 export function formatAmountShort(amount: number, symbol = '₦'): string {
-  if (amount >= 1_000_000) return `${symbol}${(amount / 1_000_000).toFixed(1)}M`;
-  if (amount >= 1_000) return `${symbol}${(amount / 1_000).toFixed(1)}k`;
-  return `${symbol}${amount}`;
+  if (amount >= 1_000_000) return `${symbol}${(amount / 1_000_000).toFixed(2)}M`;
+  if (amount >= 1_000) return `${symbol}${(amount / 1_000).toFixed(2)}k`;
+  return `${symbol}${amount.toFixed(2)}`;
+}
+
+/**
+ * Formats a raw numeric string from the amount input into a locale display string.
+ * Returns '0' for empty / non-numeric input.
+ * Example: "1500.5" → "1,500.5"
+ */
+export function formatDisplayAmount(raw: string): string {
+  const num = parseFloat(raw);
+  if (!raw || isNaN(num)) return '0';
+  return num.toLocaleString('en-NG', { maximumFractionDigits: 2 });
 }
 
 /**

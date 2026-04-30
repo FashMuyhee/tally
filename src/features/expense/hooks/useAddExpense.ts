@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { toast } from 'react-native-pretty-toast';
 import { insertTransaction } from '@/db/queries';
-import { haptics, TransactionType } from '@/lib';
+import { formatDisplayAmount, haptics, TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 
 export function useAddExpense() {
@@ -18,11 +18,7 @@ export function useAddExpense() {
   const [date, setDate] = useState(new Date());
   const [saving, setSaving] = useState(false);
 
-  const displayAmount = (() => {
-    const num = parseFloat(amount);
-    if (!amount || isNaN(num)) return '0';
-    return num.toLocaleString('en-NG', { maximumFractionDigits: 2 });
-  })();
+  const displayAmount = formatDisplayAmount(amount);
 
   const handleCategorySelect = useCallback((id: string) => {
     haptics.select();
