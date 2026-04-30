@@ -43,6 +43,10 @@ export function TopCategoriesCard({ categories, symbol }: Props) {
             spent={cat.spent}
             symbol={symbol}
             showBorder={i < categories.length - 1}
+            onPress={() => {
+              haptics.tap();
+              router.push(`/(modals)/categories/${cat.id}` as never);
+            }}
           />
         ))}
       </Card>

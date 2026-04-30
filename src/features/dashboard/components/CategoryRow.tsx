@@ -1,7 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { CatChip } from '@/components/ui';
-import { formatAmountShort } from '@/lib';
+import { cn, formatAmountShort } from '@/lib';
 
 type Props = {
   icon: string;
@@ -12,11 +12,12 @@ type Props = {
   spent: number;
   symbol: string;
   showBorder: boolean;
+  onPress: () => void;
 };
 
-export function CategoryRow({ icon, color, softColor, name, pct, spent, symbol, showBorder }: Props) {
+export function CategoryRow({onPress, icon, color, softColor, name, pct, spent, symbol, showBorder }: Props) {
   return (
-    <View className={`flex-row items-center p-[14px] ${showBorder ? 'border-b border-border' : ''}`}>
+    <Pressable onPress={onPress} className={cn('flex-row items-center p-[14px] ', showBorder && 'border-b border-border')}>
       <CatChip icon={icon} color={color} softColor={softColor} size={36} radius={10} />
       <View className="flex-1 ml-[10px]">
         <Text className="text-[14px] font-geist-semibold text-text mb-1">{name}</Text>
@@ -31,6 +32,6 @@ export function CategoryRow({ icon, color, softColor, name, pct, spent, symbol, 
       <Text className="text-[13px] font-geist-mono-semibold text-text ml-3">
         {formatAmountShort(spent, symbol)}
       </Text>
-    </View>
+    </Pressable>
   );
 }
