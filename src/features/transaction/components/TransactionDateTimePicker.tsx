@@ -59,7 +59,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
       );
     }
     return (
-      <View className="w-[45%]">
+      <View className="w-[45%] h-full">
         <DateTimePicker
           value={date}
           mode="date"
@@ -86,7 +86,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
       );
     }
     return (
-      <View className="w-[30%]">
+      <View className="w-[30%] h-full">
         <DateTimePicker
           value={date}
           mode="time"

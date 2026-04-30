@@ -57,16 +57,13 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
     }
   }, [visible]);
 
-  const dismiss = useCallback(
-    (cb: () => void) => {
-      translateY.value = withTiming(400, { duration: ANIM_MS });
-      backdropOpacity.value = withTiming(0, { duration: ANIM_MS }, () => {
-        runOnJS(setMounted)(false);
-        runOnJS(cb)();
-      });
-    },
-    [],
-  );
+  const dismiss = useCallback((cb: () => void) => {
+    translateY.value = withTiming(400, { duration: ANIM_MS });
+    backdropOpacity.value = withTiming(0, { duration: ANIM_MS }, () => {
+      runOnJS(setMounted)(false);
+      runOnJS(cb)();
+    });
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
@@ -187,23 +184,31 @@ interface DatePickerRowProps {
   onChange: (e: DateTimePickerChangeEvent, date?: Date) => void;
 }
 
-function DatePickerRow({ label, date, minDate, maxDate, accentColor, fmt, onChange }: DatePickerRowProps) {
+function DatePickerRow({
+  label,
+  date,
+  minDate,
+  maxDate,
+  accentColor,
+  fmt,
+  onChange,
+}: DatePickerRowProps) {
   const [showAndroid, setShowAndroid] = useState(false);
 
   return (
-    <View className="bg-surface2 rounded-[16px] px-4 py-3 flex-row items-center">
+    <View className="bg-surface2 rounded-[16px] px-4 py-3 flex-row items-center justify-between border-2 border-surface3">
       <Text className="text-[13px] font-geist-semibold text-text3 w-12">{label}</Text>
 
       {Platform.OS === 'ios' ? (
-        <DateTimePicker
-          value={date}
-          mode="date"
-          display="calendar"
-          onValueChange={onChange}
-          minimumDate={minDate}
-          maximumDate={maxDate}
-          accentColor={accentColor}
-        />
+        <View className="w-[40%] h-full">
+          <DateTimePicker
+            value={date}
+            mode="date"
+            display="calendar"
+            onValueChange={onChange}
+            accentColor={accentColor}
+          />
+        </View>
       ) : (
         <>
           <Pressable onPress={() => setShowAndroid(true)} className="flex-1">
@@ -214,10 +219,12 @@ function DatePickerRow({ label, date, minDate, maxDate, accentColor, fmt, onChan
               value={date}
               mode="date"
               display="calendar"
-              onValueChange={(e, d) => { setShowAndroid(false); onChange(e, d); }}
-              minimumDate={minDate}
-              maximumDate={maxDate}
+              onValueChange={(e, d) => {
+                setShowAndroid(false);
+                onChange(e, d);
+              }}
               accentColor={accentColor}
+              onDismiss={() => setShowAndroid(false)}
             />
           )}
         </>
