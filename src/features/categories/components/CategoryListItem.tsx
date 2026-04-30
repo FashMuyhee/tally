@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { CatChip } from '@/components/ui';
-import { formatAmountShort, haptics } from '@/lib';
+import { cn, formatAmountShort, haptics } from '@/lib';
 
 type Props = {
   icon: string;
@@ -15,6 +15,7 @@ type Props = {
   isDefault: boolean;
   showBorder: boolean;
   enterDelay: number;
+  onPress?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
 };
@@ -24,36 +25,65 @@ type Props = {
  * Shows edit and delete actions — delete is hidden for default categories.
  */
 export function CategoryListItem({
-  icon, color, softColor, name, budget, txCount, isDefault, showBorder, enterDelay, onEdit, onDelete,
+  icon,
+  color,
+  softColor,
+  name,
+  budget,
+  txCount,
+  isDefault,
+  showBorder,
+  enterDelay,
+  onPress,
+  onEdit,
+  onDelete,
 }: Props) {
   return (
     <Animated.View entering={FadeInDown.delay(enterDelay).duration(200)}>
-      <View className={`flex-row items-center py-[14px] px-[14px] gap-[10px] ${showBorder ? 'border-b border-border' : ''}`}>
+      <Pressable
+        onPress={() => {
+          haptics.tap();
+          onPress?.();
+        }}
+        className={cn(
+          'flex-row items-center py-[14px] px-[14px] gap-[10px] active:bg-surface2',
+          showBorder && 'border-b border-border',
+        )}
+      >
         <CatChip icon={icon} color={color} softColor={softColor} size={36} radius={10} />
         <View className="flex-1 gap-y-[2px]">
-          <Text className="text-[14px] font-geist-semibold text-text" numberOfLines={1}>{name}</Text>
+          <Text className="text-[14px] font-geist-semibold text-text" numberOfLines={1}>
+            {name}
+          </Text>
           <Text className="text-[12px] font-geist text-text3">
-            {budget ? `${formatAmountShort(budget)}/mo` : 'No budget'} · {txCount} txn{txCount !== 1 ? 's' : ''}
+            {budget ? `${formatAmountShort(budget)}/mo` : 'No budget'} · {txCount} txn
+            {txCount !== 1 ? 's' : ''}
             {isDefault ? ' · Default' : ''}
           </Text>
         </View>
         <View className="flex-row gap-2">
           {!isDefault && (
             <Pressable
-              onPress={() => { haptics.tap(); onDelete?.(); }}
+              onPress={() => {
+                haptics.tap();
+                onDelete?.();
+              }}
               className="w-[30px] h-[30px] rounded-lg bg-neg-soft items-center justify-center"
             >
               <Trash2 size={13} className="text-neg" strokeWidth={2} />
             </Pressable>
           )}
           <Pressable
-            onPress={() => { haptics.tap(); onEdit?.(); }}
+            onPress={() => {
+              haptics.tap();
+              onEdit?.();
+            }}
             className="w-[30px] h-[30px] rounded-lg bg-surface2 items-center justify-center"
           >
             <Pencil size={13} className="text-text3" strokeWidth={2} />
           </Pressable>
         </View>
-      </View>
+      </Pressable>
     </Animated.View>
   );
 }

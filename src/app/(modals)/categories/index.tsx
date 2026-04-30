@@ -84,10 +84,8 @@ export default function CategoriesModal() {
               isDefault={!!cat.isDefault}
               showBorder={i < cats.length - 1}
               enterDelay={i * 40}
-              onEdit={() => {
-                haptics.tap();
-                router.push(`/(modals)/categories/${cat.id}/edit` as never);
-              }}
+              onPress={() => router.push(`/(modals)/categories/${cat.id}` as never)}
+              onEdit={() => router.push(`/(modals)/categories/${cat.id}/edit` as never)}
               onDelete={() => handleDelete(cat)}
             />
           ))}
