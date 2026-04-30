@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ArrowLeftIcon as ArrowLeft, PlusIcon as Plus } from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { toast } from 'react-native-pretty-toast';
 import { Screen } from '@/components/layout';
 import { deleteCategory, getCategoryTransactionCount, getCategories } from '@/db/queries';
@@ -27,7 +27,7 @@ export default function CategoriesModal() {
     await Promise.all(
       cats.map(async (c) => {
         counts[c.id] = await getCategoryTransactionCount(c.id);
-      })
+      }),
     );
     setTxCounts(counts);
   }
@@ -84,7 +84,10 @@ export default function CategoriesModal() {
               isDefault={!!cat.isDefault}
               showBorder={i < cats.length - 1}
               enterDelay={i * 40}
-              onEdit={() => { haptics.tap(); router.push(`/(modals)/categories/${cat.id}/edit` as never); }}
+              onEdit={() => {
+                haptics.tap();
+                router.push(`/(modals)/categories/${cat.id}/edit` as never);
+              }}
               onDelete={() => handleDelete(cat)}
             />
           ))}
@@ -94,17 +97,23 @@ export default function CategoriesModal() {
   }
 
   return (
-    <Screen scroll padBottom={40} noTopEdgeAndroid>
-      <View className="flex-row items-center px-5 pt-2 pb-4">
+    <Screen scroll={false} padBottom={40} noTopEdgeAndroid>
+      <View collapsable={false} className="flex-row items-center px-5 pt-2 pb-4">
         <Pressable
-          onPress={() => { haptics.tap(); router.back(); }}
+          onPress={() => {
+            haptics.tap();
+            router.back();
+          }}
           className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
         >
           <ArrowLeft size={20} className="text-text" strokeWidth={2} />
         </Pressable>
         <View className="flex-1" />
         <Pressable
-          onPress={() => { haptics.tap(); router.push('/(modals)/categories/add' as never); }}
+          onPress={() => {
+            haptics.tap();
+            router.push('/(modals)/categories/add' as never);
+          }}
           className="flex-row items-center gap-[6px] px-[14px] py-[7px] bg-surface2 rounded-[10px]"
         >
           <Plus size={14} className="text-text" strokeWidth={2.5} />
@@ -112,7 +121,7 @@ export default function CategoriesModal() {
         </Pressable>
       </View>
 
-      <View className="px-5">
+      <ScrollView collapsable className="px-5">
         <Text className="text-[28px] font-geist-bold text-text tracking-[-0.8px] mb-1">
           Categories
         </Text>
@@ -128,7 +137,7 @@ export default function CategoriesModal() {
             <Text className="text-[15px] font-geist text-text3">No categories yet</Text>
           </View>
         )}
-      </View>
+      </ScrollView>
     </Screen>
   );
 }

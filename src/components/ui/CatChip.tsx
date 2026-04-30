@@ -24,6 +24,9 @@ import {
   WalletIcon as Wallet,
   WineIcon as Wine,
   ZapIcon as Zap,
+  ShirtIcon as Shirt,
+  WifiIcon as Wifi,
+  SchoolIcon as School
 } from 'lucide-nativewind';
 import React from 'react';
 import { View } from 'react-native';
@@ -58,7 +61,10 @@ export const ICON_MAP: Record<
   Wine,
   Scissors,
   Wallet,
+  Shirt,
   Landmark,
+  Wifi,
+  School
 };
 
 /** Ordered list of icon names used by the icon picker. Excludes the legacy 'Bag' alias. */
