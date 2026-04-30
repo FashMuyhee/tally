@@ -24,7 +24,7 @@ export function BudgetProgressCard({ budgetRemaining, totalBudget, budgetUsed, s
 
   return (
     <Animated.View entering={FadeInRight.delay(150).duration(300)}>
-      <Pressable onPress={() => { haptics.tap(); router.push('/(modals)/budget' as never); }}>
+      <Pressable onPress={() => { haptics.tap(); router.push('/budget' as never); }}>
         <Card padding={20}>
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-[11px] font-geist-semibold tracking-[0.8px] text-text3 uppercase">

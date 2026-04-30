@@ -29,7 +29,7 @@ export function BudgetEmptyState({ monthLabel }: Props) {
       <Pressable
         onPress={() => {
           haptics.tap();
-          router.push('/(modals)/budget/add' as never);
+          router.push('/budget/add' as never);
         }}
         className="mt-2 px-6 py-3 rounded-2xl bg-accent"
       >

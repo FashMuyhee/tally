@@ -26,7 +26,7 @@ export default function BudgetList() {
           icon: Plus,
           onPress: () => {
             haptics.tap();
-            router.push('/(modals)/budget/add' as never);
+            router.push('/budget/add' as never);
           },
         }}
       />

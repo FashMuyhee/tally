@@ -201,10 +201,10 @@ Zustand store fields:
 | Category Detail         | `/(modals)/categories/[id]`         |
 | Transaction Detail      | `/(modals)/transaction/[id]`        |
 | Edit Transaction        | `/(modals)/transaction/[id]/edit`   |
-| Budget List             | `/(modals)/budget`                  |
-| Add Budget              | `/(modals)/budget/add`              |
-| Budget Detail           | `/(modals)/budget/[id]`             |
-| Edit Budget             | `/(modals)/budget/[id]/edit`        |
+| Budget List             | `/budget`                  |
+| Add Budget              | `/budget/add`              |
+| Budget Detail           | `/budget/[id]`             |
+| Edit Budget             | `/budget/[id]/edit`        |
 
 ---
 

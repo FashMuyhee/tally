@@ -22,7 +22,10 @@ export default function BudgetDetail() {
       <ModalHeader
         right={{
           icon: Pencil,
-          onPress: () => { haptics.tap(); router.push(`/(modals)/budget/${id}/edit` as never); },
+          onPress: () => {
+            haptics.tap();
+            router.push(`/budget/${id}/edit` as never);
+          },
         }}
       />
 

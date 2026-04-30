@@ -17,7 +17,10 @@ export function BudgetListRow({ budget: b, showBorder }: Props) {
 
   return (
     <Pressable
-      onPress={() => { haptics.tap(); router.push(`/(modals)/budget/${b.id}` as never); }}
+      onPress={() => {
+        haptics.tap();
+        router.push(`/budget/${b.id}` as never);
+      }}
       className={`px-[14px] py-[14px] active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`}
     >
       <View className="flex-row items-center gap-[10px] mb-3">
