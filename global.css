@@ -34,9 +34,14 @@
   --color-cat-bills: var(--color-cat-bills);
   --color-cat-other: var(--color-cat-other);
 
-  /* Fonts */
-  --font-geist: Geist-Regular, Geist-Medium, Geist-SemiBold, Geist-Bold;
-  --font-geist-mono: GeistMono-Regular, GeistMono-SemiBold, GeistMono-Bold;
+  /* Fonts — each weight is its own utility so font-geist-bold etc. resolve correctly */
+  --font-geist: Geist-Regular;
+  --font-geist-medium: Geist-Medium;
+  --font-geist-semibold: Geist-SemiBold;
+  --font-geist-bold: Geist-Bold;
+  --font-geist-mono: GeistMono-Regular;
+  --font-geist-mono-semibold: GeistMono-SemiBold;
+  --font-geist-mono-bold: GeistMono-Bold;
 }
 
 :root {
