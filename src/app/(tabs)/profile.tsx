@@ -27,14 +27,8 @@ import { useGetCategories } from '@/features/categories/hooks';
 const THEME_LABELS: Record<string, string> = {
   light: 'Light',
   dark: 'Dark',
-  system: 'System',
+  system: 'System',  
 };
-
-const USER_STATS = [
-  { label: 'Streak', value: '47 days' },
-  { label: 'Saved YTD', value: '₦318k' },
-  { label: 'Goal', value: '72%' },
-];
 
 export default function Profile() {
   const user = useAppStore((s) => s.user);
@@ -78,7 +72,7 @@ export default function Profile() {
         </View>
 
         <View className="px-4 gap-5">
-          <UserCard syncLabel={syncLabel} name={name} stats={USER_STATS} />
+          <UserCard syncLabel={syncLabel} name={name} />
 
           <SettingsSection title="Sync & Backup" delay={100}>
             <SettingsRow
