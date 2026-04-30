@@ -1,16 +1,19 @@
-import React, { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 import Animated, {
   useSharedValue,
   withDelay,
   withTiming,
   useAnimatedStyle,
+  FadeIn,
+  FadeOut,
 } from 'react-native-reanimated';
 import { formatAmountShort, useTheme } from '@/lib';
 
-interface BarData {
+export interface BarData {
   label: string;
   value: number;
+  /** When true the bar renders in the accent color on initial paint. */
   active?: boolean;
 }
 
@@ -18,7 +21,13 @@ interface BarChartProps {
   data: BarData[];
   height?: number;
   symbol?: string;
+  color?: string;
+  trackColor?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Individual animated bar
+// ---------------------------------------------------------------------------
 
 function Bar({
   value,
@@ -27,6 +36,8 @@ function Bar({
   color,
   trackColor,
   height,
+  selected,
+  onPress,
 }: {
   value: number;
   maxValue: number;
@@ -34,6 +45,8 @@ function Bar({
   color: string;
   trackColor: string;
   height: number;
+  selected: boolean;
+  onPress: () => void;
 }) {
   const pct = maxValue > 0 ? value / maxValue : 0;
   const barHeight = useSharedValue(0);
@@ -45,46 +58,142 @@ function Bar({
   const animStyle = useAnimatedStyle(() => ({ height: barHeight.value }));
 
   return (
-    <View className="items-center justify-end" style={{ height }}>
+    <Pressable onPress={onPress} className="items-center justify-end" style={{ height }}>
       <View
         className="w-7 rounded-md justify-end overflow-hidden"
         style={{ height, backgroundColor: trackColor }}
       >
-        <Animated.View className="w-7 rounded-md" style={[{ backgroundColor: color }, animStyle]} />
+        <Animated.View
+          className="w-7 rounded-md"
+          style={[
+            {
+              backgroundColor: color,
+              opacity: selected ? 1 : 0.55,
+            },
+            animStyle,
+          ]}
+        />
       </View>
-    </View>
+    </Pressable>
   );
 }
 
-export function BarChart({ data, height = 120, symbol = '₦' }: BarChartProps) {
+// ---------------------------------------------------------------------------
+// Tooltip bubble
+// ---------------------------------------------------------------------------
+
+interface TooltipProps {
+  label: string;
+  value: number;
+  symbol: string;
+  /** Left offset of the bar centre in the chart container */
+  x: number;
+  chartWidth: number;
+}
+
+function Tooltip({ label, value, symbol, x, chartWidth }: TooltipProps) {
+  const BUBBLE_W = 90;
+  // Clamp so the bubble never bleeds off either edge
+  const left = Math.min(Math.max(x - BUBBLE_W / 2, 0), chartWidth - BUBBLE_W);
+
+  return (
+    <Animated.View
+      entering={FadeIn.duration(150)}
+      exiting={FadeOut.duration(120)}
+      className="absolute top-[-48px] bg-text rounded-[10px] px-3 py-[6px]"
+      style={{ left, width: BUBBLE_W }}
+    >
+      <Text className="text-[10px] font-geist text-bg text-center" numberOfLines={1}>
+        {label}
+      </Text>
+      <Text className="text-[13px] font-geist-mono-semibold text-bg text-center" numberOfLines={1}>
+        {formatAmountShort(value, symbol)}
+      </Text>
+      {/* Caret */}
+      <View
+        className="absolute bottom-[-5px] w-[10px] h-[10px] bg-text"
+        style={{
+          left: BUBBLE_W / 2 - 5,
+          transform: [{ rotate: '45deg' }],
+          borderRadius: 2,
+        }}
+      />
+    </Animated.View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// BarChart
+// ---------------------------------------------------------------------------
+
+/** Bar chart with press-to-select tooltip. */
+export function BarChart({ data, height = 120, symbol = '₦', color, trackColor }: BarChartProps) {
   const { tk } = useTheme();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(() => {
+    const i = data.findIndex((d) => d.active);
+    return i >= 0 ? i : null;
+  });
+  const [chartWidth, setChartWidth] = useState(0);
+
+  const barColor = color || tk.accent;
+  const barTrackColor = trackColor || tk.surface2;
   const maxValue = Math.max(...data.map((d) => d.value), 1);
-  const activeItem = data.find((d) => d.active);
+
+  // Bar centres are evenly spaced across the chart width
+  function barCentreX(index: number): number {
+    if (chartWidth === 0 || data.length === 0) return 0;
+    const slotW = chartWidth / data.length;
+    return slotW * index + slotW / 2;
+  }
+
+  function handleBarPress(index: number) {
+    setSelectedIndex((prev) => (prev === index ? null : index));
+  }
+
+  function handleLayout(e: LayoutChangeEvent) {
+    setChartWidth(e.nativeEvent.layout.width);
+  }
+
+  const selected = selectedIndex !== null ? data[selectedIndex] : null;
 
   return (
     <View>
-      {activeItem && (
-        <View className="items-center mb-3">
-          <Text className="text-[12px] font-geist-medium text-text3">{activeItem.label}</Text>
-          <Text className="text-[16px] font-geist-mono-semibold text-text mt-[2px]">
-            {formatAmountShort(activeItem.value, symbol)}
-          </Text>
+      <View className="relative" onLayout={handleLayout}>
+        {/* Tooltip */}
+        {selected !== null && selectedIndex !== null && chartWidth > 0 && (
+          <Tooltip
+            key={selectedIndex}
+            label={selected!.label || ''}
+            value={selected!.value}
+            symbol={symbol}
+            x={barCentreX(selectedIndex)}
+            chartWidth={chartWidth}
+          />
+        )}
+
+        {/* Bars */}
+        <View className="flex-row justify-between items-end">
+          {data.map((item, i) => (
+            <View key={item.label} className="items-center gap-[6px]">
+              <Bar
+                value={item.value}
+                maxValue={maxValue}
+                index={i}
+                color={barColor}
+                trackColor={barTrackColor}
+                height={height}
+                selected={selectedIndex === i || selectedIndex === null}
+                onPress={() => handleBarPress(i)}
+              />
+              <Text
+                className="text-[10px] font-geist-medium"
+                style={{ color: selectedIndex === i ? tk.text : tk.text3 }}
+              >
+                {item.label}
+              </Text>
+            </View>
+          ))}
         </View>
-      )}
-      <View className="flex-row justify-between items-end">
-        {data.map((item, i) => (
-          <View key={item.label} className="items-center gap-[6px]">
-            <Bar
-              value={item.value}
-              maxValue={maxValue}
-              index={i}
-              color={item.active ? tk.accent : tk.surface3}
-              trackColor={tk.surface2}
-              height={height}
-            />
-            <Text className="text-[10px] font-geist-medium text-text3">{item.label}</Text>
-          </View>
-        ))}
       </View>
     </View>
   );

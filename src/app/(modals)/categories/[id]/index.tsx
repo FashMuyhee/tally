@@ -92,7 +92,12 @@ export default function CategoryDetail() {
               <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-4">
                 Last 6 months
               </Text>
-              <BarChart data={chartData} height={80} color={color} />
+              <BarChart
+                data={chartData}
+                height={80}
+                color={color}
+                trackColor={category.softColor}
+              />
             </Card>
           </View>
         )}
