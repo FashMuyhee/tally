@@ -8,14 +8,10 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { runOnJS } from 'react-native-worklets';
 import DateTimePicker, { DateTimePickerChangeEvent } from '@expo/ui/datetimepicker';
-import { CalendarIcon as Calendar } from 'lucide-nativewind';
+import { CalendarIcon as Calendar, RotateCcwIcon as RotateCcw } from 'lucide-nativewind';
 import { format } from 'date-fns';
 import { haptics, useTheme } from '@/lib';
 import { CustomDateRange } from '../hooks/useTransactionFilter';
@@ -34,7 +30,7 @@ interface DateRangeSheetProps {
 /**
  * Bottom sheet with two date pickers (Start / End).
  * Confirms the selection via an "Apply" button and dismisses on backdrop tap
- * or the Android back button.
+ * or the Android back button. A reset button restores both dates to today.
  */
 export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRangeSheetProps) {
   const { tk } = useTheme();
@@ -84,7 +80,6 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
   function handleStartChange(_: DateTimePickerChangeEvent, date?: Date) {
     if (!date) return;
     setStartDate(date);
-    // Auto-advance end if it's before the new start.
     if (date > endDate) setEndDate(date);
   }
 
@@ -95,12 +90,18 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
 
   function handleApply() {
     haptics.success();
-    // Normalise: start = 00:00, end = 23:59:59 for inclusive day coverage.
     const start = new Date(startDate);
     start.setHours(0, 0, 0, 0);
     const end = new Date(endDate);
     end.setHours(23, 59, 59, 999);
     dismiss(() => onApply({ start, end }));
+  }
+
+  function handleReset() {
+    haptics.tap();
+    const now = new Date();
+    setStartDate(now);
+    setEndDate(now);
   }
 
   if (!mounted) return null;
@@ -125,11 +126,23 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
           <View className="w-9 h-1 rounded-full bg-surface3" />
         </View>
 
-        <View className="flex-row items-center px-5 mb-5 gap-3">
-          <View className="w-9 h-9 rounded-[12px] bg-accent-soft items-center justify-center">
-            <Calendar size={16} className="text-accent" strokeWidth={2} />
+        <View className="flex-row items-center justify-between px-5 mb-5">
+          <View className="flex-row items-center gap-3">
+            <View className="w-9 h-9 rounded-[12px] bg-accent-soft items-center justify-center">
+              <Calendar size={16} className="text-accent" strokeWidth={2} />
+            </View>
+            <Text className="text-[17px] font-geist-bold text-text">Date range</Text>
           </View>
-          <Text className="text-[17px] font-geist-bold text-text">Date range</Text>
+
+          {/* Reset button */}
+          <Pressable
+            onPress={handleReset}
+            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface2 border border-surface3"
+            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+          >
+            <RotateCcw size={12} className="text-text3" strokeWidth={2} />
+            <Text className="text-[12px] font-geist-semibold text-text3">Reset</Text>
+          </Pressable>
         </View>
 
         {/* Pickers */}
@@ -137,7 +150,6 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
           <DatePickerRow
             label="From"
             date={startDate}
-            maxDate={endDate}
             onChange={handleStartChange}
             accentColor={tk.accent}
             fmt={fmt}
@@ -145,8 +157,6 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
           <DatePickerRow
             label="To"
             date={endDate}
-            minDate={startDate}
-            maxDate={today}
             onChange={handleEndChange}
             accentColor={tk.accent}
             fmt={fmt}
@@ -171,14 +181,13 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
 }
 
 // ---------------------------------------------------------------------------
-// Internal row with label + native date picker (iOS inline / Android pressable)
+// Internal row with label + native date picker (iOS compact / Android pressable)
 // ---------------------------------------------------------------------------
 
 interface DatePickerRowProps {
   label: string;
   date: Date;
-  minDate?: Date;
-  maxDate?: Date;
+
   accentColor: string;
   fmt: (d: Date) => string;
   onChange: (e: DateTimePickerChangeEvent, date?: Date) => void;
@@ -187,8 +196,7 @@ interface DatePickerRowProps {
 function DatePickerRow({
   label,
   date,
-  minDate,
-  maxDate,
+
   accentColor,
   fmt,
   onChange,
@@ -200,11 +208,11 @@ function DatePickerRow({
       <Text className="text-[13px] font-geist-semibold text-text3 w-12">{label}</Text>
 
       {Platform.OS === 'ios' ? (
-        <View className="w-[40%] h-full">
+        <View className="w-[45%] h-full">
           <DateTimePicker
             value={date}
             mode="date"
-            display="calendar"
+            display="compact"
             onValueChange={onChange}
             accentColor={accentColor}
           />

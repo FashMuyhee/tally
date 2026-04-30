@@ -10,13 +10,13 @@ import {
   View,
 } from 'react-native';
 import Animated, {
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { runOnJS } from 'react-native-worklets';
 import { CatChip } from '@/components/ui';
-import { cn, haptics, useTheme } from '@/lib';
+import {  haptics, useTheme } from '@/lib';
 
 const VISIBLE_COUNT = 7;
 const SHEET_ANIM_MS = 260;
