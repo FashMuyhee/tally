@@ -1,17 +1,15 @@
-import { router } from 'expo-router';
-import { XIcon as X } from 'lucide-nativewind';
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
-import { haptics } from '@/lib';
 import {
   AmountDisplay,
   CategoryGrid,
-  ExpenseFieldsCard,
   Numpad,
-} from '@/features/expense/components';
+  TransactionFieldsCard,
+} from '@/features/transaction/components';
 import { useEditTransaction } from '@/features/transaction/hooks';
 import { useGetCategories } from '@/features/categories/hooks';
+import { TransactionType } from '@/lib';
 
 export default function EditTransaction() {
   const {
@@ -40,6 +38,10 @@ export default function EditTransaction() {
 
   if (loading || !tx) return <View className="flex-1 bg-bg" />;
 
+  // Keep category grid scoped to the transaction's original type.
+  const txType = tx.type as TransactionType;
+  const relevantCats = categories?.filter((c) => c.type === txType) ?? categories ?? [];
+
   return (
     <StyledSafeAreaView noTopEdgeAndroid>
       <ModalHeader dismissVariant="close" title="Edit transaction" />
@@ -51,10 +53,14 @@ export default function EditTransaction() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: 40 }}
         >
-          <AmountDisplay expression={expression} displayAmount={displayAmount} />
+          <AmountDisplay
+            expression={expression}
+            displayAmount={displayAmount}
+            transactionType={txType === TransactionType.Income ? TransactionType.Income : TransactionType.Expense}
+          />
 
           <CategoryGrid
-            categories={categories}
+            categories={relevantCats}
             selectedId={selectedCat}
             onSelect={handleCategorySelect}
           />
@@ -65,7 +71,7 @@ export default function EditTransaction() {
             onValue={setAmount}
           />
 
-          <ExpenseFieldsCard
+          <TransactionFieldsCard
             merchant={merchant}
             onMerchantChange={setMerchant}
             note={note}

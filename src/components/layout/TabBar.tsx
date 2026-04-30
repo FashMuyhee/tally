@@ -45,7 +45,7 @@ export function TabBar() {
     fabScale.value = withSpring(0.92, { damping: 20, stiffness: 400 }, () => {
       fabScale.value = withSpring(1);
     });
-    router.push('/(modals)/add-expense' as never);
+    router.push('/(modals)/add-transaction' as never);
   }
 
   function handleTabPress(name: string) {

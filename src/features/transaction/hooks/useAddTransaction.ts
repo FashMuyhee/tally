@@ -6,9 +6,18 @@ import { insertTransaction } from '@/db/queries';
 import { formatDisplayAmount, haptics, TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 
-export function useAddExpense() {
+type ActiveType = TransactionType.Expense | TransactionType.Income;
+
+/**
+ * Manages all state and save logic for the add-transaction form.
+ * Supports both expense and income transaction types via `transactionType`.
+ * Validates amount and merchant before inserting into the DB.
+ */
+export function useAddTransaction() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
   const scrollRef = useRef<ScrollView>(null);
+
+  const [transactionType, setTransactionType] = useState<ActiveType>(TransactionType.Expense);
   const [expression, setExpression] = useState('');
   const [amount, setAmount] = useState('0');
   const [selectedCat, setSelectedCat] = useState('cat_food');
@@ -20,10 +29,26 @@ export function useAddExpense() {
 
   const displayAmount = formatDisplayAmount(amount);
 
+  /** Reset form back to defaults — called after a successful save. */
+  function resetForm() {
+    setExpression('');
+    setAmount('0');
+    setMerchant('');
+    setNote('');
+    setRecurring(false);
+    setDate(new Date());
+  }
+
   const handleCategorySelect = useCallback((id: string) => {
     haptics.select();
     setSelectedCat(id);
   }, []);
+
+  /** Switches type and resets the category selection to the type's default. */
+  function handleTypeChange(type: ActiveType) {
+    setTransactionType(type);
+    setSelectedCat(type === TransactionType.Income ? 'cat_salary' : 'cat_food');
+  }
 
   async function handleSave() {
     const num = parseFloat(amount);
@@ -44,7 +69,7 @@ export function useAddExpense() {
     try {
       await insertTransaction({
         id: `tx_${Date.now()}`,
-        type: TransactionType.Expense,
+        type: transactionType,
         amount: num,
         categoryId: selectedCat,
         merchant: merchant.trim(),
@@ -55,11 +80,12 @@ export function useAddExpense() {
       });
       haptics.success();
       bumpMutation();
-      toast.success('Expense added');
+      toast.success(transactionType === TransactionType.Income ? 'Income added' : 'Expense added');
+      resetForm();
       router.back();
     } catch {
       haptics.error();
-      toast.error('Failed to save expense');
+      toast.error('Failed to save transaction');
     } finally {
       setSaving(false);
     }
@@ -67,6 +93,8 @@ export function useAddExpense() {
 
   return {
     scrollRef,
+    transactionType,
+    handleTypeChange,
     expression,
     setExpression,
     amount,

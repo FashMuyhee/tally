@@ -2,7 +2,7 @@ import { RepeatIcon, StoreIcon as Store, StickyNoteIcon as StickyNote } from 'lu
 import React from 'react';
 import { Keyboard, Text, TextInput, View } from 'react-native';
 import { AppSwitch } from '@/components/ui';
-import { AddExpenseDateTimePicker } from './AddExpenseDateTimePicker';
+import { TransactionDateTimePicker } from './TransactionDateTimePicker';
 import { useTheme } from '@/lib';
 
 type Props = {
@@ -16,7 +16,20 @@ type Props = {
   onRecurringChange: (v: boolean) => void;
 };
 
-export function ExpenseFieldsCard({ merchant, onMerchantChange, note, onNoteChange, date, onDateChange, recurring, onRecurringChange }: Props) {
+/**
+ * Card containing the secondary transaction fields:
+ * merchant/title, note, date/time, and recurring toggle.
+ */
+export function TransactionFieldsCard({
+  merchant,
+  onMerchantChange,
+  note,
+  onNoteChange,
+  date,
+  onDateChange,
+  recurring,
+  onRecurringChange,
+}: Props) {
   const { tk } = useTheme();
 
   return (
@@ -49,7 +62,7 @@ export function ExpenseFieldsCard({ merchant, onMerchantChange, note, onNoteChan
         />
       </View>
 
-      <AddExpenseDateTimePicker date={date} onDateChange={onDateChange} />
+      <TransactionDateTimePicker date={date} onDateChange={onDateChange} />
 
       <View className="flex-row items-center p-[14px] gap-[10px]">
         <RepeatIcon size={16} className="text-text3" strokeWidth={2} />

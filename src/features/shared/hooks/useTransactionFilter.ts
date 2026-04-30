@@ -15,16 +15,28 @@ import { useMemo, useState } from 'react';
 import { TransactionWithCategory } from '@/db/queries';
 import { FilterPeriod, TransactionType } from '@/lib';
 
+/** Start/end pair used when `period === FilterPeriod.Custom`. */
+export interface CustomDateRange {
+  start: Date;
+  end: Date;
+}
+
 export interface TxFilterState {
   type: 'all' | TransactionType.Expense | TransactionType.Income;
   period: FilterPeriod;
+  /** Populated only when `period === FilterPeriod.Custom`. */
+  customRange?: CustomDateRange;
 }
 
 /**
  * Returns the inclusive [start, end] date range for a given FilterPeriod.
- * Returns null for FilterPeriod.All (no date restriction).
+ * Returns `null` for `FilterPeriod.All` (no date restriction).
+ * For `FilterPeriod.Custom`, returns `customRange` if provided, else `null`.
  */
-function getDateRange(period: FilterPeriod): { start: Date; end: Date } | null {
+function getDateRange(
+  period: FilterPeriod,
+  customRange?: CustomDateRange,
+): { start: Date; end: Date } | null {
   const now = new Date();
   switch (period) {
     case FilterPeriod.Today:
@@ -52,14 +64,16 @@ function getDateRange(period: FilterPeriod): { start: Date; end: Date } | null {
       const lastYear = subYears(now, 1);
       return { start: startOfYear(lastYear), end: endOfYear(lastYear) };
     }
+    case FilterPeriod.Custom:
+      return customRange ?? null;
     default:
       return null;
   }
 }
 
 /**
- * Manages filter state (type + period) and applies it to a transaction list.
- * Designed to be used in any screen that shows a filterable transaction list.
+ * Manages filter state (type + period + optional custom date range) and applies
+ * it to a transaction list. Designed for any screen that shows a filterable list.
  */
 export function useTransactionFilter(transactions: TransactionWithCategory[]) {
   const [filter, setFilter] = useState<TxFilterState>({
@@ -74,7 +88,7 @@ export function useTransactionFilter(transactions: TransactionWithCategory[]) {
       result = result.filter((t) => t.type === filter.type);
     }
 
-    const range = getDateRange(filter.period);
+    const range = getDateRange(filter.period, filter.customRange);
     if (range) {
       result = result.filter((t) => {
         if (!t.date) return false;

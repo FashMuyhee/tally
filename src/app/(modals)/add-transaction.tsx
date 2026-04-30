@@ -1,21 +1,23 @@
-import { router } from 'expo-router';
-import { XIcon as X } from 'lucide-nativewind';
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
-import { haptics } from '@/lib';
+import { TransactionType } from '@/lib';
 import {
   AmountDisplay,
   CategoryGrid,
-  ExpenseFieldsCard,
   Numpad,
-} from '@/features/expense/components';
-import { useAddExpense } from '@/features/expense/hooks';
+  TransactionFieldsCard,
+  TypeToggle,
+} from '@/features/transaction/components';
+import { useAddTransaction } from '@/features/transaction/hooks';
 import { useGetCategories } from '@/features/categories/hooks';
 
-export default function AddExpense() {
+/** Modal screen for adding an expense or income transaction. */
+export default function AddTransaction() {
   const {
     scrollRef,
+    transactionType,
+    handleTypeChange,
     expression,
     setExpression,
     setAmount,
@@ -32,13 +34,23 @@ export default function AddExpense() {
     setDate,
     saving,
     handleSave,
-  } = useAddExpense();
+  } = useAddTransaction();
 
   const { categories } = useGetCategories();
 
+  // Filter categories by the active transaction type so the grid stays relevant.
+  const filteredCategories = categories?.filter((c) => c.type === transactionType) ?? [];
+
+  const isIncome = transactionType === TransactionType.Income;
+
   return (
     <StyledSafeAreaView noTopEdgeAndroid>
-      <ModalHeader dismissVariant="close" title="New Expense" />
+      <ModalHeader
+        dismissVariant="close"
+        title={isIncome ? 'New Income' : 'New Expense'}
+      />
+
+      <TypeToggle value={transactionType} onChange={handleTypeChange} />
 
       <View className="px-5 pb-safe-offset-3 flex-1">
         <ScrollView
@@ -47,17 +59,21 @@ export default function AddExpense() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: 40 }}
         >
-          <AmountDisplay expression={expression} displayAmount={displayAmount} />
+          <AmountDisplay
+            expression={expression}
+            displayAmount={displayAmount}
+            transactionType={transactionType}
+          />
 
           <CategoryGrid
-            categories={categories}
+            categories={filteredCategories}
             selectedId={selectedCat}
             onSelect={handleCategorySelect}
           />
 
           <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
 
-          <ExpenseFieldsCard
+          <TransactionFieldsCard
             merchant={merchant}
             onMerchantChange={setMerchant}
             note={note}
@@ -68,7 +84,13 @@ export default function AddExpense() {
             onRecurringChange={setRecurring}
           />
         </ScrollView>
-        <Button label="Add Expense" onPress={handleSave} size="large" loading={saving} />
+
+        <Button
+          label={isIncome ? 'Add Income' : 'Add Expense'}
+          onPress={handleSave}
+          size="large"
+          loading={saving}
+        />
       </View>
     </StyledSafeAreaView>
   );

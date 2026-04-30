@@ -4,36 +4,35 @@ import DateTimePicker, { DateTimePickerChangeEvent } from '@expo/ui/datetimepick
 import { useTheme } from '@/lib';
 import { Calendar1Icon } from 'lucide-nativewind';
 
-interface AddExpenseDateTimePicker {
+interface TransactionDateTimePickerProps {
   date: Date;
   onDateChange: (date: Date) => void;
 }
 
-export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
+/**
+ * Inline date + time picker row used inside the transaction form.
+ * Renders a native iOS inline picker or a pressable trigger for Android.
+ */
+export function TransactionDateTimePicker({ date, onDateChange }: TransactionDateTimePickerProps) {
   const { tk } = useTheme();
-  const { date, onDateChange } = props;
 
-  // state
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
 
-  // date on change
-  const _onChangeDate = (event: DateTimePickerChangeEvent, selected?: Date) => {
+  const onChangeDate = (event: DateTimePickerChangeEvent, selected?: Date) => {
     setShowDatePicker(false);
     if (selected) {
-      // Preserve time when changing date
       const next = new Date(selected);
       next.setHours(date.getHours(), date.getMinutes());
       onDateChange(next);
     }
   };
 
-  const _onTimeChange = (_: DateTimePickerChangeEvent, selected?: Date) => {
+  const onTimeChange = (_: DateTimePickerChangeEvent, selected?: Date) => {
     setShowTimePicker(false);
     if (selected) onDateChange(selected);
   };
 
-  // formatting
   const formattedDate = date.toLocaleDateString('en-NG', {
     weekday: 'short',
     month: 'short',
@@ -46,16 +45,10 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
     hour12: true,
   });
 
-  // render date picker
   const renderDatePicker = () => {
-    if (Platform.OS == 'android') {
+    if (Platform.OS === 'android') {
       return (
-        <Pressable
-          onPress={() => {
-            Keyboard.dismiss();
-            setShowDatePicker(true);
-          }}
-        >
+        <Pressable onPress={() => { Keyboard.dismiss(); setShowDatePicker(true); }}>
           <Text className="flex-1 text-[15px] font-geist text-text">{formattedDate}</Text>
         </Pressable>
       );
@@ -66,7 +59,7 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
           value={date}
           mode="date"
           display="calendar"
-          onValueChange={_onChangeDate}
+          onValueChange={onChangeDate}
           maximumDate={new Date()}
           accentColor={tk.accent}
         />
@@ -74,16 +67,10 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
     );
   };
 
-  // render time picker
   const renderTimePicker = () => {
-    if (Platform.OS == 'android') {
+    if (Platform.OS === 'android') {
       return (
-        <Pressable
-          onPress={() => {
-            Keyboard.dismiss();
-            setShowTimePicker(true);
-          }}
-        >
+        <Pressable onPress={() => { Keyboard.dismiss(); setShowTimePicker(true); }}>
           <Text className="flex-1 text-[15px] font-geist text-text">{formattedTime}</Text>
         </Pressable>
       );
@@ -94,13 +81,14 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
           value={date}
           mode="time"
           display="clock"
-          onValueChange={_onTimeChange}
+          onValueChange={onTimeChange}
           maximumDate={new Date()}
           accentColor={tk.accent}
         />
       </View>
     );
   };
+
   return (
     <>
       <View className="flex-row items-center p-[14px] border-b border-border">
@@ -114,7 +102,7 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
             value={date}
             mode="time"
             display="clock"
-            onValueChange={_onTimeChange}
+            onValueChange={onTimeChange}
             maximumDate={new Date()}
             accentColor={tk.accent}
           />
@@ -124,7 +112,7 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
             value={date}
             mode="date"
             display="calendar"
-            onValueChange={_onChangeDate}
+            onValueChange={onChangeDate}
             maximumDate={new Date()}
             accentColor={tk.accent}
           />
@@ -132,4 +120,4 @@ export const AddExpenseDateTimePicker = (props: AddExpenseDateTimePicker) => {
       </View>
     </>
   );
-};
+}

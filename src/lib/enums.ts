@@ -20,6 +20,8 @@ export enum FilterPeriod {
   LastMonth = 'last_month',
   ThisYear = 'this_year',
   LastYear = 'last_year',
+  /** User-defined start/end date range. Requires `customRange` on the filter state. */
+  Custom = 'custom',
 }
 
 /** Human-readable labels for FilterPeriod values. */
@@ -33,4 +35,5 @@ export const FILTER_PERIOD_LABELS: Record<FilterPeriod, string> = {
   [FilterPeriod.LastMonth]: 'Last month',
   [FilterPeriod.ThisYear]: 'This year',
   [FilterPeriod.LastYear]: 'Last year',
+  [FilterPeriod.Custom]: 'Custom range',
 };

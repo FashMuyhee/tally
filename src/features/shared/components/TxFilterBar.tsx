@@ -1,9 +1,11 @@
-import React from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { FilterChip } from '@/components/ui';
 import { FILTER_PERIOD_LABELS, FilterPeriod, TransactionType } from '@/lib';
 import { haptics } from '@/lib';
-import { TxFilterState } from '../hooks/useTransactionFilter';
+import { TxFilterState, CustomDateRange } from '../hooks/useTransactionFilter';
+import { DateRangeSheet } from './DateRangeSheet';
+import { format } from 'date-fns';
 
 const TYPE_CHIPS: { value: TxFilterState['type']; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -28,11 +30,13 @@ interface TxFilterBarProps {
 }
 
 /**
- * Horizontal scrollable row of filter chips for type (All / Expenses / Income)
- * and period (Today, This week, This month, etc.).
+ * Horizontal scrollable row of filter chips for type (All / Expenses / Income),
+ * preset periods, and a Custom range picker.
  * Stateless — all state is owned by the parent via `filter` / `onChange`.
  */
 export function TxFilterBar({ filter, onChange }: TxFilterBarProps) {
+  const [rangeSheetOpen, setRangeSheetOpen] = useState(false);
+
   function setType(type: TxFilterState['type']) {
     haptics.select();
     onChange({ ...filter, type });
@@ -40,9 +44,25 @@ export function TxFilterBar({ filter, onChange }: TxFilterBarProps) {
 
   function setPeriod(period: FilterPeriod) {
     haptics.select();
-    // Tapping the active period chip resets it to All.
-    onChange({ ...filter, period: filter.period === period ? FilterPeriod.All : period });
+    // Tapping the active preset chip resets to All; tapping Custom opens the sheet.
+    if (period === FilterPeriod.Custom) {
+      setRangeSheetOpen(true);
+      return;
+    }
+    onChange({ ...filter, period: filter.period === period ? FilterPeriod.All : period, customRange: undefined });
   }
+
+  function handleRangeApply(range: CustomDateRange) {
+    haptics.success();
+    onChange({ ...filter, period: FilterPeriod.Custom, customRange: range });
+    setRangeSheetOpen(false);
+  }
+
+  /** Label shown on the Custom chip when a range is active. */
+  const customLabel =
+    filter.period === FilterPeriod.Custom && filter.customRange
+      ? `${format(filter.customRange.start, 'd MMM')} – ${format(filter.customRange.end, 'd MMM')}`
+      : FILTER_PERIOD_LABELS[FilterPeriod.Custom];
 
   return (
     <View>
@@ -71,7 +91,24 @@ export function TxFilterBar({ filter, onChange }: TxFilterBarProps) {
             onPress={() => setPeriod(period)}
           />
         ))}
+
+        {/* Custom range chip — always last */}
+        <FilterChip
+          label={customLabel}
+          active={filter.period === FilterPeriod.Custom}
+          onPress={() => {
+            haptics.select();
+            setRangeSheetOpen(true);
+          }}
+        />
       </ScrollView>
+
+      <DateRangeSheet
+        visible={rangeSheetOpen}
+        initial={filter.customRange}
+        onApply={handleRangeApply}
+        onClose={() => setRangeSheetOpen(false)}
+      />
     </View>
   );
 }
