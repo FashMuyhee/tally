@@ -3,11 +3,12 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { PageHeader } from '@/components/ui';
-import { SearchBar, TransactionFilters, TransactionGroup } from '@/features/activity/components';
+import { SearchBar, TransactionGroup } from '@/features/activity/components';
 import { useActivityFilters } from '@/features/activity/hooks';
+import { TxFilterBar } from '@/features/shared/components';
 
 export default function Activity() {
-  const { filteredGroups } = useActivityFilters();
+  const { filteredGroups, filter, setFilter } = useActivityFilters();
 
   return (
     <View className="flex-1 bg-bg">
@@ -16,7 +17,7 @@ export default function Activity() {
 
         <SearchBar />
 
-        <TransactionFilters />
+        <TxFilterBar filter={filter} onChange={setFilter} />
 
         <ScrollView
           showsVerticalScrollIndicator={false}
