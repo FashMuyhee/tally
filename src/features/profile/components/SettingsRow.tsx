@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronRightIcon as ChevronRight } from 'lucide-nativewind';
 import { AppSwitch } from '@/components/ui';
+import { haptics } from '@/lib';
 
 interface SettingsRowProps {
   icon: React.ReactNode;
@@ -28,9 +29,17 @@ export function SettingsRow({
   showChevron = true,
   last = false,
 }: SettingsRowProps) {
+  
+  const _onPress = () => {
+    haptics.tap();
+    if (onPress) {
+      onPress();
+    }
+  };
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={_onPress}
       disabled={isToggle}
       className={`flex-row items-center py-[13px] px-4 active:bg-surface2 ${last ? '' : 'border-b border-border'}`}
     >
