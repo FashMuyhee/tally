@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
 import { TransactionType } from '@/lib';
 import {
@@ -44,19 +44,21 @@ export default function AddTransaction() {
   const isIncome = transactionType === TransactionType.Income;
 
   return (
-    <StyledSafeAreaView noTopEdgeAndroid>
-      <ModalHeader
-        dismissVariant="close"
-        title={isIncome ? 'New Income' : 'New Expense'}
-      />
+    <StyledSafeAreaView >
+      <ModalHeader dismissVariant="close" title={isIncome ? 'New Income' : 'New Expense'} />
 
       <TypeToggle value={transactionType} onChange={handleTypeChange} />
 
-      <View className="px-5 pb-safe-offset-3 flex-1">
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
+      >
         <ScrollView
           ref={scrollRef}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          className="px-5"
           contentContainerStyle={{ paddingBottom: 40 }}
         >
           <AmountDisplay
@@ -85,13 +87,15 @@ export default function AddTransaction() {
           />
         </ScrollView>
 
-        <Button
-          label={isIncome ? 'Add Income' : 'Add Expense'}
-          onPress={handleSave}
-          size="large"
-          loading={saving}
-        />
-      </View>
+        <View className="px-5 pb-safe-offset-3">
+          <Button
+            label={isIncome ? 'Add Income' : 'Add Expense'}
+            onPress={handleSave}
+            size="large"
+            loading={saving}
+          />
+        </View>
+      </KeyboardAvoidingView>
     </StyledSafeAreaView>
   );
 }

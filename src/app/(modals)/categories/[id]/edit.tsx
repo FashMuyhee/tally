@@ -1,6 +1,6 @@
 import { Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import { CategoryFormFields, CategoryPreviewHero } from '@/features/categories/components';
@@ -33,7 +33,7 @@ export default function EditCategory() {
   }
 
   return (
-    <StyledSafeAreaView noTopEdgeAndroid>
+    <StyledSafeAreaView >
       <ModalHeader
         dismissVariant="close"
         title="Edit category"
@@ -44,6 +44,11 @@ export default function EditCategory() {
         }
       />
 
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
+      >
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -77,6 +82,7 @@ export default function EditCategory() {
       <View className="px-5 pb-safe-offset-3">
         <Button label="Save changes" onPress={handleSave} size="large" loading={saving} />
       </View>
+      </KeyboardAvoidingView>
     </StyledSafeAreaView>
   );
 }

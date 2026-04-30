@@ -47,7 +47,7 @@ export default function TransactionDetail() {
   ];
 
   return (
-    <Screen scroll padBottom={40} noTopEdgeAndroid>
+    <Screen scroll padBottom={40} >
       <ModalHeader dismissVariant="close" title="" right={{ icon: Pencil, onPress: handleEdit }} />
 
       <View className="px-5">

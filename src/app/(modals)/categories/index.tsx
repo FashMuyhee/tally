@@ -97,7 +97,7 @@ export default function CategoriesModal() {
   }
 
   return (
-    <Screen scroll={false} padBottom={40} noTopEdgeAndroid>
+    <Screen scroll={false} padBottom={40} >
       <ModalHeader
         right={{
           label: 'New',

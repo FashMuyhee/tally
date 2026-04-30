@@ -18,7 +18,7 @@ export default function BudgetDetail() {
   const color = budget.categoryColor ?? '#999';
 
   return (
-    <Screen noTopEdgeAndroid scroll padBottom={40}>
+    <Screen  scroll padBottom={40}>
       <ModalHeader
         right={{
           icon: Pencil,

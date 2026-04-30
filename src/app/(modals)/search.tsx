@@ -32,7 +32,7 @@ export default function SearchModal() {
   const totalAmount = results.filter((t) => t.type === TransactionType.Expense).reduce((s, t) => s + t.amount, 0);
 
   return (
-    <StyledSafeAreaView noTopEdgeAndroid>
+    <StyledSafeAreaView >
       {/* Search bar */}
       <View className="flex-row items-center px-4 py-3 gap-[10px]">
         <View

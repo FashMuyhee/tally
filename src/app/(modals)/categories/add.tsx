@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import { CategoryFormFields, CategoryPreviewHero } from '@/features/categories/components';
@@ -18,9 +18,14 @@ export default function AddCategory() {
   } = useAddCategory();
 
   return (
-    <StyledSafeAreaView noTopEdgeAndroid>
+    <StyledSafeAreaView >
       <ModalHeader dismissVariant="close" title="New category" />
 
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
+      >
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -48,6 +53,7 @@ export default function AddCategory() {
       <View className="px-5 pb-safe-offset-3">
         <Button label="Create category" onPress={handleSave} size="large" loading={saving} />
       </View>
+      </KeyboardAvoidingView>
     </StyledSafeAreaView>
   );
 }

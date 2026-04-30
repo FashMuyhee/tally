@@ -19,7 +19,7 @@ export default function BudgetList() {
   });
 
   return (
-    <Screen scroll padBottom={40} noTopEdgeAndroid>
+    <Screen scroll padBottom={40}>
       <ModalHeader
         right={{
           label: 'New',

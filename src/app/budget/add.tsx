@@ -3,6 +3,8 @@ import React from 'react';
 import {
   ActivityIndicator,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -78,55 +80,61 @@ export default function AddBudget() {
   }
 
   return (
-    <StyledSafeAreaView noTopEdgeAndroid>
+    <StyledSafeAreaView>
       <ModalHeader dismissVariant="close" title="New budget" />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 40 }}
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
       >
-        {/* Amount hero */}
-        <View className="items-center py-5 gap-1">
-          <Text className="text-[13px] font-geist text-text3 mt-2">{monthLabel}</Text>
-          <View className="flex-row items-end mt-1">
-            <Text className="text-[28px] font-geist-mono text-text2 leading-[68px] mb-1">₦</Text>
-            <TextInput
-              value={amount}
-              onChangeText={setAmount}
-              placeholder="0"
-              placeholderTextColor={tk.text3}
-              keyboardType="numeric"
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-              className="text-[60px] text-text font-geist-mono-bold tracking-[-3px] leading-[68px] p-0 min-w-[60px]"
-              cursorColor={tk.accent}
-            />
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: 40 }}
+        >
+          {/* Amount hero */}
+          <View className="items-center py-5 gap-1">
+            <Text className="text-[13px] font-geist text-text3 mt-2">{monthLabel}</Text>
+            <View className="flex-row items-end mt-1">
+              <Text className="text-[28px] font-geist-mono text-text2 leading-[68px] mb-1">₦</Text>
+              <TextInput
+                value={amount}
+                onChangeText={setAmount}
+                placeholder="0"
+                placeholderTextColor={tk.text3}
+                keyboardType="numeric"
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                className="text-[60px] text-text font-geist-mono-bold tracking-[-3px] leading-[68px] p-0 min-w-[60px]"
+                cursorColor={tk.accent}
+              />
+            </View>
           </View>
+
+          <View className="px-5 gap-5">
+            <AmountPresets
+              presets={AMOUNT_PRESETS}
+              current={numericAmount}
+              onSelect={(v) => setAmount(String(v))}
+            />
+
+            <CategoryRadioPicker
+              categories={availableCategories}
+              selectedId={selectedCatId}
+              onSelect={setSelectedCatId}
+            />
+
+            <AlertThresholdPicker value={alertThreshold} onChange={setAlertThreshold} />
+
+            <RollOverRow value={rollOver} onChange={setRollOver} />
+          </View>
+        </ScrollView>
+
+        <View className="px-5 pb-safe-offset-3">
+          <Button label="Create budget" onPress={handleSave} size="large" loading={saving} />
         </View>
-
-        <View className="px-5 gap-5">
-          <AmountPresets
-            presets={AMOUNT_PRESETS}
-            current={numericAmount}
-            onSelect={(v) => setAmount(String(v))}
-          />
-
-          <CategoryRadioPicker
-            categories={availableCategories}
-            selectedId={selectedCatId}
-            onSelect={setSelectedCatId}
-          />
-
-          <AlertThresholdPicker value={alertThreshold} onChange={setAlertThreshold} />
-
-          <RollOverRow value={rollOver} onChange={setRollOver} />
-        </View>
-      </ScrollView>
-
-      <View className="px-5 pb-safe-offset-3">
-        <Button label="Create budget" onPress={handleSave} size="large" loading={saving} />
-      </View>
+      </KeyboardAvoidingView>
     </StyledSafeAreaView>
   );
 }

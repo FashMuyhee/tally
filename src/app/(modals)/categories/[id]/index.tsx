@@ -36,7 +36,7 @@ export default function CategoryDetail() {
   const color = category.color;
 
   return (
-    <Screen scroll={false} padBottom={0} noTopEdgeAndroid>
+    <Screen scroll={false} padBottom={0} >
       <ModalHeader
         right={{
           icon: Pencil,

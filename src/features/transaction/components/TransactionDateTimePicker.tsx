@@ -103,7 +103,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
     <>
       <View className="flex-row items-center p-[14px] border-b border-border">
         <Calendar1Icon size={16} className="text-text3" strokeWidth={2} />
-        <View className="flex-1 flex-row justify-between items-center">
+        <View className="flex-1 ml-[10px] flex-row justify-between items-center">
           {renderDatePicker()}
           {renderTimePicker()}
         </View>
