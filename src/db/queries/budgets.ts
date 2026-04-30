@@ -44,3 +44,32 @@ export async function getBudget(id: string) {
 }
 
 export type BudgetWithCategory = Awaited<ReturnType<typeof getBudgets>>[0];
+
+export async function insertBudget(data: {
+  id: string;
+  categoryId: string;
+  month: string;
+  amount: number;
+  alertThreshold?: number;
+  rollOver?: boolean;
+}) {
+  await db.insert(budgets).values({
+    ...data,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+export async function updateBudget(
+  id: string,
+  data: {
+    amount?: number;
+    alertThreshold?: number;
+    rollOver?: boolean;
+  }
+) {
+  await db.update(budgets).set(data).where(eq(budgets.id, id));
+}
+
+export async function deleteBudget(id: string) {
+  await db.delete(budgets).where(eq(budgets.id, id));
+}

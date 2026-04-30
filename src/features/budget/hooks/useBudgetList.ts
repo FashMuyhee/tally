@@ -1,0 +1,45 @@
+import { format } from 'date-fns';
+import { useEffect, useMemo, useState } from 'react';
+import { getBudgets, getTransactions, BudgetWithCategory, TransactionWithCategory } from '@/db/queries';
+import { useAppStore } from '@/stores';
+
+/**
+ * Loads all budgets for the current month and computes per-budget spending
+ * from the transaction list, re-fetching on every store mutation.
+ */
+export function useBudgetList() {
+  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
+  const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
+  const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const currentMonth = format(new Date(), 'yyyy-MM');
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([getBudgets(currentMonth), getTransactions()]).then(([b, t]) => {
+      setBudgets(b);
+      setTransactions(t);
+      setLoading(false);
+    });
+  }, [lastMutationAt]);
+
+  const budgetsWithSpend = useMemo(() =>
+    budgets.map((b) => {
+      const spent = transactions
+        .filter((t) => t.categoryId === b.categoryId && t.date?.startsWith(currentMonth))
+        .reduce((s, t) => s + (t.amount ?? 0), 0);
+      const pct = b.amount > 0 ? Math.min(spent / b.amount, 1) : 0;
+      const remaining = b.amount - spent;
+      const isOverBudget = spent > b.amount;
+      const isWarning = !isOverBudget && pct >= (b.alertThreshold ?? 0.8);
+      return { ...b, spent, pct, remaining, isOverBudget, isWarning };
+    }),
+    [budgets, transactions]
+  );
+
+  const totalBudget = budgets.reduce((s, b) => s + b.amount, 0);
+  const totalSpent = budgetsWithSpend.reduce((s, b) => s + b.spent, 0);
+
+  return { budgetsWithSpend, totalBudget, totalSpent, loading, currentMonth };
+}
