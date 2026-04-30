@@ -19,19 +19,21 @@ import { toast } from 'react-native-pretty-toast';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet } from '@/components/ui';
 import { resetAndReseed } from '@/db';
+import { updateUser } from '@/db/queries';
 import { haptics, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
-import { SettingsRow, SettingsSection, UserCard } from '@/features/profile/components';
+import { CurrencySheet, SettingsRow, SettingsSection, UserCard } from '@/features/profile/components';
 import { useGetCategories } from '@/features/categories/hooks';
 
 const THEME_LABELS: Record<string, string> = {
   light: 'Light',
   dark: 'Dark',
-  system: 'System',  
+  system: 'System',
 };
 
 export default function Profile() {
   const user = useAppStore((s) => s.user);
+  const setUser = useAppStore((s) => s.setUser);
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const bumpMutation = useAppStore((s) => s.bumpMutation);
@@ -39,8 +41,10 @@ export default function Profile() {
   const setHapticsEnabled = useAppStore((s) => s.setHapticsEnabled);
   const hideBalances = useAppStore((s) => s.hideBalances);
   const setHideBalances = useAppStore((s) => s.setHideBalances);
+
   const [icloudSync, setIcloudSync] = useState(true);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
 
   const { categories } = useGetCategories();
 
@@ -48,9 +52,19 @@ export default function Profile() {
   const syncLabel = user?.syncProvider;
 
   function cycleTheme() {
-    haptics.tap();
     const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
     setTheme(next);
+  }
+
+  async function handleCurrencySelect(code: string, symbol: string) {
+    try {
+      await updateUser({ currency: code, currencySymbol: symbol });
+      if (user) setUser({ ...user, currency: code, currencySymbol: symbol });
+      toast.success(`Currency updated to ${symbol} ${code}`);
+    } catch {
+      haptics.error();
+      toast.error('Failed to update currency');
+    }
   }
 
   async function doReset() {
@@ -101,7 +115,6 @@ export default function Profile() {
               label="Categories"
               value={categories?.length?.toString()}
               onPress={() => {
-                haptics.tap();
                 router.push('/(modals)/categories' as never);
               }}
             />
@@ -114,7 +127,10 @@ export default function Profile() {
             <SettingsRow
               icon={<CreditCard size={16} className="text-text2" strokeWidth={2} />}
               label="Currency"
-              value={`${user?.currencySymbol} ${user?.currency}`}
+              value={`${user?.currencySymbol ?? '₦'} ${user?.currency ?? 'NGN'}`}
+              onPress={() => {
+                setCurrencySheetOpen(true);
+              }}
             />
           </SettingsSection>
 
@@ -156,7 +172,6 @@ export default function Profile() {
               danger
               showChevron={false}
               onPress={() => {
-                haptics.tap();
                 setResetConfirmOpen(true);
               }}
               last
@@ -164,6 +179,13 @@ export default function Profile() {
           </SettingsSection>
         </View>
       </Screen>
+
+      <CurrencySheet
+        visible={currencySheetOpen}
+        currentCode={user?.currency ?? 'NGN'}
+        onSelect={handleCurrencySelect}
+        onClose={() => setCurrencySheetOpen(false)}
+      />
 
       <ConfirmSheet
         visible={resetConfirmOpen}
