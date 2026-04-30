@@ -61,7 +61,7 @@ function CategoryChip({
         borderColor: active ? cat.color + '80' : tk.border,
       }}
     >
-      <CatChip icon={cat.icon} color={cat.color} softColor="transparent" size={28} radius={8} />
+      <CatChip icon={cat.icon} color={cat.color} softColor="transparent" size={34} radius={8} />
       <Text
         className="text-[10px] font-geist-medium text-center px-1"
         style={{ color: active ? cat.color : tk.text3 }}
