@@ -48,7 +48,6 @@ export default function OnboardingName() {
         returnKeyType="done"
         onSubmitEditing={handleContinue}
         className={`text-[36px] font-geist-bold text-text border-b-2 pb-2 mb-3 ${name ? 'border-text' : 'border-surface3'}`}
-        style={{ color: tk.text }}
       />
       <Text className="text-[13px] font-geist text-text3">
         You can change this anytime in Profile.

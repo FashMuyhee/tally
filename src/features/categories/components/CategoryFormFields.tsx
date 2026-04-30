@@ -53,7 +53,6 @@ export function CategoryFormFields({
             returnKeyType="done"
             onSubmitEditing={() => Keyboard.dismiss()}
             className="flex-1 text-[15px] font-geist text-text p-0"
-            style={{ color: tk.text }}
             cursorColor={tk.accent}
             selectionColor={tk.accent + '15'}
           />
@@ -122,7 +121,6 @@ export function CategoryFormFields({
               returnKeyType="done"
               onSubmitEditing={() => Keyboard.dismiss()}
               className="flex-1 text-[15px] font-geist-mono text-text p-0"
-              style={{ color: tk.text }}
               cursorColor={tk.accent}
               selectionColor={tk.accent + '15'}
             />

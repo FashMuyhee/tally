@@ -30,7 +30,6 @@ export function ExpenseFieldsCard({ merchant, onMerchantChange, note, onNoteChan
           placeholderTextColor={tk.text3}
           returnKeyType="next"
           className="flex-1 text-[15px] font-geist text-text p-0"
-          style={{ color: tk.text }}
           cursorColor={tk.accent}
           selectionColor={tk.accent + '15'}
         />
@@ -45,7 +44,6 @@ export function ExpenseFieldsCard({ merchant, onMerchantChange, note, onNoteChan
           returnKeyType="done"
           onSubmitEditing={() => Keyboard.dismiss()}
           className="flex-1 text-[15px] font-geist text-text p-0"
-          style={{ color: tk.text }}
           cursorColor={tk.accent}
           selectionColor={tk.accent + '15'}
         />

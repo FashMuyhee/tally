@@ -1,6 +1,14 @@
 import { router } from 'expo-router';
 import React from 'react';
-import { ActivityIndicator, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import {
@@ -10,7 +18,7 @@ import {
   RollOverRow,
 } from '@/features/budget/components';
 import { useCreateBudget } from '@/features/budget/hooks';
-import {  useTheme } from '@/lib';
+import { useTheme } from '@/lib';
 
 const AMOUNT_PRESETS = [20_000, 40_000, 60_000, 80_000, 100_000];
 
@@ -58,7 +66,10 @@ export default function AddBudget() {
           <Text className="text-[14px] font-geist text-text3 text-center">
             Every expense category already has a budget for {monthLabel}.
           </Text>
-          <Pressable onPress={() => router.back()} className="mt-2 px-5 py-3 bg-surface2 rounded-2xl">
+          <Pressable
+            onPress={() => router.back()}
+            className="mt-2 px-5 py-3 bg-surface2 rounded-2xl"
+          >
             <Text className="text-[14px] font-geist-semibold text-text2">Go back</Text>
           </Pressable>
         </View>
@@ -88,8 +99,7 @@ export default function AddBudget() {
               keyboardType="numeric"
               returnKeyType="done"
               onSubmitEditing={() => Keyboard.dismiss()}
-              className="text-[60px] font-geist-mono-bold text-text tracking-[-3px] leading-[68px] p-0 min-w-[60px]"
-              style={{ color: tk.text }}
+              className="text-[60px] text-text font-geist-mono-bold tracking-[-3px] leading-[68px] p-0 min-w-[60px]"
               cursorColor={tk.accent}
             />
           </View>
