@@ -15,7 +15,7 @@ import { SYNC_OPTIONS } from '@/features/profile/constants';
 export default function OnboardingSync() {
   const setUser = useAppStore((s) => s.setUser);
   const [selected, setSelected] = useState<'icloud' | 'gdrive'>(
-    Platform.select({ android: 'gdrive', ios: 'gdrive', default: 'gdrive' }),
+    Platform.select({ android: 'gdrive', ios: 'icloud', default: 'gdrive' }),
   );
   const [saving, setSaving] = useState(false);
 

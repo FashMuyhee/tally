@@ -17,7 +17,9 @@ import {
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
+import { toast } from 'react-native-pretty-toast';
 import { Screen } from '@/components/layout';
+import { resetAndReseed } from '@/db';
 import { haptics, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
 import { SettingsRow, SettingsSection, UserCard } from '@/features/profile/components';
@@ -38,6 +40,7 @@ export default function Profile() {
   const user = useAppStore((s) => s.user);
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
+  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const hapticsEnabled = useAppStore((s) => s.hapticsEnabled);
   const setHapticsEnabled = useAppStore((s) => s.setHapticsEnabled);
   const [icloudSync, setIcloudSync] = useState(true);
@@ -52,12 +55,27 @@ export default function Profile() {
   }
 
   function confirmReset() {
+    haptics.tap();
     Alert.alert(
       'Reset all data',
-      'This will permanently delete all transactions, budgets, and settings. This cannot be undone.',
+      'This will permanently delete all transactions, budgets, and settings and restore demo data. This cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Reset', style: 'destructive', onPress: () => haptics.error() },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              haptics.error();
+              await resetAndReseed();
+              bumpMutation();
+              toast.success('Data reset — demo data restored');
+            } catch {
+              haptics.error();
+              toast.error('Reset failed — please try again');
+            }
+          },
+        },
       ],
     );
   }
