@@ -60,6 +60,7 @@ export const CAT_COLORS = {
   catHealth: '#7BE8B4',
   catBills: '#7B9EE8',
   catOther: '#B0B0B0',
+  catSavings: '#A3C4A8',
 } as const;
 
 /**
@@ -74,6 +75,7 @@ export const CAT_SOFT_COLORS = {
   catHealth: 'rgba(123,232,180,0.15)',
   catBills: 'rgba(123,158,232,0.15)',
   catOther: 'rgba(176,176,176,0.15)',
+  catSavings: 'rgba(163,196,168,0.15)',
 } as const;
 
 export type ThemeTokens = {
@@ -167,6 +169,15 @@ export const SAMPLE = {
       icon: 'CreditCard',
       color: CAT_COLORS.catBills,
       softColor: CAT_SOFT_COLORS.catBills,
+      type: 'expense',
+      budget: 0,
+    },
+    {
+      id: 'cat_savings',
+      name: 'Savings',
+      icon: 'PiggyBank',
+      color: CAT_COLORS.catSavings,
+      softColor: CAT_SOFT_COLORS.catSavings,
       type: 'expense',
       budget: 0,
     },

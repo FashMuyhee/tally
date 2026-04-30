@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getBudgets, BudgetWithCategory, getTransactions, TransactionWithCategory, getCategories } from '@/db/queries';
 import { CategoryType, TransactionType } from '@/lib';
+
+/** The well-known ID for the default Savings expense category. */
+const SAVINGS_CATEGORY_ID = 'cat_savings';
 import { useAppStore } from '@/stores';
 import { Category } from '@/db/schema';
 import { format } from 'date-fns';
@@ -35,7 +38,7 @@ export function useDashboardData() {
 
   const totalBudget = budgets.reduce((sum, b) => sum + (b.amount ?? 0), 0);
   const saved = transactions
-    .filter((t) => t.type === TransactionType.Savings)
+    .filter((t) => t.categoryId === SAVINGS_CATEGORY_ID)
     .reduce((sum, t) => sum + (t.amount ?? 0), 0);
 
   const budgetUsed = totalBudget > 0 ? totalSpent / totalBudget : 0;

@@ -47,7 +47,7 @@ export function useAddTransaction() {
   /** Switches type and resets the category selection to the type's default. */
   function handleTypeChange(type: ActiveType) {
     setTransactionType(type);
-    setSelectedCat(type === TransactionType.Income ? 'cat_salary' : 'cat_food');
+    setSelectedCat(type === TransactionType.Income ? 'cat_income' : 'cat_food');
   }
 
   async function handleSave() {
