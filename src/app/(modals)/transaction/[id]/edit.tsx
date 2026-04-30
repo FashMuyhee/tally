@@ -3,7 +3,7 @@ import { XIcon as X } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, StyledSafeAreaView } from '@/components';
-import { SAMPLE, haptics } from '@/lib';
+import { haptics } from '@/lib';
 import {
   AmountDisplay,
   CategoryGrid,
@@ -11,6 +11,7 @@ import {
   Numpad,
 } from '@/features/expense/components';
 import { useEditTransaction } from '@/features/transaction/hooks';
+import { useGetCategories } from '@/features/categories/hooks';
 
 export default function EditTransaction() {
   const {
@@ -35,7 +36,7 @@ export default function EditTransaction() {
     handleSave,
   } = useEditTransaction();
 
-  const categories = SAMPLE.categories.filter((c) => c.type === tx?.type || c.type === 'expense');
+  const { categories } = useGetCategories();
 
   if (loading || !tx) return <View className="flex-1 bg-bg" />;
 

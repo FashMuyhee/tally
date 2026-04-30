@@ -1,16 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   ArrowLeftIcon as ArrowLeft,
-  CopyIcon as Copy,
   PencilIcon as Pencil,
   Trash2Icon as Trash2,
 } from 'lucide-nativewind';
-import React, { useEffect, useState } from 'react';
+import React, {  } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { Text } from 'react-native';
 import { toast } from 'react-native-pretty-toast';
 import { Screen } from '@/components/layout';
-import { deleteTransaction, getTransaction, TransactionWithCategory } from '@/db/queries';
+import { deleteTransaction } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 import {
@@ -93,17 +92,10 @@ export default function TransactionDetail() {
 
         <ReceiptCard />
 
-        <View className="flex-row gap-[10px]">
-          <Pressable
-            onPress={() => haptics.tap()}
-            className="flex-1 h-12 rounded-2xl bg-surface border border-border items-center justify-center flex-row gap-1.5 active:bg-surface2"
-          >
-            <Copy size={15} className="text-text2" strokeWidth={2} />
-            <Text className="text-[14px] font-geist-medium text-text2">Duplicate</Text>
-          </Pressable>
+        <View className="flex-row gap-[10px] justify-center">
           <Pressable
             onPress={handleDelete}
-            className="flex-1 h-12 rounded-2xl bg-neg-soft items-center justify-center flex-row gap-1.5 active:opacity-70"
+            className="w-[50%] h-12 rounded-2xl bg-neg-soft items-center justify-center flex-row gap-1.5 active:opacity-70"
           >
             <Trash2 size={15} className="text-neg" strokeWidth={2} />
             <Text className="text-[14px] font-geist-semibold text-neg">Delete</Text>

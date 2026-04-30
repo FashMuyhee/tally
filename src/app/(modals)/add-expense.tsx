@@ -3,7 +3,7 @@ import { XIcon as X } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, StyledSafeAreaView } from '@/components';
-import { SAMPLE, haptics } from '@/lib';
+import { haptics } from '@/lib';
 import {
   AmountDisplay,
   CategoryGrid,
@@ -11,6 +11,7 @@ import {
   Numpad,
 } from '@/features/expense/components';
 import { useAddExpense } from '@/features/expense/hooks';
+import { useGetCategories } from '@/features/categories/hooks';
 
 export default function AddExpense() {
   const {
@@ -33,7 +34,7 @@ export default function AddExpense() {
     handleSave,
   } = useAddExpense();
 
-  const categories = SAMPLE.categories.filter((c) => c.type === 'expense');
+  const { categories } = useGetCategories();
 
   return (
     <StyledSafeAreaView noTopEdgeAndroid>
