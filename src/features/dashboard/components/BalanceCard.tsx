@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useTheme, formatAmountShort } from '@/lib';
-import { EyeIcon as Eye } from 'lucide-nativewind';
+import { formatAmountShort, haptics } from '@/lib';
+import { EyeIcon as Eye, EyeOffIcon as EyeOff } from 'lucide-nativewind';
+import { useAppStore } from '@/stores';
 
 interface BalanceCardProps {
   balance: number;
@@ -19,12 +20,19 @@ export function BalanceCard({
   saved,
   currencySymbol = '₦',
 }: BalanceCardProps) {
-  const { tk } = useTheme();
+  const hideBalances = useAppStore((s) => s.hideBalances);
+  const setHideBalances = useAppStore((s) => s.setHideBalances);
+
+  const mask = '••••••';
+
+  function toggleHide() {
+    haptics.tap();
+    setHideBalances(!hideBalances);
+  }
 
   return (
     <Animated.View entering={FadeInDown.delay(100).duration(300)}>
       <View className="rounded-[28px] bg-text dark:bg-white p-6 overflow-hidden">
-        {/* Decorative rings */}
         {[200, 160, 120].map((size, i) => (
           <View
             key={i}
@@ -39,15 +47,18 @@ export function BalanceCard({
           />
         ))}
 
-        <View className="flex-row items-center mb-[6px]">
+        <Pressable className="flex-row items-center mb-[6px]" onPress={toggleHide}>
           <Text className="text-[11px] font-geist-semibold tracking-[1px] text-white/50 dark:text-gray-800 uppercase">
             Total Balance
           </Text>
-          <Eye size={14} className="text-white/40 ml-[6px] dark:text-gray-800" strokeWidth={2} />
-        </View>
+          {hideBalances ? (
+            <EyeOff size={14} className="text-white/40 ml-[6px] dark:text-gray-800" strokeWidth={2} />
+          ) : (
+            <Eye size={14} className="text-white/40 ml-[6px] dark:text-gray-800" strokeWidth={2} />
+          )}
+        </Pressable>
         <Text className="text-[44px] font-geist-mono-bold text-white dark:text-black tracking-[-2px] mb-5">
-          {currencySymbol}
-          {balance.toLocaleString('en-NG')}
+          {hideBalances ? mask : `${currencySymbol}${balance.toLocaleString('en-NG')}`}
         </Text>
         <View className="flex-row gap-5">
           {[
@@ -62,7 +73,7 @@ export function BalanceCard({
               <Text
                 className={`text-[14px] font-geist-mono-semibold ${item.color} tracking-[-0.5px]`}
               >
-                {formatAmountShort(item.amount, currencySymbol)}
+                {hideBalances ? mask : formatAmountShort(item.amount, currencySymbol)}
               </Text>
             </View>
           ))}

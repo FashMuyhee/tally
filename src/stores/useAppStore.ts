@@ -18,6 +18,9 @@ interface AppStore {
   hapticsEnabled: boolean;
   setHapticsEnabled: (enabled: boolean) => void;
 
+  hideBalances: boolean;
+  setHideBalances: (hide: boolean) => void;
+
   transactionFilter: TransactionFilter;
   setTransactionFilter: (f: TransactionFilter) => void;
 
@@ -57,6 +60,9 @@ export const useAppStore = create<AppStore>((set) => ({
   setSyncProvider: (syncProvider) => set({ syncProvider }),
   setSyncEnabled: (syncEnabled) => set({ syncEnabled }),
   setLastSynced: (lastSynced) => set({ lastSynced }),
+
+  hideBalances: false,
+  setHideBalances: (hideBalances) => set({ hideBalances }),
 
   lastMutationAt: 0,
   bumpMutation: () => set({ lastMutationAt: Date.now() }),

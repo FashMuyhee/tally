@@ -44,8 +44,9 @@ export default function Profile() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
   const hapticsEnabled = useAppStore((s) => s.hapticsEnabled);
   const setHapticsEnabled = useAppStore((s) => s.setHapticsEnabled);
+  const hideBalances = useAppStore((s) => s.hideBalances);
+  const setHideBalances = useAppStore((s) => s.setHideBalances);
   const [icloudSync, setIcloudSync] = useState(true);
-  const [hideBalances, setHideBalances] = useState(false);
 
   const { categories } = useGetCategories();
 
