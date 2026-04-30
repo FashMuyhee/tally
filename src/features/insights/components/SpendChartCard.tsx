@@ -50,7 +50,7 @@ export function SpendChartCard({ spent, lastPeriodSpent, symbol, data, period }:
           Spent {PERIOD_LABELS[period]}
         </Text>
         <View className="flex-row items-center gap-[10px] mb-1">
-          <Text className="text-[36px] font-geist-mono-bold text-text -tracking-[2px]">
+          <Text className="text-[36px] font-geist-mono-bold text-text tracking-[-2px]">
             {hideBalances ? MASK : formatAmountShort(spent, symbol)}
           </Text>
           {!hideBalances && pctChange !== null && (
