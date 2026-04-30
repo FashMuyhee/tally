@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import { Screen, TabBar } from '@/components/layout';
-import { SAMPLE, formatAmountShort, CategoryType } from '@/lib';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { Screen } from '@/components/layout';
 import {
   CategoryBreakdownCard,
   InsightCard,
@@ -9,35 +8,12 @@ import {
   PeriodSelector,
   SpendChartCard,
 } from '@/features/insights/components';
-
-const WEEKLY_DATA = [
-  { label: 'Mon', value: 18400 },
-  { label: 'Tue', value: 9200 },
-  { label: 'Wed', value: 24600 },
-  { label: 'Thu', value: 14800 },
-  { label: 'Fri', value: 31200 },
-  { label: 'Sat', value: 42500, active: true },
-  { label: 'Sun', value: 11800 },
-];
-
-const INSIGHTS = [
-  'You spend 3× more on weekends than weekdays. Setting a Saturday limit could save you ₦18k/month.',
-  'Your transport costs have dropped 12% this month — great job!',
-  'Groceries are your biggest category at 35% of monthly spend.',
-];
-
-const LAST_MONTH_SPENT = 187300;
+import { useInsightsData } from '@/features/insights/hooks';
 
 export default function Insights() {
   const [activePeriod, setActivePeriod] = useState<Period>('Month');
-
-  const symbol = '₦';
-  const spent = SAMPLE.spent;
-
-  const catSegments = SAMPLE.categories
-    .filter((c) => c.type === CategoryType.Expense && c.budget)
-    .slice(0, 5)
-    .map((c) => ({ value: c.budget ?? 0, color: c.color, name: c.name }));
+  const { symbol, spent, lastPeriodSpent, barData, catSegments, insightText, loading } =
+    useInsightsData(activePeriod);
 
   return (
     <View className="flex-1 bg-bg">
@@ -49,16 +25,25 @@ export default function Insights() {
         <View className="px-4 gap-4">
           <PeriodSelector active={activePeriod} onChange={setActivePeriod} />
 
-          <SpendChartCard
-            spent={spent}
-            lastMonthSpent={LAST_MONTH_SPENT}
-            symbol={symbol}
-            data={WEEKLY_DATA}
-          />
+          {loading ? (
+            <View className="items-center justify-center py-16">
+              <ActivityIndicator />
+            </View>
+          ) : (
+            <>
+              <SpendChartCard
+                spent={spent}
+                lastPeriodSpent={lastPeriodSpent}
+                symbol={symbol}
+                data={barData}
+                period={activePeriod}
+              />
 
-          <CategoryBreakdownCard segments={catSegments} />
+              {catSegments.length > 0 && <CategoryBreakdownCard segments={catSegments} />}
 
-          <InsightCard text={INSIGHTS[0]} />
+              <InsightCard text={insightText} />
+            </>
+          )}
         </View>
       </Screen>
     </View>
