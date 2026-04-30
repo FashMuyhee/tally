@@ -11,6 +11,7 @@ import { seedDatabase } from '@/db/seed';
 import { ThemeProvider } from '@/lib';
 import { useAppStore } from '@/stores';
 import { ToastProvider } from 'react-native-pretty-toast';
+import { Platform } from 'react-native';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -57,21 +58,22 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <ToastProvider>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="welcome" />
-            <Stack.Screen name="onboarding" />
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="(modals)"
-              options={{
-                headerShown: false,
-                presentation: 'formSheet',
-                sheetLargestUndimmedDetentIndex: 0,
-                sheetAllowedDetents: [1],
-              }}
-            />
-          </Stack>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="welcome" />
+              <Stack.Screen name="onboarding" />
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen
+                name="(modals)"
+                options={{
+                  headerShown: false,
+                  sheetLargestUndimmedDetentIndex: 0,
+                  sheetAllowedDetents: [1],
+                  presentation: Platform.OS == 'android' ? 'modal' : 'formSheet',
+                  animation: 'slide_from_bottom',
+                }}
+              />
+            </Stack>
           </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>
