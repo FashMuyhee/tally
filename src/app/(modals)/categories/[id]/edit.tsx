@@ -1,12 +1,11 @@
-import { router } from 'expo-router';
-import { Trash2Icon as Trash2, XIcon as X } from 'lucide-nativewind';
+import { Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, StyledSafeAreaView } from '@/components';
-import { CatChip } from '@/components/ui';
-import { CategoryFormFields } from '@/features/categories/components';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { Button, ModalHeader } from '@/components/ui';
+import { StyledSafeAreaView } from '@/components';
+import { CategoryFormFields, CategoryPreviewHero } from '@/features/categories/components';
 import { useEditCategory } from '@/features/categories/hooks';
-import { haptics, useTheme } from '@/lib';
+import { useTheme } from '@/lib';
 
 export default function EditCategory() {
   const { tk } = useTheme();
@@ -35,51 +34,28 @@ export default function EditCategory() {
 
   return (
     <StyledSafeAreaView noTopEdgeAndroid>
-      {/* Header */}
-      <View className="flex-row items-center px-5 py-[14px]">
-        <Pressable
-          onPress={() => { haptics.tap(); router.back(); }}
-          className="w-9 h-9 rounded-full bg-surface3 items-center justify-center"
-        >
-          <X size={16} className="text-text2" strokeWidth={2} />
-        </Pressable>
-        <Text className="flex-1 text-center text-[16px] font-geist-semibold text-text">
-          Edit category
-        </Text>
-        {/* Delete button — hidden for default categories */}
-        {!isDefault ? (
-          <Pressable
-            onPress={handleDelete}
-            disabled={deleting}
-            className="w-9 h-9 rounded-full bg-neg-soft items-center justify-center"
-          >
-            {deleting
-              ? <ActivityIndicator size="small" color={tk.neg} />
-              : <Trash2 size={15} className="text-neg" strokeWidth={2} />
-            }
-          </Pressable>
-        ) : (
-          <View className="w-9" />
-        )}
-      </View>
+      <ModalHeader
+        dismissVariant="close"
+        title="Edit category"
+        right={
+          !isDefault
+            ? { icon: Trash2, onPress: handleDelete, loading: deleting, destructive: true }
+            : undefined
+        }
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 40 }}
       >
-        {/* Live preview */}
-        <View className="items-center py-6 gap-3">
-          <CatChip icon={icon} color={color} softColor={softColor} size={64} radius={20} />
-          <Text className="text-[17px] font-geist-semibold text-text">
-            {name.trim() || 'Category name'}
-          </Text>
-          {isDefault && (
-            <View className="px-3 py-1 bg-surface2 rounded-full">
-              <Text className="text-[11px] font-geist-medium text-text3">Default — name & icon only</Text>
-            </View>
-          )}
-        </View>
+        <CategoryPreviewHero
+          name={name}
+          icon={icon}
+          color={color}
+          softColor={softColor}
+          badge={isDefault ? 'Default — name & icon only' : undefined}
+        />
 
         <View className="px-5">
           <CategoryFormFields

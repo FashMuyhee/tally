@@ -4,7 +4,7 @@ import {
   PencilIcon as Pencil,
   Trash2Icon as Trash2,
 } from 'lucide-nativewind';
-import React, {  } from 'react';
+import React from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { Text } from 'react-native';
 import { toast } from 'react-native-pretty-toast';
@@ -18,6 +18,7 @@ import {
   TransactionMetaCard,
 } from '@/features/transaction/components';
 import { useGetTransactionById } from '@/features/transaction/hooks';
+import { ModalHeader } from '@/components';
 
 export default function TransactionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -57,24 +58,7 @@ export default function TransactionDetail() {
 
   return (
     <Screen scroll padBottom={40} noTopEdgeAndroid>
-      <View className="flex-row items-center px-5 pt-2 pb-4">
-        <Pressable
-          onPress={() => {
-            haptics.tap();
-            router.back();
-          }}
-          className="w-10 bg-surface2 rounded-[10px] h-10 items-center justify-center"
-        >
-          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
-        </Pressable>
-        <View className="flex-1" />
-        <Pressable
-          onPress={handleEdit}
-          className="w-9 h-9 rounded-[10px] bg-surface2 items-center justify-center"
-        >
-          <Pencil size={15} className="text-text2" strokeWidth={2} />
-        </Pressable>
-      </View>
+      <ModalHeader dismissVariant="close" title="" right={{ icon: Pencil, onPress: handleEdit }} />
 
       <View className="px-5">
         <TransactionHero

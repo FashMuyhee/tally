@@ -1,4 +1,5 @@
 export { AppSwitch } from './AppSwitch';
+export { ModalHeader } from './ModalHeader';
 export { Button } from './Button';
 export { Card } from './Card';
 export { CatChip } from './CatChip';

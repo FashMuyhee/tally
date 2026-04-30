@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeftIcon as ArrowLeft, PencilIcon as Pencil } from 'lucide-nativewind';
+import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
-import { Card, SectionHeader, TxRow } from '@/components/ui';
+import { Card, ModalHeader, SectionHeader, TxRow } from '@/components/ui';
 import { haptics } from '@/lib';
 import { BudgetHero, BudgetRing, BudgetStatsRow } from '@/features/budget/components';
 import { useBudgetDetail } from '@/features/budget/hooks';
@@ -19,27 +19,12 @@ export default function BudgetDetail() {
 
   return (
     <Screen noTopEdgeAndroid scroll padBottom={40}>
-      <View className="flex-row items-center px-5 pt-2 pb-4">
-        <Pressable
-          onPress={() => {
-            haptics.tap();
-            router.back();
-          }}
-          className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
-        >
-          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
-        </Pressable>
-        <View className="flex-1" />
-        <Pressable
-          onPress={() => {
-            haptics.tap();
-            router.push(`/(modals)/budget/${id}/edit` as never);
-          }}
-          className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
-        >
-          <Pencil size={15} className="text-text2" strokeWidth={2} />
-        </Pressable>
-      </View>
+      <ModalHeader
+        right={{
+          icon: Pencil,
+          onPress: () => { haptics.tap(); router.push(`/(modals)/budget/${id}/edit` as never); },
+        }}
+      />
 
       <View className="px-5">
         <BudgetHero

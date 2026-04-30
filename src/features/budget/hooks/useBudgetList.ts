@@ -3,10 +3,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { getBudgets, getTransactions, BudgetWithCategory, TransactionWithCategory } from '@/db/queries';
 import { useAppStore } from '@/stores';
 
-/**
- * Loads all budgets for the current month and computes per-budget spending
- * from the transaction list, re-fetching on every store mutation.
- */
+/** Shape of a budget enriched with live spending data. */
+export type BudgetWithSpend = BudgetWithCategory & {
+  spent: number;
+  pct: number;
+  remaining: number;
+  isOverBudget: boolean;
+  isWarning: boolean;
+};
+
 export function useBudgetList() {
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
   const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
@@ -23,6 +28,8 @@ export function useBudgetList() {
       setLoading(false);
     });
   }, [lastMutationAt]);
+
+
 
   const budgetsWithSpend = useMemo(() =>
     budgets.map((b) => {

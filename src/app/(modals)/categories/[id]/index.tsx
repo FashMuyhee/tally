@@ -1,15 +1,14 @@
 import { router } from 'expo-router';
-import { ArrowLeftIcon as ArrowLeft, PencilIcon as Pencil } from 'lucide-nativewind';
+import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Card } from '@/components/ui';
-import { CatChip } from '@/components/ui';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { Card, CatChip, ModalHeader } from '@/components/ui';
 import { Screen } from '@/components/layout';
 import { useCategoryDetail } from '@/features/categories/hooks';
 import { TxFilterBar } from '@/features/shared/components';
 import { TransactionGroup } from '@/features/activity/components';
 import { BarChart } from '@/components/charts';
-import { formatAmountShort, haptics, useTheme } from '@/lib';
+import { formatAmountShort, useTheme } from '@/lib';
 
 export default function CategoryDetail() {
   const { tk } = useTheme();
@@ -23,7 +22,6 @@ export default function CategoryDetail() {
     filter,
     setFilter,
     groupedByDate,
-    filtered,
   } = useCategoryDetail();
 
   if (loading || !category) {
@@ -38,28 +36,12 @@ export default function CategoryDetail() {
 
   return (
     <Screen scroll={false} padBottom={0} noTopEdgeAndroid>
-      {/* Header */}
-      <View className="flex-row items-center px-5 pt-2 pb-4">
-        <Pressable
-          onPress={() => {
-            haptics.tap();
-            router.back();
-          }}
-          className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
-        >
-          <ArrowLeft size={20} className="text-text" strokeWidth={2} />
-        </Pressable>
-        <View className="flex-1" />
-        <Pressable
-          onPress={() => {
-            haptics.tap();
-            router.push(`/(modals)/categories/${category.id}/edit` as never);
-          }}
-          className="w-10 h-10 rounded-[10px] bg-surface2 items-center justify-center"
-        >
-          <Pencil size={15} className="text-text2" strokeWidth={2} />
-        </Pressable>
-      </View>
+      <ModalHeader
+        right={{
+          icon: Pencil,
+          onPress: () => router.push(`/(modals)/categories/${category.id}/edit` as never),
+        }}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -103,9 +85,6 @@ export default function CategoryDetail() {
           </Card>
         </View>
 
-        {/* Filter bar */}
-        <TxFilterBar filter={filter} onChange={setFilter} />
-
         {/* Spending chart — last 6 months */}
         {txCount > 0 && (
           <View className="mx-5 mb-5">
@@ -113,10 +92,13 @@ export default function CategoryDetail() {
               <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-4">
                 Last 6 months
               </Text>
-              <BarChart data={chartData} height={80} />
+              <BarChart data={chartData} height={80} color={color} />
             </Card>
           </View>
         )}
+
+        {/* Filter bar */}
+        <TxFilterBar filter={filter} onChange={setFilter} />
 
         {/* Transaction list */}
         <View className="px-4">
