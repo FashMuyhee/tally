@@ -48,7 +48,12 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
   const renderDatePicker = () => {
     if (Platform.OS === 'android') {
       return (
-        <Pressable onPress={() => { Keyboard.dismiss(); setShowDatePicker(true); }}>
+        <Pressable
+          onPress={() => {
+            Keyboard.dismiss();
+            setShowDatePicker(true);
+          }}
+        >
           <Text className="flex-1 text-[15px] font-geist text-text">{formattedDate}</Text>
         </Pressable>
       );
@@ -70,7 +75,12 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
   const renderTimePicker = () => {
     if (Platform.OS === 'android') {
       return (
-        <Pressable onPress={() => { Keyboard.dismiss(); setShowTimePicker(true); }}>
+        <Pressable
+          onPress={() => {
+            Keyboard.dismiss();
+            setShowTimePicker(true);
+          }}
+        >
           <Text className="flex-1 text-[15px] font-geist text-text">{formattedTime}</Text>
         </Pressable>
       );
@@ -105,6 +115,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
             onValueChange={onTimeChange}
             maximumDate={new Date()}
             accentColor={tk.accent}
+            onDismiss={() => setShowDatePicker(false)}
           />
         )}
         {showDatePicker && (
@@ -115,6 +126,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
             onValueChange={onChangeDate}
             maximumDate={new Date()}
             accentColor={tk.accent}
+            onDismiss={() => setShowDatePicker(false)}
           />
         )}
       </View>
