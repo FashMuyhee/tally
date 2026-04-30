@@ -1,7 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-native-pretty-toast';
-import { getCategory, getCategoryTransactionCount, deleteCategory, updateCategory } from '@/db/queries';
+import { format } from 'date-fns';
+import {
+  deleteCategory,
+  getCategory,
+  getCategoryTransactionCount,
+  getBudgetByCategoryAndMonth,
+  insertBudget,
+  updateBudget,
+  updateCategory,
+} from '@/db/queries';
 import { CategoryType, haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 
@@ -56,14 +65,27 @@ export function useEditCategory() {
     setSaving(true);
     try {
       const budget = budgetAmount.trim() ? parseFloat(budgetAmount) : null;
+      const parsedBudget = budget && !isNaN(budget) ? budget : null;
+
       await updateCategory(id!, {
         name: name.trim(),
         icon,
         color,
         softColor,
         type,
-        budgetAmount: budget && !isNaN(budget) ? budget : null,
+        budgetAmount: parsedBudget,
       });
+
+      if (parsedBudget) {
+        const currentMonth = format(new Date(), 'yyyy-MM');
+        const existing = await getBudgetByCategoryAndMonth(id!, currentMonth);
+        if (existing) {
+          await updateBudget(existing.id, { amount: parsedBudget });
+        } else {
+          await insertBudget({ id: `bud_${Date.now()}`, categoryId: id!, month: currentMonth, amount: parsedBudget });
+        }
+      }
+
       haptics.success();
       bumpMutation();
       toast.success('Category updated');

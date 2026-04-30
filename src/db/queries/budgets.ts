@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '../client';
 import { budgets, categories } from '../schema';
 
@@ -72,4 +72,13 @@ export async function updateBudget(
 
 export async function deleteBudget(id: string) {
   await db.delete(budgets).where(eq(budgets.id, id));
+}
+
+export async function getBudgetByCategoryAndMonth(categoryId: string, month: string) {
+  const rows = await db
+    .select()
+    .from(budgets)
+    .where(and(eq(budgets.categoryId, categoryId), eq(budgets.month, month)))
+    .limit(1);
+  return rows[0] ?? null;
 }

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { toast } from 'react-native-pretty-toast';
-import { insertCategory } from '@/db/queries';
+import { format } from 'date-fns';
+import { getBudgetByCategoryAndMonth, insertBudget, insertCategory, updateBudget } from '@/db/queries';
 import { CategoryType, haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 import { COLOR_OPTIONS } from '../components/CategoryColorPicker';
@@ -39,15 +40,29 @@ export function useAddCategory() {
     setSaving(true);
     try {
       const budget = budgetAmount.trim() ? parseFloat(budgetAmount) : null;
+      const parsedBudget = budget && !isNaN(budget) ? budget : null;
+      const catId = `cat_${Date.now()}`;
+
       await insertCategory({
-        id: `cat_${Date.now()}`,
+        id: catId,
         name: name.trim(),
         icon,
         color,
         softColor,
         type,
-        budgetAmount: budget && !isNaN(budget) ? budget : null,
+        budgetAmount: parsedBudget,
       });
+
+      if (parsedBudget) {
+        const currentMonth = format(new Date(), 'yyyy-MM');
+        const existing = await getBudgetByCategoryAndMonth(catId, currentMonth);
+        if (existing) {
+          await updateBudget(existing.id, { amount: parsedBudget });
+        } else {
+          await insertBudget({ id: `bud_${Date.now()}`, categoryId: catId, month: currentMonth, amount: parsedBudget });
+        }
+      }
+
       haptics.success();
       bumpMutation();
       toast.success('Category created');
