@@ -5,7 +5,6 @@ import {
   DownloadIcon as Download,
   HelpCircleIcon as HelpCircle,
   MoonIcon as Moon,
-  RefreshCwIcon as RefreshCw,
   ShieldIcon as Shield,
   SmartphoneIcon as Smartphone,
   StarIcon as Star,
@@ -123,12 +122,6 @@ export default function Profile() {
               label="Currency"
               value={`${user?.currencySymbol} ${user?.currency}`}
             />
-            <SettingsRow
-              icon={<RefreshCw size={16} className="text-text2" strokeWidth={2} />}
-              label="Budget cycle"
-              value="Monthly"
-              last
-            />
           </SettingsSection>
 
           <SettingsSection title="Privacy" delay={200}>
@@ -168,7 +161,10 @@ export default function Profile() {
               label="Reset all data"
               danger
               showChevron={false}
-              onPress={() => { haptics.tap(); setResetConfirmOpen(true); }}
+              onPress={() => {
+                haptics.tap();
+                setResetConfirmOpen(true);
+              }}
               last
             />
           </SettingsSection>
