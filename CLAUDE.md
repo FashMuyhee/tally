@@ -63,18 +63,26 @@ tally/
 │   │   │   └── profile.tsx      # Profile & Settings
 │   │   └── (modals)/            # Full-screen sheets
 │   │       ├── add-expense.tsx
-│   │       ├── notifications.tsx
 │   │       ├── search.tsx
-│   │       ├── categories.tsx
-│   │       ├── transaction/[id].tsx
+│   │       ├── categories/
+│   │       │   ├── index.tsx        # Categories list/editor
+│   │       │   └── [id]/
+│   │       │       └── index.tsx    # Category detail + analytics
+│   │       ├── transaction/
+│   │       │   └── [id]/
+│   │       │       ├── index.tsx    # Transaction detail
+│   │       │       └── edit.tsx     # Edit transaction
 │   │       └── budget/
-│   │           ├── [id].tsx
-│   │           └── [id]/edit.tsx
+│   │           ├── add.tsx          # Create budget
+│   │           ├── index.tsx        # Budget list
+│   │           └── [id]/
+│   │               ├── index.tsx    # Budget detail
+│   │               └── edit.tsx     # Edit budget
 │   ├── components/
-│   │   ├── ui/          # Card, CatChip, TxRow, Progress, Toggle, FilterChip,
-│   │   │                #   SectionHeader, AmountDisplay, SettingsRow
+│   │   ├── ui/          # AppSwitch, Button, Card, CatChip, FilterChip,
+│   │   │                #   ModalHeader, PageHeader, Progress, SectionHeader, TxRow
 │   │   ├── charts/      # BarChart, DonutChart
-│   │   ├── layout/      # Screen, TabBar, StepShell
+│   │   ├── layout/      # Screen, TabBar, TabItem, StyledSafeAreaView
 │   │   └── icons/       # TallyIcon ("t." logomark)
 │   ├── db/
 │   │   ├── schema.ts    # Drizzle SQLite schema
@@ -84,7 +92,10 @@ tally/
 │   ├── lib/
 │   │   ├── tokens.ts    # LIGHT/DARK color tokens + SAMPLE data
 │   │   ├── theme.tsx    # ThemeProvider + useTheme()
-│   │   └── format.ts    # Currency, date, time formatters
+│   │   ├── format.ts    # Currency, date, time formatters
+│   │   ├── cn.ts        # className utility
+│   │   ├── enums.ts     # Shared enums
+│   │   └── haptics.ts   # Haptic feedback helpers
 │   └── stores/
 │       └── useAppStore.ts  # Zustand store
 ├── global.css           # NativeWind v5 CSS + CSS variable token definitions
@@ -172,25 +183,28 @@ Zustand store fields:
 
 ---
 
-## Screens (16 total)
+## Screens
 
-| Screen                | Route                        |
-| --------------------- | ---------------------------- |
-| Welcome / Splash      | `/welcome`                   |
-| Onboarding — Name     | `/onboarding/name`           |
-| Onboarding — Currency | `/onboarding/currency`       |
-| Onboarding — Sync     | `/onboarding/sync`           |
-| Dashboard             | `/(tabs)/`                   |
-| Activity / Wallet     | `/(tabs)/wallet`             |
-| Insights              | `/(tabs)/insights`           |
-| Profile               | `/(tabs)/profile`            |
-| Add Expense           | `/(modals)/add-expense`      |
-| Notifications         | `/(modals)/notifications`    |
-| Search                | `/(modals)/search`           |
-| Categories Editor     | `/(modals)/categories`       |
-| Transaction Detail    | `/(modals)/transaction/[id]` |
-| Budget Detail         | `/(modals)/budget/[id]`      |
-| Edit Budget           | `/(modals)/budget/[id]/edit` |
+| Screen                  | Route                               |
+| ----------------------- | ----------------------------------- |
+| Welcome / Splash        | `/welcome`                          |
+| Onboarding — Name       | `/onboarding/name`                  |
+| Onboarding — Currency   | `/onboarding/currency`              |
+| Onboarding — Sync       | `/onboarding/sync`                  |
+| Dashboard               | `/(tabs)/`                          |
+| Activity / Wallet       | `/(tabs)/wallet`                    |
+| Insights                | `/(tabs)/insights`                  |
+| Profile                 | `/(tabs)/profile`                   |
+| Add Expense             | `/(modals)/add-expense`             |
+| Search                  | `/(modals)/search`                  |
+| Categories List/Editor  | `/(modals)/categories`              |
+| Category Detail         | `/(modals)/categories/[id]`         |
+| Transaction Detail      | `/(modals)/transaction/[id]`        |
+| Edit Transaction        | `/(modals)/transaction/[id]/edit`   |
+| Budget List             | `/(modals)/budget`                  |
+| Add Budget              | `/(modals)/budget/add`              |
+| Budget Detail           | `/(modals)/budget/[id]`             |
+| Edit Budget             | `/(modals)/budget/[id]/edit`        |
 
 ---
 
@@ -200,15 +214,15 @@ Each module folder has an `index.ts` barrel. **Always import from the module pat
 
 | Module            | Import path           | Exports                                                                                       |
 | ----------------- | --------------------- | --------------------------------------------------------------------------------------------- |
-| UI components     | `@/components/ui`     | Card, CatChip, TxRow, Progress, Toggle, FilterChip, SectionHeader, AmountDisplay, SettingsRow |
-| Chart components  | `@/components/charts` | BarChart, DonutChart                                                                          |
-| Layout components | `@/components/layout` | Screen, TabBar, StepShell                                                                     |
-| Icon components   | `@/components/icons`  | TallyIcon                                                                                     |
-| All components    | `@/components`        | re-exports all of the above                                                                   |
-| DB queries        | `@/db/queries`        | all query functions + TS types from budgets, categories, transactions, users                  |
-| DB (full)         | `@/db`                | db, initDatabase, schema, queries                                                             |
-| Lib utilities     | `@/lib`               | all from format.ts + tokens.ts; ThemeProvider, useTheme from theme.tsx                        |
-| Store             | `@/stores`            | useAppStore                                                                                   |
+| UI components     | `@/components/ui`     | AppSwitch, Button, Card, CatChip, FilterChip, ModalHeader, PageHeader, Progress, SectionHeader, TxRow |
+| Chart components  | `@/components/charts` | BarChart, DonutChart                                                                                  |
+| Layout components | `@/components/layout` | Screen, StyledSafeAreaView, TabBar, TabItem                                                           |
+| Icon components   | `@/components/icons`  | TallyIcon                                                                                             |
+| All components    | `@/components`        | re-exports all of the above                                                                           |
+| DB queries        | `@/db/queries`        | all query functions + TS types from budgets, categories, transactions, users                          |
+| DB (full)         | `@/db`                | db, initDatabase, schema, queries                                                                     |
+| Lib utilities     | `@/lib`               | all from format.ts + tokens.ts + cn.ts + enums.ts + haptics.ts; ThemeProvider, useTheme from theme.tsx |
+| Store             | `@/stores`            | useAppStore                                                                                           |
 
 **Rules:**
 
