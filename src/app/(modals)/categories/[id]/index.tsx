@@ -4,12 +4,12 @@ import React from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Card, CatChip, ModalHeader } from '@/components/ui';
 import { Screen } from '@/components/layout';
+import { CategoryTxEmptyState } from '@/features/categories/components';
 import { useCategoryDetail } from '@/features/categories/hooks';
 import { TxFilterBar } from '@/features/shared/components';
 import { TransactionGroup } from '@/features/activity/components';
 import { BarChart } from '@/components/charts';
 import { formatAmountShort, useTheme } from '@/lib';
-import { ListIcon } from 'lucide-nativewind';
 
 export default function CategoryDetail() {
   const { tk } = useTheme();
@@ -109,14 +109,7 @@ export default function CategoryDetail() {
         {/* Transaction list */}
         <View className="px-4">
           {groupedByDate.length === 0 ? (
-            <View className="pt-10 items-center">
-              <View className="bg-surface border border-border w-[42px] h-[42px] rounded-md items-center justify-center mb-2">
-                <ListIcon className="text-text3" size={20} strokeWidth={1.8} />
-              </View>
-              <Text className="text-[14px] font-geist-semibold text-text3">
-                No transactions match this filter
-              </Text>
-            </View>
+            <CategoryTxEmptyState isFiltered={filter.type !== 'all' || filter.period !== 'all'} />
           ) : (
             groupedByDate.map(([date, txs]) => (
               <TransactionGroup key={date} date={date} transactions={txs} />
