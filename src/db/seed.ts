@@ -2,11 +2,7 @@ import { db } from './client';
 import { budgets, categories, transactions, users } from './schema';
 import { SAMPLE } from '@/lib';
 
-/** Populates the DB with demo data on first launch. No-ops if a user row already exists. */
-export async function seedDatabase() {
-  const existingUsers = await db.select().from(users).limit(1);
-  if (existingUsers.length > 0) return;
-
+async function insertSeedData() {
   const now = new Date().toISOString();
 
   await db.insert(users).values({
@@ -61,4 +57,20 @@ export async function seedDatabase() {
       createdAt: now,
     });
   }
+}
+
+/** Populates the DB with demo data on first launch. No-ops if a user row already exists. */
+export async function seedDatabase() {
+  const existing = await db.select().from(users).limit(1);
+  if (existing.length > 0) return;
+  await insertSeedData();
+}
+
+/** Wipes all four tables in dependency order then re-seeds with demo data. */
+export async function resetAndReseed() {
+  await db.delete(budgets);
+  await db.delete(transactions);
+  await db.delete(categories);
+  await db.delete(users);
+  await insertSeedData();
 }
