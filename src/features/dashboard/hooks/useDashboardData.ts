@@ -41,16 +41,27 @@ export function useDashboardData() {
   const budgetUsed = totalBudget > 0 ? totalSpent / totalBudget : 0;
   const budgetRemaining = totalBudget - totalSpent;
 
+  const spendingMap = transactions.reduce((acc, t) => {
+    if (!t.categoryId) return acc;
+
+    acc[t.categoryId] = (acc[t.categoryId] || 0) + (t.amount ?? 0);
+    return acc;
+  }, {} as Record<string, number>);
+
   const topCategories = categories
     .filter((c) => c.type === CategoryType.Expense)
-    .slice(0, 3)
     .map((cat) => {
-      const spent = transactions
-        .filter((t) => t.categoryId === cat.id)
-        .reduce((sum, t) => sum + (t.amount ?? 0), 0);
+      const spent = spendingMap[cat.id] ?? 0;
       const budget = cat.budgetAmount ?? 1;
-      return { ...cat, spent, pct: Math.min(spent / budget, 1) };
-    });
+
+      return {
+        ...cat,
+        spent,
+        pct: Math.min(spent / budget, 1),
+      };
+    })
+    .sort((a, b) => b.spent - a.spent)
+    .slice(0, 3);
 
   const recentTxs = transactions.slice(0, 4);
 
