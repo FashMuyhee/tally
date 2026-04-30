@@ -23,6 +23,7 @@ import { resetAndReseed } from '@/db';
 import { haptics, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
 import { SettingsRow, SettingsSection, UserCard } from '@/features/profile/components';
+import { useGetCategories } from '@/features/categories/hooks';
 
 const THEME_LABELS: Record<string, string> = {
   light: 'Light',
@@ -46,7 +47,10 @@ export default function Profile() {
   const [icloudSync, setIcloudSync] = useState(true);
   const [hideBalances, setHideBalances] = useState(false);
 
+  const { categories } = useGetCategories();
+
   const name = user?.name ?? SAMPLE.user.name;
+  const syncLabel = user?.syncProvider;
 
   function cycleTheme() {
     haptics.tap();
@@ -88,12 +92,12 @@ export default function Profile() {
         </View>
 
         <View className="px-4 gap-5">
-          <UserCard name={name} stats={USER_STATS} />
+          <UserCard syncLabel={syncLabel} name={name} stats={USER_STATS} />
 
           <SettingsSection title="Sync & Backup" delay={100}>
             <SettingsRow
               icon={<Cloud size={16} className="text-text2" strokeWidth={2} />}
-              label="iCloud sync"
+              label={`${syncLabel} Sync`}
               value="Last backup · 2 min ago"
               isToggle
               toggleValue={icloudSync}
@@ -115,7 +119,7 @@ export default function Profile() {
             <SettingsRow
               icon={<Tag size={16} className="text-text2" strokeWidth={2} />}
               label="Categories"
-              value="8"
+              value={categories?.length?.toString()}
               onPress={() => {
                 haptics.tap();
                 router.push('/(modals)/categories' as never);
@@ -130,7 +134,7 @@ export default function Profile() {
             <SettingsRow
               icon={<CreditCard size={16} className="text-text2" strokeWidth={2} />}
               label="Currency"
-              value="₦ NGN"
+              value={`${user?.currencySymbol} ${user?.currency}`}
             />
             <SettingsRow
               icon={<RefreshCw size={16} className="text-text2" strokeWidth={2} />}

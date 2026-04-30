@@ -7,11 +7,11 @@ type Stat = { label: string; value: string };
 
 type Props = {
   name: string;
-  syncLabel?: string;
+  syncLabel?: string | null;
   stats: Stat[];
 };
 
-export function UserCard({ name, syncLabel = 'Synced to iCloud', stats }: Props) {
+export function UserCard({ name, stats, syncLabel }: Props) {
   const initial = name.charAt(0).toUpperCase();
 
   return (
@@ -23,10 +23,12 @@ export function UserCard({ name, syncLabel = 'Synced to iCloud', stats }: Props)
           </View>
           <View className="flex-1">
             <Text className="text-[17px] font-geist-bold text-text">Hi, {name}</Text>
-            <View className="flex-row items-center gap-[6px] mt-[2px]">
-              <View className="w-[7px] h-[7px] rounded-full bg-pos" />
-              <Text className="text-[12px] font-geist text-text3">{syncLabel}</Text>
-            </View>
+            {syncLabel && (
+              <View className="flex-row items-center gap-[6px] mt-[2px]">
+                <View className="w-[7px] h-[7px] rounded-full bg-pos" />
+                <Text className="text-[12px] font-geist text-text3">{`Synced to ${syncLabel}`}</Text>
+              </View>
+            )}
           </View>
         </View>
 
