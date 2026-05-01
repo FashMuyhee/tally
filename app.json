@@ -15,8 +15,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.tally.app",
+      "googleServicesFile": "./src/lib/GoogleService-Info.plist",
       "infoPlist": {
-        "UIViewControllerBasedStatusBarAppearance": true
+        "UIViewControllerBasedStatusBarAppearance": true,
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
       }
     },
     "android": {
@@ -24,7 +27,8 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF7"
       },
-      "package": "com.tally.app"
+      "package": "com.tally.app",
+      "googleServicesFile": "./src/lib/google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -38,7 +42,17 @@
         {
           "enableFTS": true
         }
-      ]
+      ],
+      "@react-native-firebase/auth",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      "./plugins/withFirebaseFrameworkFix"
     ],
     "experiments": {
       "typedRoutes": true
