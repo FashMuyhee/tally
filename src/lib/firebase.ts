@@ -8,23 +8,20 @@
  * See: https://rnfirebase.io
  */
 import * as SecureStore from 'expo-secure-store';
-import auth from '@react-native-firebase/auth';
-import storage from '@react-native-firebase/storage';
+import { getAuth, signInAnonymously } from '@react-native-firebase/auth';
+import { getStorage } from '@react-native-firebase/storage';
 
-export const getAuth = () => auth();
-export const getStorage = () => storage();
-
-// ─── Anonymous auth ───────────────────────────────────────────────────────────
+export { getStorage };
 
 const DEVICE_UID_KEY = 'tally_firebase_uid';
 
 export async function getOrCreateAnonymousUid(): Promise<string> {
-  const authInstance = getAuth();
+  const auth = getAuth();
 
   // Firebase persists the anonymous session natively across restarts.
-  if (authInstance.currentUser) return authInstance.currentUser.uid;
+  if (auth.currentUser) return auth.currentUser.uid;
 
-  const { user } = await authInstance.signInAnonymously();
+  const { user } = await signInAnonymously(auth);
   await SecureStore.setItemAsync(DEVICE_UID_KEY, user.uid);
   return user.uid;
 }
