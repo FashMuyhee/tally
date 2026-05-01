@@ -63,6 +63,12 @@ const POST_INSTALL_BLOCK = `
         config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
       end
 
+      # 3. React Fabric headers (EventBeat.h etc.) include C++ stdlib headers like <atomic>.
+      # With use_frameworks!, Clang's module system is active for all targets but can't resolve
+      # the C++ stdlib module in ObjC/C compilation contexts. Adding the libc++ path as a
+      # system include lets the compiler find the headers via filesystem lookup as a fallback,
+      # fixing the "'atomic' file not found" error across all affected pod targets.
+      config.build_settings['OTHER_CFLAGS'] = '$(inherited) -isystem $(SDKROOT)/usr/include/c++/v1'
     end
   end
   # [/withFirebaseFrameworkFix:post_install]
