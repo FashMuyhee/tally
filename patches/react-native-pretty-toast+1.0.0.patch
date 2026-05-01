@@ -1,3 +1,15 @@
+diff --git a/node_modules/react-native-pretty-toast/Toast.podspec b/node_modules/react-native-pretty-toast/Toast.podspec
+index 8ff2ad3..94161b1 100644
+--- a/node_modules/react-native-pretty-toast/Toast.podspec
++++ b/node_modules/react-native-pretty-toast/Toast.podspec
+@@ -14,7 +14,6 @@ Pod::Spec.new do |s|
+   s.source       = { :git => "https://github.com/blazejkustra/react-native-pretty-toast.git", :tag => "#{s.version}" }
+ 
+   s.source_files = "ios/**/*.{h,m,mm,swift,cpp}"
+-  s.private_header_files = "ios/**/*.h"
+ 
+   install_modules_dependencies(s)
+ end
 diff --git a/node_modules/react-native-pretty-toast/android/build/.transforms/774a9d296a7b72482d71905d9fecc0bb/results.bin b/node_modules/react-native-pretty-toast/android/build/.transforms/774a9d296a7b72482d71905d9fecc0bb/results.bin
 new file mode 100644
 index 0000000..0d259dd
@@ -1515,10 +1527,6 @@ diff --git a/node_modules/react-native-pretty-toast/android/build/kotlin/compile
 new file mode 100644
 index 0000000..a5b273b
 Binary files /dev/null and b/node_modules/react-native-pretty-toast/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
-diff --git a/node_modules/react-native-pretty-toast/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/react-native-pretty-toast/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
-new file mode 100644
-index 0000000..b7dd715
-Binary files /dev/null and b/node_modules/react-native-pretty-toast/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
 diff --git a/node_modules/react-native-pretty-toast/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/react-native-pretty-toast/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
 index 0000000..d552711
@@ -1661,21 +1669,65 @@ diff --git a/node_modules/react-native-pretty-toast/android/build/tmp/kotlin-cla
 new file mode 100644
 index 0000000..82b5d54
 Binary files /dev/null and b/node_modules/react-native-pretty-toast/android/build/tmp/kotlin-classes/debug/com/toast/util/ToastConstants.class differ
+diff --git a/node_modules/react-native-pretty-toast/ios/ToastView.h b/node_modules/react-native-pretty-toast/ios/ToastView.h
+index f7d3a88..b314fb8 100644
+--- a/node_modules/react-native-pretty-toast/ios/ToastView.h
++++ b/node_modules/react-native-pretty-toast/ios/ToastView.h
+@@ -4,8 +4,40 @@
+ #ifndef ToastViewNativeComponent_h
+ #define ToastViewNativeComponent_h
+ 
++// Declare the @objc public interface for ToastManager (Swift class) so
++// ToastView.mm can use it without depending on the generated Swift header,
++// which is unreliable in mixed-language CocoaPods builds.
+ NS_ASSUME_NONNULL_BEGIN
+ 
++@interface ToastManager : NSObject
++@property (nonatomic, copy, nullable) void (^onDismiss)(void);
++@property (nonatomic, copy, nullable) void (^onPress)(void);
++@property (nonatomic, copy, nullable) void (^onActionPress)(void);
++- (void)showWithIcon:(NSString *)icon
++             iconUri:(NSString *)iconUri
++               title:(NSString *)title
++             message:(NSString *)message
++            duration:(NSInteger)duration
++         autoDismiss:(BOOL)autoDismiss
++  enableSwipeDismiss:(BOOL)enableSwipeDismiss
++    useDynamicIsland:(BOOL)useDynamicIsland
++         accentColor:(nullable UIColor *)accentColor
++         strokeColor:(nullable UIColor *)strokeColor
++disableBackdropSampling:(BOOL)disableBackdropSampling
++         actionLabel:(NSString *)actionLabel;
++- (void)updateWithIcon:(NSString *)icon
++               iconUri:(NSString *)iconUri
++                 title:(NSString *)title
++               message:(NSString *)message
++              duration:(NSInteger)duration
++           autoDismiss:(BOOL)autoDismiss
++           accentColor:(nullable UIColor *)accentColor
++           strokeColor:(nullable UIColor *)strokeColor
++disableBackdropSampling:(BOOL)disableBackdropSampling
++           actionLabel:(NSString *)actionLabel;
++- (void)dismiss;
++@end
++
+ @interface ToastView : RCTViewComponentView
+ @end
+ 
 diff --git a/node_modules/react-native-pretty-toast/ios/ToastView.mm b/node_modules/react-native-pretty-toast/ios/ToastView.mm
-index 974291a..1ec6790 100644
+index 974291a..7b0993a 100644
 --- a/node_modules/react-native-pretty-toast/ios/ToastView.mm
 +++ b/node_modules/react-native-pretty-toast/ios/ToastView.mm
-@@ -9,10 +9,10 @@
+@@ -9,11 +9,7 @@
  
  #import "RCTFabricComponentsPlugins.h"
  
 -#if __has_include("react_native_dynamic_toast-Swift.h")
 -#import "react_native_dynamic_toast-Swift.h"
 -#elif __has_include("Toast-Swift.h")
-+#if __has_include("Toast-Swift.h")
- #import "Toast-Swift.h"
-+#elif __has_include("react_native_dynamic_toast-Swift.h")
-+#import "react_native_dynamic_toast-Swift.h"
- #endif
+-#import "Toast-Swift.h"
+-#endif
++
  
  using namespace facebook::react;
+ 

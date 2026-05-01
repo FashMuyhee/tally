@@ -22,9 +22,7 @@ const POST_INSTALL_MARKER = "# [withFirebaseFrameworkFix:post_install]";
 // Only the React Native Firebase bridge pods (RNFB*) need to be static libraries.
 // The native Firebase/Google Swift SDKs must remain as static frameworks so their
 // Swift pods can import ObjC dependencies with modular headers.
-// Toast must also be a static library — its mixed Swift/ObjC setup causes
-// _OBJC_CLASS_$_ToastManager to be unresolved at link time as a static framework.
-const RNFB_PODS = ["RNFBApp", "RNFBAuth", "RNFBStorage", "RNFBFirestore", "RNFBMessaging", "RNFBCrashlytics", "RNFBAnalytics", "RNFBDatabase", "RNFBFunctions", "Toast"];
+const RNFB_PODS = ["RNFBApp", "RNFBAuth", "RNFBStorage", "RNFBFirestore", "RNFBMessaging", "RNFBCrashlytics", "RNFBAnalytics", "RNFBDatabase", "RNFBFunctions"];
 
 const PRE_INSTALL_BLOCK = `
 ${PRE_INSTALL_MARKER}
