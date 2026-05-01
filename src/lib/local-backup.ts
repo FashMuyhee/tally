@@ -1,13 +1,9 @@
 import { File, Directory, Paths } from 'expo-file-system';
-import { format } from 'date-fns';
 import * as SQLite from 'expo-sqlite';
 
 const DB_NAME = 'tally.db';
 const BACKUP_DIR_NAME = 'Tally Backups';
-// Keep at most this many local snapshots — oldest are pruned automatically.
-const MAX_LOCAL_BACKUPS = 5;
-
-// ─── Path helpers ─────────────────────────────────────────────────────────────
+const BACKUP_FILENAME = 'tally_backup.db'; // single file — each backup overwrites the last
 
 function dbFile(): File {
   return new File(Paths.document, 'SQLite', DB_NAME);
@@ -16,12 +12,6 @@ function dbFile(): File {
 function backupDir(): Directory {
   return new Directory(Paths.document, BACKUP_DIR_NAME);
 }
-
-function backupFilename(): string {
-  return `tally_${format(new Date(), 'yyyy-MM-dd_HH-mm-ss')}.db`;
-}
-
-// ─── WAL checkpoint ───────────────────────────────────────────────────────────
 
 function checkpointWal(): void {
   const db = SQLite.openDatabaseSync(DB_NAME);
@@ -46,7 +36,7 @@ export function getBackupDir(): Directory {
   return dir;
 }
 
-/** Copy the live DB into Documents/Tally Backups/{timestamp}.db */
+/** Copy the live DB into Documents/Tally Backups/tally_backup.db, replacing any previous backup. */
 export function backupLocally(): LocalBackupEntry {
   checkpointWal();
 
@@ -54,32 +44,27 @@ export function backupLocally(): LocalBackupEntry {
   if (!src.exists) throw new Error('Database file not found');
 
   const dir = getBackupDir();
-  const dest = new File(dir, backupFilename());
+  const dest = new File(dir, BACKUP_FILENAME);
 
+  // Delete the existing backup so copy() doesn't merge/conflict
+  if (dest.exists) dest.delete();
   src.copy(dest);
-  pruneOldBackups(dir);
 
   return { name: dest.name, uri: dest.uri, createdAt: new Date() };
 }
 
-/** Return all local backup entries sorted newest-first. */
+/** Return the single local backup entry if it exists. */
 export function listLocalBackups(): LocalBackupEntry[] {
   const dir = backupDir();
   if (!dir.exists) return [];
 
-  return dir
-    .list()
-    .filter((f): f is File => f instanceof File && f.name.endsWith('.db'))
-    .map((f) => ({
-      name: f.name,
-      uri: f.uri,
-      // Parse timestamp from filename: tally_2025-04-30_14-22-01.db
-      createdAt: parseDateFromFilename(f.name),
-    }))
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const backup = new File(dir, BACKUP_FILENAME);
+  if (!backup.exists) return [];
+
+  return [{ name: backup.name, uri: backup.uri, createdAt: new Date() }];
 }
 
-/** Overwrite the live DB with the chosen backup file, then force a WAL checkpoint. */
+/** Overwrite the live DB with the chosen backup file. */
 export function restoreFromLocal(backupUri: string): void {
   const src = new File(backupUri);
   if (!src.exists) throw new Error('Backup file not found');
@@ -88,28 +73,11 @@ export function restoreFromLocal(backupUri: string): void {
   if (!sqliteDir.exists) sqliteDir.create();
 
   const dest = new File(sqliteDir, DB_NAME);
+  if (dest.exists) dest.delete();
   src.copy(dest);
 }
 
-/** Get the most recent local backup entry, or null if none exist. */
+/** Get the local backup entry, or null if none exists. */
 export function getLatestLocalBackup(): LocalBackupEntry | null {
   return listLocalBackups()[0] ?? null;
-}
-
-// ─── Internals ────────────────────────────────────────────────────────────────
-
-function pruneOldBackups(dir: Directory): void {
-  const all = dir
-    .list()
-    .filter((f): f is File => f instanceof File && f.name.endsWith('.db'))
-    .sort((a, b) => b.name.localeCompare(a.name)); // newest filename first (ISO sort)
-
-  all.slice(MAX_LOCAL_BACKUPS).forEach((f) => f.delete());
-}
-
-function parseDateFromFilename(name: string): Date {
-  // tally_2025-04-30_14-22-01.db → 2025-04-30T14:22:01
-  const match = name.match(/tally_(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})\.db/);
-  if (!match) return new Date(0);
-  return new Date(`${match[1]}T${match[2].replaceAll('-', ':')}`);
 }
