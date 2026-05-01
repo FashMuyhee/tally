@@ -19,10 +19,16 @@ const path = require("path");
 const PRE_INSTALL_MARKER = "# [withFirebaseFrameworkFix:pre_install]";
 const POST_INSTALL_MARKER = "# [withFirebaseFrameworkFix:post_install]";
 
-// Only the React Native Firebase bridge pods (RNFB*) need to be static libraries.
-// The native Firebase/Google Swift SDKs must remain as static frameworks so their
-// Swift pods can import ObjC dependencies with modular headers.
-const RNFB_PODS = ["RNFBApp", "RNFBAuth", "RNFBStorage", "RNFBFirestore", "RNFBMessaging", "RNFBCrashlytics", "RNFBAnalytics", "RNFBDatabase", "RNFBFunctions"];
+// Pods that must be static libraries (not static frameworks).
+// - RNFB*: import <React/...> headers which have no module map under prebuilt RN core.
+// - react-native-safe-area-context: ObjC files include React Fabric C++ headers
+//   (<atomic> etc.) which are unavailable in framework module compilation mode.
+// Native Firebase/Google Swift SDKs remain as static frameworks (Swift needs modular headers).
+const RNFB_PODS = [
+  "RNFBApp", "RNFBAuth", "RNFBStorage", "RNFBFirestore", "RNFBMessaging",
+  "RNFBCrashlytics", "RNFBAnalytics", "RNFBDatabase", "RNFBFunctions",
+  "react-native-safe-area-context",
+];
 
 const PRE_INSTALL_BLOCK = `
 ${PRE_INSTALL_MARKER}
@@ -57,13 +63,6 @@ const POST_INSTALL_BLOCK = `
         config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
       end
 
-      # 3. react-native-safe-area-context has .m (ObjC) files that transitively include
-      # React Fabric C++ headers (EventBeat.h → <atomic>). ObjC mode lacks C++ stdlib
-      # access, so force all source files to compile as ObjC++ which has it.
-      # Do NOT use CLANG_ENABLE_MODULES=NO globally — that breaks @import in React Native.
-      if target.name == 'react-native-safe-area-context'
-        config.build_settings['GCC_INPUT_FILETYPE'] = 'sourcecode.cpp.objcpp'
-      end
     end
   end
   # [/withFirebaseFrameworkFix:post_install]
