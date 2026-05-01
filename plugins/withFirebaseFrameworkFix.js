@@ -50,12 +50,19 @@ const POST_INSTALL_BLOCK = `
       end
     end
     
-    # 2. Only allow non-modular includes for RNFB pods, doing this globally
-    # breaks C++ module compilation for react-native-safe-area-context.
     rnfb_pods = ${JSON.stringify(RNFB_PODS)}
-    if rnfb_pods.include?(target.name) || target.name.start_with?('Firebase')
-      target.build_configurations.each do |config|
+    target.build_configurations.each do |config|
+      # 2. Allow non-modular React header includes inside RNFB / Firebase framework modules.
+      if rnfb_pods.include?(target.name) || target.name.start_with?('Firebase')
         config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+      end
+
+      # 3. react-native-safe-area-context has .m (ObjC) files that transitively include
+      # React Fabric C++ headers (EventBeat.h → <atomic>). ObjC mode lacks C++ stdlib
+      # access, so force all source files to compile as ObjC++ which has it.
+      # Do NOT use CLANG_ENABLE_MODULES=NO globally — that breaks @import in React Native.
+      if target.name == 'react-native-safe-area-context'
+        config.build_settings['GCC_INPUT_FILETYPE'] = 'sourcecode.cpp.objcpp'
       end
     end
   end
