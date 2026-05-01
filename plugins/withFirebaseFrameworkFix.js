@@ -1,42 +1,48 @@
 /**
  * Expo config plugin: withFirebaseFrameworkFix
  *
- * @react-native-firebase v19+ with `use_frameworks! :linkage => :static` requires
- * two Podfile patches:
+ * Problem: when expo-build-properties sets `use_frameworks! :linkage => :static`,
+ * CocoaPods turns every pod into a static framework. Firebase pods import React
+ * headers as `<React/RCTBridgeModule.h>` etc., but the prebuilt RN core uses
+ * module name `React_Core` — so there is no `React` module and the import silently
+ * fails, leaving RCT_EXPORT_MODULE / RCT_EXPORT_METHOD undefined.
  *
- * 1. `$RNFirebaseAsStaticFramework = true` — must appear before the `target` block.
- *    This makes each Firebase podspec enable modular_headers so that RCT_EXPORT_MODULE
- *    and RCT_EXPORT_METHOD macros resolve correctly (otherwise the compiler sees them
- *    as undefined identifiers and emits "type specifier missing").
- *
- * 2. `CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES` in post_install —
- *    suppresses [-Wnon-modular-include-in-framework-module] for all pod targets.
+ * Fix: a pre_install hook that overrides the build_type of all RNFB*, Firebase*,
+ * and Google* pods to Pod::BuildType.static_library. Static libraries don't require
+ * modular headers, so `<React/...>` includes resolve via the normal header search
+ * paths while Firebase still links statically.
  */
 const { withDangerousMod } = require("@expo/config-plugins");
 const fs = require("fs");
 const path = require("path");
 
-const STATIC_MARKER = "# [withFirebaseFrameworkFix:static]";
+const PRE_INSTALL_MARKER = "# [withFirebaseFrameworkFix:pre_install]";
 const POST_INSTALL_MARKER = "# [withFirebaseFrameworkFix:post_install]";
 
-const withFirebaseFrameworkFix = (config) => {
-  return withDangerousMod(config, [
-    "ios",
-    async (config) => {
-      const podfilePath = path.join(config.modRequest.platformProjectRoot, "Podfile");
-      let contents = fs.readFileSync(podfilePath, "utf8");
+// Only the React Native Firebase bridge pods (RNFB*) need to be static libraries.
+// The native Firebase/Google Swift SDKs must remain as static frameworks so their
+// Swift pods can import ObjC dependencies with modular headers.
+// Toast must also be a static library — its mixed Swift/ObjC setup causes
+// _OBJC_CLASS_$_ToastManager to be unresolved at link time as a static framework.
+const RNFB_PODS = ["RNFBApp", "RNFBAuth", "RNFBStorage", "RNFBFirestore", "RNFBMessaging", "RNFBCrashlytics", "RNFBAnalytics", "RNFBDatabase", "RNFBFunctions", "Toast"];
 
-      // 1. Inject $RNFirebaseAsStaticFramework before the first `target` block
-      if (!contents.includes(STATIC_MARKER)) {
-        contents = contents.replace(
-          /^(target .+do\s*$)/m,
-          `${STATIC_MARKER}\n$RNFirebaseAsStaticFramework = true\n\n$1`
-        );
-      }
+const PRE_INSTALL_BLOCK = `
+${PRE_INSTALL_MARKER}
+pre_install do |installer|
+  installer.pod_targets.each do |pod|
+    rnfb_pods = ${JSON.stringify(RNFB_PODS)}
+    if rnfb_pods.include?(pod.name)
+      def pod.build_type
+        Pod::BuildType.static_library
+      end
+    end
+  end
+end
+# [/withFirebaseFrameworkFix:pre_install]
 
-      // 2. Inject CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES in post_install
-      if (!contents.includes(POST_INSTALL_MARKER)) {
-        const patch = `
+`;
+
+const POST_INSTALL_BLOCK = `
   ${POST_INSTALL_MARKER}
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
@@ -45,9 +51,28 @@ const withFirebaseFrameworkFix = (config) => {
   end
   # [/withFirebaseFrameworkFix:post_install]
 `;
+
+const withFirebaseFrameworkFix = (config) => {
+  return withDangerousMod(config, [
+    "ios",
+    async (config) => {
+      const podfilePath = path.join(config.modRequest.platformProjectRoot, "Podfile");
+      let contents = fs.readFileSync(podfilePath, "utf8");
+
+      // 1. pre_install: force Firebase pods to static_library (not static framework)
+      if (!contents.includes(PRE_INSTALL_MARKER)) {
+        // Insert before the first `target` block
+        contents = contents.replace(
+          /^(target .+do\s*$)/m,
+          `${PRE_INSTALL_BLOCK}$1`
+        );
+      }
+
+      // 2. post_install: allow non-modular includes (belt-and-suspenders)
+      if (!contents.includes(POST_INSTALL_MARKER)) {
         contents = contents.replace(
           /(post_install do \|installer\|[\s\S]*?\n)(  end\n)/,
-          (match, body, closing) => `${body}${patch}${closing}`
+          (match, body, closing) => `${body}${POST_INSTALL_BLOCK}${closing}`
         );
       }
 
