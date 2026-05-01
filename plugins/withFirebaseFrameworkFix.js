@@ -43,8 +43,20 @@ end
 const POST_INSTALL_BLOCK = `
   ${POST_INSTALL_MARKER}
   installer.pods_project.targets.each do |target|
-    target.build_configurations.each do |config|
-      config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+    # 1. Fix ambiguous script dependency warnings in Xcode 15+
+    target.build_phases.each do |phase|
+      if phase.is_a?(Xcodeproj::Project::Object::PBXShellScriptBuildPhase)
+        phase.always_out_of_date = '1'
+      end
+    end
+    
+    # 2. Only allow non-modular includes for RNFB pods, doing this globally
+    # breaks C++ module compilation for react-native-safe-area-context.
+    rnfb_pods = ${JSON.stringify(RNFB_PODS)}
+    if rnfb_pods.include?(target.name) || target.name.start_with?('Firebase')
+      target.build_configurations.each do |config|
+        config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+      end
     end
   end
   # [/withFirebaseFrameworkFix:post_install]
