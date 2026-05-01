@@ -7,8 +7,9 @@ export const users = sqliteTable('users', {
   currencySymbol: text('currency_symbol').default('₦'),
   budgetResetDay: integer('budget_reset_day').default(1),
   theme: text('theme').default('system'),
-  syncProvider: text('sync_provider'),
-  syncEnabled: integer('sync_enabled', { mode: 'boolean' }).default(false),
+  onlineBackupEnabled: integer('online_backup_enabled', { mode: 'boolean' }).default(false),
+  lastLocalBackup: text('last_local_backup'),
+  lastOnlineBackup: text('last_online_backup'),
   onboardingComplete: integer('onboarding_complete', { mode: 'boolean' }).default(false),
   createdAt: text('created_at').notNull(),
 });

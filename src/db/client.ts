@@ -23,8 +23,9 @@ export async function initDatabase() {
       currency_symbol TEXT DEFAULT '₦',
       budget_reset_day INTEGER DEFAULT 1,
       theme TEXT DEFAULT 'system',
-      sync_provider TEXT,
-      sync_enabled INTEGER DEFAULT 0,
+      online_backup_enabled INTEGER DEFAULT 0,
+      last_local_backup TEXT,
+      last_online_backup TEXT,
       onboarding_complete INTEGER DEFAULT 0,
       created_at TEXT NOT NULL
     );
@@ -67,4 +68,14 @@ export async function initDatabase() {
       created_at TEXT NOT NULL
     );
   `);
+
+  // Migration: add new backup columns to existing installs (idempotent — SQLite
+  // throws on duplicate columns, so we catch and ignore those errors individually).
+  for (const sql of [
+    `ALTER TABLE users ADD COLUMN online_backup_enabled INTEGER DEFAULT 0`,
+    `ALTER TABLE users ADD COLUMN last_local_backup TEXT`,
+    `ALTER TABLE users ADD COLUMN last_online_backup TEXT`,
+  ]) {
+    try { await sqliteDb.execAsync(sql); } catch { /* column already exists */ }
+  }
 }

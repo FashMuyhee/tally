@@ -2,8 +2,6 @@ import { create } from 'zustand';
 import { User } from '../db/schema';
 import { TransactionType } from '../lib/enums';
 
-// Intentionally flat store — no slices — the surface area is small enough not to need them.
-
 type Theme = 'light' | 'dark' | 'system';
 type TransactionFilter = 'all' | TransactionType.Expense | TransactionType.Income;
 type InsightsPeriod = 'week' | 'month' | 'year' | 'all';
@@ -27,12 +25,15 @@ interface AppStore {
   insightsPeriod: InsightsPeriod;
   setInsightsPeriod: (p: InsightsPeriod) => void;
 
-  syncEnabled: boolean;
-  syncProvider: 'icloud' | 'gdrive' | null;
-  lastSynced: string | null;
-  setSyncProvider: (provider: 'icloud' | 'gdrive' | null) => void;
-  setSyncEnabled: (enabled: boolean) => void;
-  setLastSynced: (ts: string | null) => void;
+  // Backup state
+  onlineBackupEnabled: boolean;
+  setOnlineBackupEnabled: (enabled: boolean) => void;
+
+  lastLocalBackup: string | null;
+  setLastLocalBackup: (ts: string | null) => void;
+
+  lastOnlineBackup: string | null;
+  setLastOnlineBackup: (ts: string | null) => void;
 
   lastMutationAt: number;
   bumpMutation: () => void;
@@ -54,15 +55,17 @@ export const useAppStore = create<AppStore>((set) => ({
   insightsPeriod: 'month',
   setInsightsPeriod: (insightsPeriod) => set({ insightsPeriod }),
 
-  syncEnabled: false,
-  syncProvider: null,
-  lastSynced: null,
-  setSyncProvider: (syncProvider) => set({ syncProvider }),
-  setSyncEnabled: (syncEnabled) => set({ syncEnabled }),
-  setLastSynced: (lastSynced) => set({ lastSynced }),
-
   hideBalances: false,
   setHideBalances: (hideBalances) => set({ hideBalances }),
+
+  onlineBackupEnabled: false,
+  setOnlineBackupEnabled: (onlineBackupEnabled) => set({ onlineBackupEnabled }),
+
+  lastLocalBackup: null,
+  setLastLocalBackup: (lastLocalBackup) => set({ lastLocalBackup }),
+
+  lastOnlineBackup: null,
+  setLastOnlineBackup: (lastOnlineBackup) => set({ lastOnlineBackup }),
 
   lastMutationAt: 0,
   bumpMutation: () => set({ lastMutationAt: Date.now() }),

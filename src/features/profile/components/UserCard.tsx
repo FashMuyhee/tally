@@ -5,11 +5,18 @@ import { Card } from '@/components/ui';
 
 type Props = {
   name: string;
-  syncLabel?: string | null;
+  localBackupLabel?: string | null;
+  onlineBackupEnabled?: boolean;
 };
 
-export function UserCard({ name, syncLabel }: Props) {
+export function UserCard({ name, localBackupLabel, onlineBackupEnabled }: Props) {
   const initial = name.charAt(0).toUpperCase();
+
+  const statusLabel = onlineBackupEnabled
+    ? 'Local + Online backup'
+    : localBackupLabel
+      ? `Backed up ${localBackupLabel}`
+      : null;
 
   return (
     <Animated.View entering={FadeInDown.delay(50).duration(250)}>
@@ -20,10 +27,10 @@ export function UserCard({ name, syncLabel }: Props) {
           </View>
           <View className="flex-1">
             <Text className="text-[17px] font-geist-bold text-text">Hi, {name}</Text>
-            {syncLabel && (
+            {statusLabel && (
               <View className="flex-row items-center gap-[6px] mt-[2px]">
                 <View className="w-[7px] h-[7px] rounded-full bg-pos" />
-                <Text className="text-[12px] font-geist text-text3">{`Synced to ${syncLabel}`}</Text>
+                <Text className="text-[12px] font-geist text-text3">{statusLabel}</Text>
               </View>
             )}
           </View>

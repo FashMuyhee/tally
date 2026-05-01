@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import {
   CloudIcon as Cloud,
   CreditCardIcon as CreditCard,
-  DownloadIcon as Download,
+  HardDriveIcon as HardDrive,
   HelpCircleIcon as HelpCircle,
   MoonIcon as Moon,
   ShieldIcon as Shield,
@@ -10,7 +10,6 @@ import {
   StarIcon as Star,
   TagIcon as Tag,
   Trash2Icon as Trash2,
-  UploadIcon as Upload,
   ZapIcon as Zap,
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
@@ -22,7 +21,14 @@ import { resetAndReseed } from '@/db';
 import { updateUser } from '@/db/queries';
 import { haptics, SAMPLE } from '@/lib';
 import { useAppStore } from '@/stores';
-import { CurrencySheet, SettingsRow, SettingsSection, UserCard } from '@/features/profile/components';
+import {
+  CurrencySheet,
+  SettingsRow,
+  SettingsSection,
+  SyncSheet,
+  UserCard,
+} from '@/features/profile/components';
+import { useBackup } from '@/features/profile/hooks/useBackup';
 import { useGetCategories } from '@/features/categories/hooks';
 
 const THEME_LABELS: Record<string, string> = {
@@ -42,14 +48,32 @@ export default function Profile() {
   const hideBalances = useAppStore((s) => s.hideBalances);
   const setHideBalances = useAppStore((s) => s.setHideBalances);
 
-  const [icloudSync, setIcloudSync] = useState(true);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
+  const [syncSheetOpen, setSyncSheetOpen] = useState(false);
 
   const { categories } = useGetCategories();
+  const {
+    localBackupLabel,
+    onlineBackupLabel,
+    onlineBackupEnabled,
+    backingUpLocal,
+    runLocalBackup,
+  } = useBackup();
 
   const name = user?.name ?? SAMPLE.user.name;
-  const syncLabel = user?.syncProvider;
+
+  const localBackupValue = backingUpLocal
+    ? 'Backing up…'
+    : localBackupLabel
+      ? `Last backup ${localBackupLabel}`
+      : 'No backup yet';
+
+  const onlineBackupValue = onlineBackupEnabled
+    ? onlineBackupLabel
+      ? `On · ${onlineBackupLabel}`
+      : 'On · No backup yet'
+    : 'Off';
 
   function cycleTheme() {
     const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
@@ -78,6 +102,13 @@ export default function Profile() {
     }
   }
 
+  async function handleLocalBackupNow() {
+    if (backingUpLocal) return;
+    haptics.select();
+    await runLocalBackup();
+    toast.success('Local backup saved');
+  }
+
   return (
     <View className="flex-1 bg-bg">
       <Screen scroll padBottom={120}>
@@ -86,25 +117,29 @@ export default function Profile() {
         </View>
 
         <View className="px-4 gap-5">
-          <UserCard syncLabel={syncLabel} name={name} />
+          <UserCard
+            name={name}
+            localBackupLabel={localBackupLabel}
+            onlineBackupEnabled={onlineBackupEnabled}
+          />
 
-          <SettingsSection title="Sync & Backup" delay={100}>
+          <SettingsSection title="Backup & Restore" delay={100}>
+            <SettingsRow
+              icon={<HardDrive size={16} className="text-text2" strokeWidth={2} />}
+              label="Local backup"
+              value={localBackupValue}
+              onPress={handleLocalBackupNow}
+            />
             <SettingsRow
               icon={<Cloud size={16} className="text-text2" strokeWidth={2} />}
-              label={`${syncLabel} Sync`}
-              value="Last backup · 2 min ago"
-              isToggle
-              toggleValue={icloudSync}
-              onToggleChange={setIcloudSync}
+              label="Online backup"
+              value={onlineBackupValue}
+              onPress={() => setSyncSheetOpen(true)}
             />
             <SettingsRow
-              icon={<Download size={16} className="text-text2" strokeWidth={2} />}
-              label="Export data"
-              value="CSV"
-            />
-            <SettingsRow
-              icon={<Upload size={16} className="text-text2" strokeWidth={2} />}
-              label="Import from backup"
+              icon={<Cloud size={16} className="text-text2" strokeWidth={2} />}
+              label="Backup & restore settings"
+              onPress={() => setSyncSheetOpen(true)}
               last
             />
           </SettingsSection>
@@ -114,9 +149,7 @@ export default function Profile() {
               icon={<Tag size={16} className="text-text2" strokeWidth={2} />}
               label="Categories"
               value={categories?.length?.toString()}
-              onPress={() => {
-                router.push('/(modals)/categories' as never);
-              }}
+              onPress={() => router.push('/(modals)/categories' as never)}
             />
             <SettingsRow
               icon={<Moon size={16} className="text-text2" strokeWidth={2} />}
@@ -128,9 +161,7 @@ export default function Profile() {
               icon={<CreditCard size={16} className="text-text2" strokeWidth={2} />}
               label="Currency"
               value={`${user?.currencySymbol ?? '₦'} ${user?.currency ?? 'NGN'}`}
-              onPress={() => {
-                setCurrencySheetOpen(true);
-              }}
+              onPress={() => setCurrencySheetOpen(true)}
             />
           </SettingsSection>
 
@@ -171,14 +202,14 @@ export default function Profile() {
               label="Reset all data"
               danger
               showChevron={false}
-              onPress={() => {
-                setResetConfirmOpen(true);
-              }}
+              onPress={() => setResetConfirmOpen(true)}
               last
             />
           </SettingsSection>
         </View>
       </Screen>
+
+      <SyncSheet visible={syncSheetOpen} onClose={() => setSyncSheetOpen(false)} />
 
       <CurrencySheet
         visible={currencySheetOpen}
