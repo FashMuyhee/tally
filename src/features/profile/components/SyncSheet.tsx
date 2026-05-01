@@ -228,14 +228,7 @@ function OnlineBackupPanel({
       <SectionHeader
         icon={<Cloud size={14} strokeWidth={2} color={tk.text2} />}
         label="Online Backup"
-        right={
-          <AppSwitch
-            value={enabled}
-            onValueChange={onToggle}
-            trackColor={{ true: tk.accent }}
-            thumbColor={tk.bg}
-          />
-        }
+        right={<AppSwitch value={enabled} onValueChange={onToggle} />}
       />
       <SectionBody>
         <Text className="text-[13px] font-geist text-text3">
