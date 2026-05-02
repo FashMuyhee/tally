@@ -13,7 +13,6 @@ interface Props {
 }
 
 export function RestoreSheet({ visible, loadingOptions, restoring, options, onClose, onRestore }: Props) {
-  console.log("🚀 ~ RestoreSheet ~ visible:", visible)
   const { tk } = useTheme();
 
   return (

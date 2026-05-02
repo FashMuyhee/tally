@@ -1,9 +1,12 @@
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { backupLocally, restoreFromLocal, getLatestLocalBackup } from '@/lib/local-backup';
+import { backupLocally, restoreFromLocal } from '@/lib/local-backup';
 import { backupOnline, restoreFromOnline, getOnlineBackupDate } from '@/lib/online-backup';
-import { updateUser } from '@/db/queries';
+import { getUser, updateUser } from '@/db/queries';
+import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
+import { toast } from 'react-native-pretty-toast';
 
 function toLabel(ts: string | null): string | null {
   if (!ts) return null;
@@ -13,6 +16,7 @@ function toLabel(ts: string | null): string | null {
 export function useBackup() {
   const user = useAppStore((s) => s.user);
   const setUser = useAppStore((s) => s.setUser);
+  const bumpMutation = useAppStore((s) => s.bumpMutation);
 
   const onlineBackupEnabled = useAppStore((s) => s.onlineBackupEnabled);
   const setOnlineBackupEnabled = useAppStore((s) => s.setOnlineBackupEnabled);
@@ -32,7 +36,18 @@ export function useBackup() {
   const localBackupLabel = toLabel(lastLocalBackup);
   const onlineBackupLabel = toLabel(lastOnlineBackup);
 
-  // ─── Local backup ───────────────────────────────────────────────────────────
+  // ─── Shared post-restore handler ────────────────────────────────────────────
+
+  async function onRestoreSuccess() {
+    const restoredUser = await getUser();
+    setUser(restoredUser);
+    bumpMutation();
+    haptics.success();
+    toast.success('Backup restored successfully');
+    router.replace('/(tabs)');
+  }
+
+  // ─── Local backup ────────────────────────────────────────────────────────────
 
   const runLocalBackup = useCallback(async () => {
     if (backingUpLocal) return;
@@ -56,15 +71,18 @@ export function useBackup() {
     setRestoringLocal(true);
     setError(null);
     try {
-      restoreFromLocal(backupUri);
+      await restoreFromLocal(backupUri);
+      await onRestoreSuccess();
     } catch (err) {
+      haptics.error?.();
       setError(err instanceof Error ? err.message : 'Local restore failed');
+      toast.error('Restore failed');
     } finally {
       setRestoringLocal(false);
     }
   }, [restoringLocal]);
 
-  // ─── Online backup ──────────────────────────────────────────────────────────
+  // ─── Online backup ───────────────────────────────────────────────────────────
 
   const runOnlineBackup = useCallback(async () => {
     if (backingUpOnline) return;
@@ -90,20 +108,22 @@ export function useBackup() {
     setError(null);
     try {
       await restoreFromOnline();
+      await onRestoreSuccess();
     } catch (err) {
+      haptics.error?.();
       setError(err instanceof Error ? err.message : 'Online restore failed');
+      toast.error('Restore failed');
     } finally {
       setRestoringOnline(false);
     }
   }, [restoringOnline]);
 
-  // ─── Toggle online backup ───────────────────────────────────────────────────
+  // ─── Toggle online backup ────────────────────────────────────────────────────
 
   const enableOnlineBackup = useCallback(async () => {
     setOnlineBackupEnabled(true);
     await updateUser({ onlineBackupEnabled: true });
     if (user) setUser({ ...user, onlineBackupEnabled: true });
-    // Kick off first upload immediately
     await runOnlineBackup();
   }, [user, runOnlineBackup]);
 
@@ -114,23 +134,17 @@ export function useBackup() {
   }, [user]);
 
   return {
-    // State
     onlineBackupEnabled,
     lastLocalBackup,
     lastOnlineBackup,
     localBackupLabel,
     onlineBackupLabel,
-    // Loading flags
     backingUpLocal,
     backingUpOnline,
     restoringLocal,
     restoringOnline,
-
-    // Error
     error,
     clearError: () => setError(null),
-
-    // Actions
     runLocalBackup,
     runLocalRestore,
     runOnlineBackup,

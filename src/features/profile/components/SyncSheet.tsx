@@ -337,6 +337,7 @@ export function SyncSheet({ visible, onClose }: SyncSheetProps) {
   async function handleLocalRestore(entry: LocalBackupEntry) {
     haptics.select();
     await runLocalRestore(entry.uri);
+    dismiss(onClose);
     haptics.success();
   }
 

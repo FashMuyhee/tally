@@ -59,17 +59,36 @@ export function listLocalBackups(): LocalBackupEntry[] {
   return [{ name: backup.name, uri: backup.uri, createdAt: new Date() }];
 }
 
-/** Overwrite the live DB with the chosen backup file. */
-export function restoreFromLocal(backupUri: string): void {
+/**
+ * Restore the live DB from a backup file using ATTACH DATABASE.
+ * This copies data through the existing SQLite connection so the app sees changes
+ * immediately on both iOS and Android — avoids the open-fd/inode issue on Android
+ * that breaks naive file replacement.
+ */
+export async function restoreFromLocal(backupUri: string): Promise<void> {
   const src = new File(backupUri);
   if (!src.exists) throw new Error('Backup file not found');
 
-  const sqliteDir = new Directory(Paths.document, 'SQLite');
-  if (!sqliteDir.exists) sqliteDir.create();
+  // ATTACH needs a decoded filesystem path — strip file:// and decode %20 etc.
+  const backupPath = decodeURIComponent(src.uri.replace(/^file:\/\//, ''));
 
-  const dest = new File(sqliteDir, DB_NAME);
-  if (dest.exists) dest.delete();
-  src.copy(dest);
+  await sqliteDb.execAsync(`ATTACH DATABASE '${backupPath}' AS bk`);
+  try {
+    await sqliteDb.withTransactionAsync(async () => {
+      await sqliteDb.execAsync(`
+        DELETE FROM budgets;
+        DELETE FROM transactions;
+        DELETE FROM categories;
+        DELETE FROM users;
+        INSERT INTO users       SELECT * FROM bk.users;
+        INSERT INTO categories  SELECT * FROM bk.categories;
+        INSERT INTO transactions SELECT * FROM bk.transactions;
+        INSERT INTO budgets      SELECT * FROM bk.budgets;
+      `);
+    });
+  } finally {
+    await sqliteDb.execAsync(`DETACH DATABASE bk`);
+  }
 }
 
 /** Get the local backup entry, or null if none exists. */
