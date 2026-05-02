@@ -95,8 +95,12 @@ export function useBackup() {
       setLastOnlineBackup(ts);
       await updateUser({ lastOnlineBackup: ts });
       if (user) setUser({ ...user, lastOnlineBackup: ts });
+      haptics.success();
+      toast.success('Online backup saved');
     } catch (err) {
+      haptics.error?.();
       setError(err instanceof Error ? err.message : 'Online backup failed');
+      toast.error('Online backup failed');
     } finally {
       setBackingUpOnline(false);
     }

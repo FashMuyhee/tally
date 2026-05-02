@@ -331,6 +331,7 @@ export function SyncSheet({ visible, onClose }: SyncSheetProps) {
     haptics.select();
     await runLocalBackup();
     setLocalBackups(listLocalBackups());
+    dismiss(onClose);
     haptics.success();
   }
 
@@ -349,12 +350,14 @@ export function SyncSheet({ visible, onClose }: SyncSheetProps) {
   async function handleOnlineBackup() {
     haptics.select();
     await runOnlineBackup();
+    dismiss(onClose);
     haptics.success();
   }
 
   async function handleOnlineRestore() {
     haptics.select();
     await runOnlineRestore();
+    dismiss(onClose);
     haptics.success();
   }
 

@@ -2,6 +2,7 @@ import { File, Directory, Paths } from 'expo-file-system';
 import { ref, putFile, writeToFile, getMetadata } from '@react-native-firebase/storage';
 import { getStorage, getOrCreateAnonymousUid } from './firebase';
 import { sqliteDb } from '@/db/client';
+import { restoreFromLocal } from './local-backup';
 
 const DB_NAME = 'tally.db';
 const STORAGE_PATH = 'backups';
@@ -28,18 +29,24 @@ export async function backupOnline(): Promise<void> {
 export async function restoreFromOnline(): Promise<void> {
   const storageRef = await backupRef();
 
-  // Check existence before downloading — throws object-not-found otherwise
   try {
     await getMetadata(storageRef);
   } catch {
     throw new Error('No online backup found for this device');
   }
 
-  const sqliteDir = new Directory(Paths.document, 'SQLite');
-  if (!sqliteDir.exists) sqliteDir.create();
+  // Download to a temp file — never write directly over the live DB while the
+  // connection is open (causes silent no-op on Android).
+  const tmpDir = new Directory(Paths.cache);
+  if (!tmpDir.exists) tmpDir.create();
+  const tmp = new File(tmpDir, `restore_${Date.now()}.db`);
 
-  const dest = new File(sqliteDir, DB_NAME);
-  await writeToFile(storageRef, dest.uri);
+  try {
+    await writeToFile(storageRef, tmp.uri);
+    await restoreFromLocal(tmp.uri);
+  } finally {
+    if (tmp.exists) tmp.delete();
+  }
 }
 
 export async function getOnlineBackupDate(): Promise<Date | null> {

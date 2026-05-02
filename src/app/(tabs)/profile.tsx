@@ -94,6 +94,7 @@ export default function Profile() {
   async function doReset() {
     try {
       await resetAndReseed();
+      setResetConfirmOpen(false);
       bumpMutation();
       toast.success('Data reset — demo data restored');
     } catch {

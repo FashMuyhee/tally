@@ -103,7 +103,7 @@ export type ThemeTokens = {
  * Sample data for initial app state and development preview.
  */
 export const SAMPLE = {
-  user: { name: 'Tobi', initial: 'T', currency: 'NGN', symbol: '₦' },
+  user: { currency: 'NGN', symbol: '₦' },
   balance: 0,
   income: 0,
   spent: 0,
