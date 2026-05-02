@@ -1,18 +1,13 @@
 import { File, Directory, Paths } from 'expo-file-system';
-import * as SQLite from 'expo-sqlite';
 import { ref, putFile, writeToFile, getMetadata } from '@react-native-firebase/storage';
 import { getStorage, getOrCreateAnonymousUid } from './firebase';
+import { sqliteDb } from '@/db/client';
 
 const DB_NAME = 'tally.db';
 const STORAGE_PATH = 'backups';
 
 function checkpointWal(): void {
-  const db = SQLite.openDatabaseSync(DB_NAME);
-  try {
-    db.execSync('PRAGMA wal_checkpoint(TRUNCATE);');
-  } finally {
-    db.closeSync();
-  }
+  sqliteDb.execSync('PRAGMA wal_checkpoint(TRUNCATE);');
 }
 
 async function backupRef() {

@@ -1,5 +1,5 @@
 import { File, Directory, Paths } from 'expo-file-system';
-import * as SQLite from 'expo-sqlite';
+import { sqliteDb } from '@/db/client';
 
 const DB_NAME = 'tally.db';
 const BACKUP_DIR_NAME = 'Tally Backups';
@@ -14,12 +14,7 @@ function backupDir(): Directory {
 }
 
 function checkpointWal(): void {
-  const db = SQLite.openDatabaseSync(DB_NAME);
-  try {
-    db.execSync('PRAGMA wal_checkpoint(TRUNCATE);');
-  } finally {
-    db.closeSync();
-  }
+  sqliteDb.execSync('PRAGMA wal_checkpoint(TRUNCATE);');
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
