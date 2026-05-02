@@ -1,19 +1,9 @@
 import { db } from './client';
-import { budgets, categories, transactions, users } from './schema';
+import { budgets, categories, transactions } from './schema';
 import { SAMPLE } from '@/lib';
 
 async function insertSeedData() {
   const now = new Date().toISOString();
-
-  await db.insert(users).values({
-    id: 1,
-    name: SAMPLE.user.name,
-    currency: SAMPLE.user.currency,
-    currencySymbol: SAMPLE.user.symbol,
-    theme: 'system',
-    onboardingComplete: false,
-    createdAt: now,
-  });
 
   for (let i = 0; i < SAMPLE.categories.length; i++) {
     const cat = SAMPLE.categories[i];
@@ -59,18 +49,17 @@ async function insertSeedData() {
   }
 }
 
-/** Populates the DB with demo data on first launch. No-ops if a user row already exists. */
+/** Populates the DB with demo categories/transactions/budgets on first launch. No-ops if already seeded. */
 export async function seedDatabase() {
-  const existing = await db.select().from(users).limit(1);
+  const existing = await db.select().from(categories).limit(1);
   if (existing.length > 0) return;
   await insertSeedData();
 }
 
-/** Wipes all four tables in dependency order then re-seeds with demo data. */
+/** Wipes budgets, transactions and categories then re-seeds with demo data. Preserves the user row. */
 export async function resetAndReseed() {
   await db.delete(budgets);
   await db.delete(transactions);
   await db.delete(categories);
-  await db.delete(users);
   await insertSeedData();
 }
