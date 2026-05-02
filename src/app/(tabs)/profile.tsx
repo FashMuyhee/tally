@@ -19,7 +19,7 @@ import { Screen } from '@/components/layout';
 import { ConfirmSheet } from '@/components/ui';
 import { resetAndReseed } from '@/db';
 import { updateUser } from '@/db/queries';
-import { haptics, SAMPLE } from '@/lib';
+import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 import {
   CurrencySheet,
@@ -61,7 +61,7 @@ export default function Profile() {
     runLocalBackup,
   } = useBackup();
 
-  const name = user?.name ?? SAMPLE.user.name;
+  const name = user?.name ?? '';
 
   const localBackupValue = backingUpLocal
     ? 'Backing up…'

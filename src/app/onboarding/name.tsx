@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Badge, RestoreSheet, StepShell } from '@/features/onboarding/components';
 import { useRestoreBackup } from '@/features/onboarding/hooks';
-import { updateUser } from '@/db/queries';
+import { createUser } from '@/db/queries';
 import { haptics, useTheme } from '@/lib';
 
 export default function OnboardingName() {
@@ -16,7 +16,7 @@ export default function OnboardingName() {
   async function handleContinue() {
     if (!name.trim() || saving) return;
     setSaving(true);
-    await updateUser({ name: name.trim() });
+    await createUser({ name: name.trim(), createdAt: new Date().toISOString() });
     haptics.tap();
     router.push('/onboarding/currency');
     setSaving(false);
