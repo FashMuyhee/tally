@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { useNavigation } from 'expo-router';
+import { CommonActions } from '@react-navigation/native';
 import {
   CloudIcon as Cloud,
   HardDriveIcon as HardDrive,
@@ -33,6 +34,7 @@ const OPTIONS = [
 type BackupChoice = 'local' | 'online';
 
 export default function OnboardingSync() {
+  const navigation = useNavigation();
   const setUser = useAppStore((s) => s.setUser);
   const setOnlineBackupEnabled = useAppStore((s) => s.setOnlineBackupEnabled);
   const [selected, setSelected] = useState<BackupChoice>('local');
@@ -50,7 +52,9 @@ export default function OnboardingSync() {
     const user = await getUser();
     setUser(user);
     haptics.success();
-    router.replace('/(tabs)');
+    navigation.dispatch(
+      CommonActions.reset({ index: 0, routes: [{ name: '(tabs)' }] })
+    );
   }
 
   return (
