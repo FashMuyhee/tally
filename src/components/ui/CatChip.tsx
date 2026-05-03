@@ -26,7 +26,11 @@ import {
   ZapIcon as Zap,
   ShirtIcon as Shirt,
   WifiIcon as Wifi,
-  SchoolIcon as School
+  SchoolIcon as School,
+  PodcastIcon as Podcast,
+  HeartHandshakeIcon as HeartHandshake,
+  CookingPotIcon as CookingPot,
+  ReceiptIcon as Receipt,
 } from 'lucide-nativewind';
 import React from 'react';
 import { View } from 'react-native';
@@ -64,7 +68,11 @@ export const ICON_MAP: Record<
   Shirt,
   Landmark,
   Wifi,
-  School
+  School,
+  Podcast,
+  HeartHandshake,
+  CookingPot,
+  Receipt,
 };
 
 /** Ordered list of icon names used by the icon picker. Excludes the legacy 'Bag' alias. */
