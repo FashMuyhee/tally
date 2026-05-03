@@ -82,7 +82,6 @@ export function useAddTransaction() {
       bumpMutation();
       toast.success(transactionType === TransactionType.Income ? 'Income added' : 'Expense added');
       resetForm();
-      router.back();
     } catch {
       haptics.error();
       toast.error('Failed to save transaction');
