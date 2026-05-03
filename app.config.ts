@@ -58,6 +58,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           useFrameworks: 'static',
           deploymentTarget: '16.0',
         },
+        android: {
+          enableProguardInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
+        },
       },
     ],
     './plugins/withFirebaseFrameworkFix',
