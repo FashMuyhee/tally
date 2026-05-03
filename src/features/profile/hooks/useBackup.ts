@@ -43,7 +43,7 @@ export function useBackup() {
     setUser(restoredUser);
     bumpMutation();
     haptics.success();
-    toast.success('Backup restored successfully');
+    toast.success('Your data has been restored successfully');
     router.replace('/(tabs)');
   }
 
@@ -76,7 +76,7 @@ export function useBackup() {
     } catch (err) {
       haptics.error?.();
       setError(err instanceof Error ? err.message : 'Local restore failed');
-      toast.error('Restore failed');
+      toast.error('Restore failed — the backup file may be corrupted or missing');
     } finally {
       setRestoringLocal(false);
     }
@@ -96,11 +96,11 @@ export function useBackup() {
       await updateUser({ lastOnlineBackup: ts });
       if (user) setUser({ ...user, lastOnlineBackup: ts });
       haptics.success();
-      toast.success('Online backup saved');
+      toast.success('Online backup saved to the cloud');
     } catch (err) {
       haptics.error?.();
       setError(err instanceof Error ? err.message : 'Online backup failed');
-      toast.error('Online backup failed');
+      toast.error("Couldn't reach the cloud — check your internet connection and try again");
     } finally {
       setBackingUpOnline(false);
     }
@@ -116,7 +116,7 @@ export function useBackup() {
     } catch (err) {
       haptics.error?.();
       setError(err instanceof Error ? err.message : 'Online restore failed');
-      toast.error('Restore failed');
+      toast.error("Couldn't restore from the cloud — check your connection and try again");
     } finally {
       setRestoringOnline(false);
     }

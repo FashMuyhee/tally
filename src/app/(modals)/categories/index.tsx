@@ -39,14 +39,14 @@ export default function CategoriesModal() {
   function handleDelete(cat: Category) {
     if (cat.isDefault) {
       haptics.error();
-      toast.error("Default categories can't be deleted");
+      toast.error("This is a built-in category and can't be removed");
       return;
     }
 
     const txCount = txCounts[cat.id] ?? 0;
     if (txCount > 0) {
       haptics.error();
-      toast.error(`Move or delete the ${txCount} transaction${txCount > 1 ? 's' : ''} first`);
+      toast.error(`This category has ${txCount} transaction${txCount > 1 ? 's' : ''} linked to it — reassign or delete them first`);
       return;
     }
 
@@ -59,7 +59,7 @@ export default function CategoriesModal() {
     haptics.error();
     await deleteCategory(pendingDelete.id);
     bumpMutation();
-    toast.success('Category deleted');
+    toast.success('Category removed successfully');
     setPendingDelete(null);
   }
 

@@ -58,7 +58,7 @@ export function useEditCategory() {
   async function handleSave() {
     if (!name.trim()) {
       haptics.error();
-      toast.error('Enter a category name');
+      toast.error('Give your category a name to continue');
       return;
     }
 
@@ -88,11 +88,11 @@ export function useEditCategory() {
 
       haptics.success();
       bumpMutation();
-      toast.success('Category updated');
+      toast.success('Category saved successfully');
       router.back();
     } catch {
       haptics.error();
-      toast.error('Failed to update category');
+      toast.error('Something went wrong saving your category — please try again');
     } finally {
       setSaving(false);
     }
@@ -101,14 +101,14 @@ export function useEditCategory() {
   async function handleDelete() {
     if (isDefault) {
       haptics.error();
-      toast.error("Default categories can't be deleted");
+      toast.error("This is a built-in category and can't be removed");
       return;
     }
 
     const txCount = await getCategoryTransactionCount(id!);
     if (txCount > 0) {
       haptics.error();
-      toast.error(`Move or delete the ${txCount} transaction${txCount > 1 ? 's' : ''} first`);
+      toast.error(`This category has ${txCount} transaction${txCount > 1 ? 's' : ''} linked to it — reassign or delete them first`);
       return;
     }
 
@@ -117,11 +117,11 @@ export function useEditCategory() {
       await deleteCategory(id!);
       haptics.success();
       bumpMutation();
-      toast.success('Category deleted');
+      toast.success('Category removed successfully');
       router.back();
     } catch {
       haptics.error();
-      toast.error('Failed to delete category');
+      toast.error('Something went wrong removing your category — please try again');
     } finally {
       setDeleting(false);
     }

@@ -39,7 +39,7 @@ export function useEditBudget() {
   async function handleSave() {
     if (!amount || amount <= 0) {
       haptics.error();
-      toast.error('Enter a valid amount');
+      toast.error('Please enter a budget amount greater than zero');
       return;
     }
     setSaving(true);
@@ -47,11 +47,11 @@ export function useEditBudget() {
       await updateBudget(id!, { amount, alertThreshold, rollOver });
       haptics.success();
       bumpMutation();
-      toast.success('Budget updated');
+      toast.success('Budget updated successfully');
       router.back();
     } catch {
       haptics.error();
-      toast.error('Failed to update budget');
+      toast.error('Something went wrong updating your budget — please try again');
     } finally {
       setSaving(false);
     }
@@ -63,12 +63,12 @@ export function useEditBudget() {
       await deleteBudget(id!);
       haptics.success();
       bumpMutation();
-      toast.success('Budget removed');
+      toast.success('Budget removed — spending will no longer be tracked for this category');
       router.back();
       router.back(); // pop both edit and detail
     } catch {
       haptics.error();
-      toast.error('Failed to remove budget');
+      toast.error('Something went wrong removing your budget — please try again');
     } finally {
       setDeleting(false);
     }

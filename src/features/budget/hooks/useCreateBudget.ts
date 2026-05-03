@@ -41,12 +41,12 @@ export function useCreateBudget() {
   async function handleSave() {
     const num = parseFloat(amount);
     if (!selectedCatId) {
-      toast.error('Select a category');
+      toast.error('Pick a category to set a budget for');
       return;
     }
     if (!num || num <= 0) {
       haptics.error();
-      toast.error('Enter a valid budget amount');
+      toast.error('Please enter a budget amount greater than zero');
       return;
     }
 
@@ -62,11 +62,11 @@ export function useCreateBudget() {
       });
       haptics.success();
       bumpMutation();
-      toast.success('Budget created');
+      toast.success('Budget created — spending will now be tracked');
       router.back();
     } catch {
       haptics.error();
-      toast.error('Failed to create budget');
+      toast.error('Something went wrong creating your budget — please try again');
     } finally {
       setSaving(false);
     }

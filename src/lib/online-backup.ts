@@ -20,7 +20,7 @@ export async function backupOnline(): Promise<void> {
   checkpointWal();
 
   const src = new File(Paths.document, 'SQLite', DB_NAME);
-  if (!src.exists) throw new Error('Database file not found');
+  if (!src.exists) throw new Error('Your database file could not be found — try restarting the app');
 
   const storageRef = await backupRef();
   await putFile(storageRef, src.uri);
@@ -32,7 +32,7 @@ export async function restoreFromOnline(): Promise<void> {
   try {
     await getMetadata(storageRef);
   } catch {
-    throw new Error('No online backup found for this device');
+    throw new Error('No online backup was found for this device — back up first before restoring');
   }
 
   // Download to a temp file — never write directly over the live DB while the

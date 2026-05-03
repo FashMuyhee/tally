@@ -36,7 +36,7 @@ export function backupLocally(): LocalBackupEntry {
   checkpointWal();
 
   const src = dbFile();
-  if (!src.exists) throw new Error('Database file not found');
+  if (!src.exists) throw new Error('Your database file could not be found — try restarting the app');
 
   const dir = getBackupDir();
   const dest = new File(dir, BACKUP_FILENAME);
@@ -67,7 +67,7 @@ export function listLocalBackups(): LocalBackupEntry[] {
  */
 export async function restoreFromLocal(backupUri: string): Promise<void> {
   const src = new File(backupUri);
-  if (!src.exists) throw new Error('Backup file not found');
+  if (!src.exists) throw new Error("The backup file couldn't be found — it may have been moved or deleted");
 
   // ATTACH needs a decoded filesystem path — strip file:// and decode %20 etc.
   const backupPath = decodeURIComponent(src.uri.replace(/^file:\/\//, ''));

@@ -86,10 +86,10 @@ export default function Profile() {
     try {
       await updateUser({ currency: code, currencySymbol: symbol });
       if (user) setUser({ ...user, currency: code, currencySymbol: symbol });
-      toast.success(`Currency updated to ${symbol} ${code}`);
+      toast.success(`Currency changed to ${symbol} ${code}`);
     } catch {
       haptics.error();
-      toast.error('Failed to update currency');
+      toast.error("Couldn't update your currency — please try again");
     }
   }
 
@@ -98,10 +98,10 @@ export default function Profile() {
       await resetAndReseed();
       setResetConfirmOpen(false);
       bumpMutation();
-      toast.success('Data reset — demo data restored');
+      toast.success('All data cleared and demo data restored');
     } catch {
       haptics.error();
-      toast.error('Reset failed — please try again');
+      toast.error('Something went wrong during reset — please try again');
     }
   }
 
@@ -109,7 +109,7 @@ export default function Profile() {
     if (backingUpLocal) return;
     haptics.select();
     await runLocalBackup();
-    toast.success('Local backup saved');
+    toast.success('Backup saved to your device');
   }
 
   return (

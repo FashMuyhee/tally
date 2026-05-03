@@ -55,13 +55,13 @@ export function useAddTransaction() {
 
     if (!num || num <= 0) {
       haptics.error();
-      toast.error('Enter a valid amount');
+      toast.error('Please enter an amount greater than zero');
       return;
     }
 
     if (!merchant.trim()) {
       haptics.error();
-      toast.error('Add a merchant or title');
+      toast.error('Add a merchant name or short title');
       return;
     }
 
@@ -80,11 +80,11 @@ export function useAddTransaction() {
       });
       haptics.success();
       bumpMutation();
-      toast.success(transactionType === TransactionType.Income ? 'Income added' : 'Expense added');
+      toast.success(transactionType === TransactionType.Income ? 'Income recorded' : 'Expense saved');
       resetForm();
     } catch {
       haptics.error();
-      toast.error('Failed to save transaction');
+      toast.error('Something went wrong saving your transaction — please try again');
     } finally {
       setSaving(false);
     }

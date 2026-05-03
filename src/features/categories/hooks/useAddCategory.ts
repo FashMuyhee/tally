@@ -33,7 +33,7 @@ export function useAddCategory() {
   async function handleSave() {
     if (!name.trim()) {
       haptics.error();
-      toast.error('Enter a category name');
+      toast.error('Give your category a name to continue');
       return;
     }
 
@@ -65,11 +65,11 @@ export function useAddCategory() {
 
       haptics.success();
       bumpMutation();
-      toast.success('Category created');
+      toast.success('Category added successfully');
       router.back();
     } catch {
       haptics.error();
-      toast.error('Failed to create category');
+      toast.error('Something went wrong creating your category — please try again');
     } finally {
       setSaving(false);
     }

@@ -30,7 +30,7 @@ export default function TransactionDetail() {
     haptics.error();
     await deleteTransaction(tx!.id);
     bumpMutation();
-    toast.success('Transaction deleted');
+    toast.success('Transaction removed successfully');
     router.back();
   }
 

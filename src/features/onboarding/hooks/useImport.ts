@@ -56,7 +56,7 @@ export function useImport() {
       setUser(user);
       bumpMutation();
       haptics.success();
-      toast.success('Data imported successfully');
+      toast.success('Your data has been imported and restored');
       router.replace('/(tabs)');
     } catch (err) {
       haptics.error?.();

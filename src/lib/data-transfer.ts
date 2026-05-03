@@ -116,7 +116,7 @@ export async function exportAndShare(): Promise<void> {
   }
 
   const canShare = await Sharing.isAvailableAsync();
-  if (!canShare) throw new Error('Sharing is not available on this device');
+  if (!canShare) throw new Error("Sharing isn't supported on this device");
 
   await Sharing.shareAsync(tmp.uri, {
     mimeType: 'application/json',
@@ -130,21 +130,21 @@ export async function exportAndShare(): Promise<void> {
 export class ImportValidationError extends Error {}
 
 export function validateExport(raw: unknown): TallyExport {
-  if (!raw || typeof raw !== 'object') throw new ImportValidationError('Invalid file format');
+  if (!raw || typeof raw !== 'object') throw new ImportValidationError("This doesn't look like a Tally export file — please select a valid export");
 
   const obj = raw as Record<string, unknown>;
 
   if (obj.version !== EXPORT_VERSION) {
     throw new ImportValidationError(
-      `Unsupported export version: ${obj.version}. Expected ${EXPORT_VERSION}.`
+      `This export was made with a different version of Tally (v${obj.version}) — please update the app and try again`
     );
   }
   if (!Array.isArray(obj.users) || obj.users.length === 0) {
-    throw new ImportValidationError('Export file is missing user data');
+    throw new ImportValidationError('This file is missing account data — it may be incomplete or corrupted');
   }
-  if (!Array.isArray(obj.categories)) throw new ImportValidationError('Export file is missing categories');
-  if (!Array.isArray(obj.transactions)) throw new ImportValidationError('Export file is missing transactions');
-  if (!Array.isArray(obj.budgets)) throw new ImportValidationError('Export file is missing budgets');
+  if (!Array.isArray(obj.categories)) throw new ImportValidationError('This file is missing category data — it may be incomplete or corrupted');
+  if (!Array.isArray(obj.transactions)) throw new ImportValidationError('This file is missing transaction data — it may be incomplete or corrupted');
+  if (!Array.isArray(obj.budgets)) throw new ImportValidationError('This file is missing budget data — it may be incomplete or corrupted');
 
   return obj as unknown as TallyExport;
 }
@@ -160,14 +160,14 @@ export async function pickAndParseExport(): Promise<TallyExport> {
   }
 
   const file = new File(result.assets[0].uri);
-  if (!file.exists) throw new ImportValidationError('Could not read selected file');
+  if (!file.exists) throw new ImportValidationError("Couldn't read the selected file — try again");
 
   let parsed: unknown;
   try {
     const json = await file.text();
     parsed = JSON.parse(json);
   } catch {
-    throw new ImportValidationError('File is not valid JSON');
+    throw new ImportValidationError("This file doesn't appear to be a valid Tally export — make sure you selected the right file");
   }
 
   return validateExport(parsed);
