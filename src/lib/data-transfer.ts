@@ -1,6 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
+import RNBlobUtil from 'react-native-blob-util';
 import { sqliteDb } from '@/db/client';
 
 // ─── Raw DB row types (snake_case — what getAllAsync actually returns) ─────────
@@ -100,13 +102,23 @@ export async function exportAndShare(): Promise<void> {
   const json = JSON.stringify(payload, null, 2);
 
   const filename = `tally-export-${new Date().toISOString().slice(0, 10)}.json`;
-  const dest = new File(Paths.cache, filename);
-  dest.write(json);
+  const tmp = new File(Paths.cache, filename);
+  tmp.write(json);
+
+  if (Platform.OS === 'android') {
+    // Write directly to MediaStore Downloads collection — no share sheet
+    await RNBlobUtil.MediaCollection.copyToMediaStore(
+      { name: filename, parentFolder: 'Tally', mimeType: 'application/json' },
+      'Download',
+      tmp.uri.replace('file://', '')
+    );
+    return;
+  }
 
   const canShare = await Sharing.isAvailableAsync();
   if (!canShare) throw new Error('Sharing is not available on this device');
 
-  await Sharing.shareAsync(dest.uri, {
+  await Sharing.shareAsync(tmp.uri, {
     mimeType: 'application/json',
     dialogTitle: 'Export Tally data',
     UTI: 'public.json',
