@@ -3,12 +3,13 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { StyledSafeAreaView } from '@/components/layout';
-import { RestoreSheet, WelcomeSlider } from '@/features/onboarding/components';
-import { useOnboardingGuard, useRestoreBackup } from '@/features/onboarding/hooks';
+import { ImportSheet, RestoreSheet, WelcomeSlider } from '@/features/onboarding/components';
+import { useImport, useOnboardingGuard, useRestoreBackup } from '@/features/onboarding/hooks';
 import { TallyIcon } from '@/components';
 
 export default function Welcome() {
   const restore = useRestoreBackup();
+  const importData = useImport();
 
   const { onboarded } = useOnboardingGuard();
 
@@ -36,9 +37,15 @@ export default function Welcome() {
             </Pressable>
             <Pressable
               onPress={restore.open}
-              className="h-[52px] rounded-full border border-border2 items-center justify-center active:opacity-70 mb-safe"
+              className="h-[52px] rounded-full border border-border2 items-center justify-center active:opacity-70"
             >
               <Text className="text-[15px] font-geist-medium text-text2">Restore from backup</Text>
+            </Pressable>
+            <Pressable
+              onPress={importData.open}
+              className="h-[44px] items-center justify-center active:opacity-70 mb-safe"
+            >
+              <Text className="text-[14px] font-geist-medium text-text3">Import from file</Text>
             </Pressable>
           </Animated.View>
         </View>
@@ -51,6 +58,16 @@ export default function Welcome() {
         options={restore.options}
         onClose={restore.close}
         onRestore={restore.restore}
+      />
+
+      <ImportSheet
+        visible={importData.visible}
+        step={importData.step}
+        preview={importData.preview}
+        errorMessage={importData.errorMessage}
+        onClose={importData.close}
+        onConfirm={importData.confirmImport}
+        onRetry={importData.retry}
       />
     </>
   );

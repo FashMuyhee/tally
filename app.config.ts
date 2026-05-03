@@ -49,6 +49,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-font',
+    'expo-document-picker',
     ['expo-sqlite', { enableFTS: true }],
     '@react-native-firebase/auth',
     [

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import {
   CloudIcon as Cloud,
   CreditCardIcon as CreditCard,
+  DownloadIcon as Download,
   HardDriveIcon as HardDrive,
   HelpCircleIcon as HelpCircle,
   MoonIcon as Moon,
@@ -28,7 +29,7 @@ import {
   SyncSheet,
   UserCard,
 } from '@/features/profile/components';
-import { useBackup } from '@/features/profile/hooks/useBackup';
+import { useBackup, useExport } from '@/features/profile/hooks';
 import { useGetCategories } from '@/features/categories/hooks';
 
 const THEME_LABELS: Record<string, string> = {
@@ -60,6 +61,7 @@ export default function Profile() {
     backingUpLocal,
     runLocalBackup,
   } = useBackup();
+  const { exporting, runExport } = useExport();
 
   const name = user?.name ?? '';
 
@@ -141,6 +143,12 @@ export default function Profile() {
               icon={<Cloud size={16} className="text-text2" strokeWidth={2} />}
               label="Backup & restore settings"
               onPress={() => setSyncSheetOpen(true)}
+            />
+            <SettingsRow
+              icon={<Download size={16} className="text-text2" strokeWidth={2} />}
+              label="Export data"
+              value={exporting ? 'Exporting…' : 'JSON'}
+              onPress={runExport}
               last
             />
           </SettingsSection>
