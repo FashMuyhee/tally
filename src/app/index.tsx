@@ -1,18 +1,10 @@
 import { Redirect } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useOnboardingGuard } from '@/features/onboarding/hooks';
+import React from 'react';
 import { View } from 'react-native';
-import { getUser } from '@/db/queries';
 
 export default function Index() {
-  const [ready, setReady] = useState(false);
-  const [onboarded, setOnboarded] = useState(false);
-
-  useEffect(() => {
-    getUser().then((user) => {
-      setOnboarded(!!user?.onboardingComplete);
-      setReady(true);
-    });
-  }, []);
+  const { ready, onboarded } = useOnboardingGuard();
 
   if (!ready) return <View style={{ flex: 1 }} />;
   if (onboarded) return <Redirect href="/(tabs)" />;

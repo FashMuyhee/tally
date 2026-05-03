@@ -1,14 +1,18 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { StyledSafeAreaView } from '@/components/layout';
 import { RestoreSheet, WelcomeSlider } from '@/features/onboarding/components';
-import { useRestoreBackup } from '@/features/onboarding/hooks';
+import { useOnboardingGuard, useRestoreBackup } from '@/features/onboarding/hooks';
 import { TallyIcon } from '@/components';
 
 export default function Welcome() {
   const restore = useRestoreBackup();
+
+  const { onboarded } = useOnboardingGuard();
+
+  if (onboarded) return <Redirect href="/(tabs)" />;
 
   return (
     <>
@@ -23,10 +27,7 @@ export default function Welcome() {
           <WelcomeSlider />
 
           {/* CTAs */}
-          <Animated.View
-            entering={FadeInDown.delay(200).duration(350)}
-            className="px-6 gap-3 pb-8"
-          >
+          <Animated.View entering={FadeInDown.delay(200).duration(350)} className="px-6 gap-3 pb-8">
             <Pressable
               onPress={() => router.push('/onboarding/name')}
               className="h-14 rounded-full bg-text items-center justify-center active:opacity-85"
