@@ -1670,10 +1670,13 @@ new file mode 100644
 index 0000000..82b5d54
 Binary files /dev/null and b/node_modules/react-native-pretty-toast/android/build/tmp/kotlin-classes/debug/com/toast/util/ToastConstants.class differ
 diff --git a/node_modules/react-native-pretty-toast/ios/ToastView.h b/node_modules/react-native-pretty-toast/ios/ToastView.h
-index f7d3a88..b314fb8 100644
+index f7d3a88..aa5aca4 100644
 --- a/node_modules/react-native-pretty-toast/ios/ToastView.h
 +++ b/node_modules/react-native-pretty-toast/ios/ToastView.h
-@@ -4,8 +4,40 @@
+@@ -1,14 +1,50 @@
+-#import <React/RCTViewComponentView.h>
+ #import <UIKit/UIKit.h>
+ 
  #ifndef ToastViewNativeComponent_h
  #define ToastViewNativeComponent_h
  
@@ -1682,6 +1685,7 @@ index f7d3a88..b314fb8 100644
 +// which is unreliable in mixed-language CocoaPods builds.
  NS_ASSUME_NONNULL_BEGIN
  
+-@interface ToastView : RCTViewComponentView
 +@interface ToastManager : NSObject
 +@property (nonatomic, copy, nullable) void (^onDismiss)(void);
 +@property (nonatomic, copy, nullable) void (^onPress)(void);
@@ -1709,11 +1713,19 @@ index f7d3a88..b314fb8 100644
 +disableBackdropSampling:(BOOL)disableBackdropSampling
 +           actionLabel:(NSString *)actionLabel;
 +- (void)dismiss;
-+@end
-+
- @interface ToastView : RCTViewComponentView
  @end
  
+ NS_ASSUME_NONNULL_END
+ 
++#ifdef __cplusplus
++#import <React/RCTViewComponentView.h>
++NS_ASSUME_NONNULL_BEGIN
++@interface ToastView : RCTViewComponentView
++@end
++NS_ASSUME_NONNULL_END
++#endif
++
+ #endif /* ToastViewNativeComponent_h */
 diff --git a/node_modules/react-native-pretty-toast/ios/ToastView.mm b/node_modules/react-native-pretty-toast/ios/ToastView.mm
 index 974291a..7b0993a 100644
 --- a/node_modules/react-native-pretty-toast/ios/ToastView.mm

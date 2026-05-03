@@ -27,10 +27,15 @@ const FRAMEWORK_PREFIXES = [
   "React", "RCT", "Firebase", "Google", "GTM", "nanopb",
   "abseil", "gRPC", "leveldb", "openssl", "BoringSSL", "Crashlytics", "FIR",
   "Recaptcha",
+  // Expo modules disable use_frameworks! themselves and use @import — keep modules enabled.
+  "Expo", "EX", "expo-", "ABI",
 ];
 const FRAMEWORK_EXACT = [
   "hermes-engine", "DoubleConversion", "RCT-Folly", "fmt", "glog", "boost", "fast_float",
   "FlipperKit", "Flipper",
+  // Swift pods with Fabric C++ headers: must stay frameworks for correct Swift symbol emission.
+  // Their public headers are patched directly (see post_install) to guard the C++ imports.
+  "Toast",
 ];
 
 const PRE_INSTALL_BLOCK = `
@@ -57,12 +62,17 @@ const POST_INSTALL_BLOCK = `
   framework_prefixes = ${JSON.stringify(FRAMEWORK_PREFIXES)}
   framework_exact = ${JSON.stringify(FRAMEWORK_EXACT)}
 
-  # Fix 1: Module map — add 'requires cplusplus' for pods whose umbrella header imports
-  # React Fabric C++ code. This prevents 'atomic' file not found during module precompilation.
-  # Only applied when the umbrella actually imports Fabric headers; avoids breaking pure-ObjC pods.
+  # Fix 1: Umbrella header — wrap imports of Fabric/C++ headers in #ifdef __cplusplus.
+  # Without the guard, the module system tries to compile those headers in ObjC mode,
+  # which fails because EventBeat.h / RCTViewComponentView.h include <atomic> (C++ only).
+  # With the guard, ObjC-mode module precompilation skips the problematic headers cleanly,
+  # while ObjC++ and Swift still see the full module (since __cplusplus is defined there).
   require 'pathname'
   support_files_dir = installer.config.installation_root + 'Pods/Target Support Files'
   public_headers_root = installer.config.installation_root + 'Pods/Headers/Public'
+
+  # Marker so we only patch once per install
+  CPLUSPLUS_MARKER = '/* [withFirebaseFrameworkFix:cplusplus-guarded] */'
 
   support_files_dir.children.each do |pod_dir|
     next unless pod_dir.directory?
@@ -71,34 +81,33 @@ const POST_INSTALL_BLOCK = `
                    framework_prefixes.any? { |p| pod_name.start_with?(p) }
     next if is_framework
 
-    modulemap_path = pod_dir + "#{pod_name}.modulemap"
-    next unless modulemap_path.exist?
-    content = modulemap_path.read
-    next if content.include?('requires cplusplus')
-    next unless content.include?('umbrella header')
-
-    # Check if the umbrella imports any header that includes React Fabric / C++ code.
     umbrella_path = pod_dir + "#{pod_name}-umbrella.h"
     next unless umbrella_path.exist?
     umbrella_content = umbrella_path.read
-    public_pod_dir = public_headers_root + pod_name
+    next if umbrella_content.include?(CPLUSPLUS_MARKER)
 
-    needs_cplusplus = false
-    umbrella_content.scan(/#import "([^"]+)"/) do |match|
-      header_path = public_pod_dir + match[0]
+    public_pod_dir = public_headers_root + pod_name
+    modified = false
+
+    new_content = umbrella_content.gsub(/#import "([^"]+)"/) do |line|
+      header_name = Regexp.last_match(1)
+      header_path = public_pod_dir + header_name
       if header_path.exist?
         hc = header_path.read
-        if hc.include?('RCTViewComponentView') || hc.include?('RCTFabricView') ||
-           hc.include?('react/renderer') || hc.include?('<atomic>') ||
-           hc.include?('<functional>') || hc.include?('ComponentView.h')
-          needs_cplusplus = true
+        if hc.include?('RCTViewComponentView') || hc.include?('RCTFabricView')
+          modified = true
+          "#ifdef __cplusplus\\n#{line}\\n#endif"
+        else
+          line
         end
+      else
+        line
       end
     end
-    next unless needs_cplusplus
 
-    content = content.sub(/(^(?:framework )?module \\S+ \\{)/, "\\\\1\\n  requires cplusplus")
-    modulemap_path.write(content)
+    if modified
+      umbrella_path.write(CPLUSPLUS_MARKER + "\\n" + new_content)
+    end
   end
 
   installer.pods_project.targets.each do |target|
@@ -116,7 +125,6 @@ const POST_INSTALL_BLOCK = `
       if is_framework
         config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
       end
-      config.build_settings['CLANG_ENABLE_MODULES'] = is_framework ? 'YES' : 'NO'
     end
   end
   # [/withFirebaseFrameworkFix:post_install]
