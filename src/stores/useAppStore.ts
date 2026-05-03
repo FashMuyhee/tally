@@ -1,10 +1,18 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import * as SecureStore from 'expo-secure-store';
 import { User } from '../db/schema';
 import { TransactionType } from '../lib/enums';
 
 type Theme = 'light' | 'dark' | 'system';
 type TransactionFilter = 'all' | TransactionType.Expense | TransactionType.Income;
 type InsightsPeriod = 'week' | 'month' | 'year' | 'all';
+
+const secureStorage = createJSONStorage(() => ({
+  getItem: (key: string) => SecureStore.getItemAsync(key),
+  setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value),
+  removeItem: (key: string) => SecureStore.deleteItemAsync(key),
+}));
 
 interface AppStore {
   user: User | null;
@@ -39,34 +47,48 @@ interface AppStore {
   bumpMutation: () => void;
 }
 
-export const useAppStore = create<AppStore>((set) => ({
-  user: null,
-  setUser: (user) => set({ user }),
+export const useAppStore = create<AppStore>()(
+  persist(
+    (set) => ({
+      user: null,
+      setUser: (user) => set({ user }),
 
-  theme: 'system',
-  setTheme: (theme) => set({ theme }),
+      theme: 'system',
+      setTheme: (theme) => set({ theme }),
 
-  hapticsEnabled: true,
-  setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
+      hapticsEnabled: true,
+      setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
 
-  transactionFilter: 'all',
-  setTransactionFilter: (transactionFilter) => set({ transactionFilter }),
+      hideBalances: false,
+      setHideBalances: (hideBalances) => set({ hideBalances }),
 
-  insightsPeriod: 'month',
-  setInsightsPeriod: (insightsPeriod) => set({ insightsPeriod }),
+      transactionFilter: 'all',
+      setTransactionFilter: (transactionFilter) => set({ transactionFilter }),
 
-  hideBalances: false,
-  setHideBalances: (hideBalances) => set({ hideBalances }),
+      insightsPeriod: 'month',
+      setInsightsPeriod: (insightsPeriod) => set({ insightsPeriod }),
 
-  onlineBackupEnabled: false,
-  setOnlineBackupEnabled: (onlineBackupEnabled) => set({ onlineBackupEnabled }),
+      onlineBackupEnabled: false,
+      setOnlineBackupEnabled: (onlineBackupEnabled) => set({ onlineBackupEnabled }),
 
-  lastLocalBackup: null,
-  setLastLocalBackup: (lastLocalBackup) => set({ lastLocalBackup }),
+      lastLocalBackup: null,
+      setLastLocalBackup: (lastLocalBackup) => set({ lastLocalBackup }),
 
-  lastOnlineBackup: null,
-  setLastOnlineBackup: (lastOnlineBackup) => set({ lastOnlineBackup }),
+      lastOnlineBackup: null,
+      setLastOnlineBackup: (lastOnlineBackup) => set({ lastOnlineBackup }),
 
-  lastMutationAt: 0,
-  bumpMutation: () => set({ lastMutationAt: Date.now() }),
-}));
+      lastMutationAt: 0,
+      bumpMutation: () => set({ lastMutationAt: Date.now() }),
+    }),
+    {
+      name: 'tally_preferences',
+      storage: secureStorage,
+      // Only persist user-controlled preferences — runtime/transient state stays in-memory
+      partialize: (state) => ({
+        theme: state.theme,
+        hapticsEnabled: state.hapticsEnabled,
+        hideBalances: state.hideBalances,
+      }),
+    }
+  )
+);

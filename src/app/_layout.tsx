@@ -24,6 +24,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const setUser = useAppStore((s) => s.setUser);
   const [dbReady, setDbReady] = useState(false);
+  const [prefsReady, setPrefsReady] = useState(false);
   const [fontsLoaded] = useFonts({
     'Geist-Regular': require('../../assets/fonts/Geist-Regular.ttf'),
     'Geist-Medium': require('../../assets/fonts/Geist-Medium.ttf'),
@@ -47,12 +48,19 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (fontsLoaded && dbReady) {
+    const unsub = useAppStore.persist.onFinishHydration(() => setPrefsReady(true));
+    // If already hydrated (e.g. sync storage), mark ready immediately
+    if (useAppStore.persist.hasHydrated()) setPrefsReady(true);
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (fontsLoaded && dbReady && prefsReady) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, dbReady]);
+  }, [fontsLoaded, dbReady, prefsReady]);
 
-  if (!fontsLoaded || !dbReady) return null;
+  if (!fontsLoaded || !dbReady || !prefsReady) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
