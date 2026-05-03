@@ -3,9 +3,9 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { StyledSafeAreaView } from '@/components/layout';
-import { TallyIcon } from '@/components/icons';
 import { RestoreSheet, WelcomeSlider } from '@/features/onboarding/components';
 import { useRestoreBackup } from '@/features/onboarding/hooks';
+import { TallyIcon } from '@/components';
 
 export default function Welcome() {
   const restore = useRestoreBackup();
@@ -35,7 +35,7 @@ export default function Welcome() {
             </Pressable>
             <Pressable
               onPress={restore.open}
-              className="h-[52px] rounded-full border border-border2 items-center justify-center active:opacity-70"
+              className="h-[52px] rounded-full border border-border2 items-center justify-center active:opacity-70 mb-safe"
             >
               <Text className="text-[15px] font-geist-medium text-text2">Restore from backup</Text>
             </Pressable>
