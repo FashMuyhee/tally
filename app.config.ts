@@ -5,6 +5,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: 'Tally',
   slug: 'tally',
   version: '0.0.1',
+  runtimeVersion: {
+    policy: 'appVersion',
+  },
+  updates: {
+    url: 'https://u.expo.dev/2aaa7447-dcd0-4685-9242-934dcfd3b064',
+    checkAutomatically: 'ON_LOAD',
+    fallbackToCacheTimeout: 0,
+  },
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -48,6 +56,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    'expo-updates',
     'expo-font',
     'expo-document-picker',
     ['expo-sqlite', { enableFTS: true }],
