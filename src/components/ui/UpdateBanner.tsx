@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, Pressable, Text, View, Platform } from 'react-native';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, Pressable, Text, Platform } from 'react-native';
 import Animated, {
   SlideInUp,
   SlideOutUp,
@@ -10,9 +10,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DownloadIcon, RefreshCwIcon, CheckCircleIcon } from 'lucide-nativewind';
+import { DownloadIcon, CheckCircleIcon } from 'lucide-nativewind';
 import { useTheme } from '@/lib/theme';
 import { useAppUpdates } from '@/lib/updates';
+
 
 function PulsingDot({ color }: { color: string }) {
   const opacity = useSharedValue(1);
@@ -72,7 +73,7 @@ export function UpdateBanner() {
 
   return (
     <Animated.View
-      entering={SlideInUp.springify().damping(20).stiffness(260)}
+      entering={SlideInUp.springify().damping(50).stiffness(150)}
       exiting={SlideOutUp.duration(220)}
       style={{
         position: 'absolute',
