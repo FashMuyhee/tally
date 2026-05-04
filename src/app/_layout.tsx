@@ -11,6 +11,7 @@ import { getUser } from '@/db/queries';
 import { seedDatabase } from '@/db/seed';
 import { ThemeProvider } from '@/lib';
 import { useAppStore } from '@/stores';
+import { WalkthroughProvider } from '@/components/walkthrough';
 import { ToastProvider } from 'react-native-pretty-toast';
 import { Platform } from 'react-native';
 
@@ -67,6 +68,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <KeyboardProvider>
         <ThemeProvider>
+          <WalkthroughProvider>
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="index" />
@@ -85,6 +87,7 @@ export default function RootLayout() {
               />
             </Stack>
           </ToastProvider>
+          </WalkthroughProvider>
         </ThemeProvider>
         </KeyboardProvider>
       </SafeAreaProvider>

@@ -45,6 +45,9 @@ interface AppStore {
 
   lastMutationAt: number;
   bumpMutation: () => void;
+
+  walkthroughSeen: boolean;
+  setWalkthroughSeen: (seen: boolean) => void;
 }
 
 export const useAppStore = create<AppStore>()(
@@ -79,6 +82,9 @@ export const useAppStore = create<AppStore>()(
 
       lastMutationAt: 0,
       bumpMutation: () => set({ lastMutationAt: Date.now() }),
+
+      walkthroughSeen: false,
+      setWalkthroughSeen: (walkthroughSeen) => set({ walkthroughSeen }),
     }),
     {
       name: 'tally_preferences',
@@ -88,6 +94,7 @@ export const useAppStore = create<AppStore>()(
         theme: state.theme,
         hapticsEnabled: state.hapticsEnabled,
         hideBalances: state.hideBalances,
+        walkthroughSeen: state.walkthroughSeen,
       }),
     }
   )
