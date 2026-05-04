@@ -9,3 +9,4 @@ export { PageHeader } from './PageHeader';
 export { Progress } from './Progress';
 export { SectionHeader } from './SectionHeader';
 export { TxRow } from './TxRow';
+export { UpdateBanner } from './UpdateBanner';

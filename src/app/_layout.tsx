@@ -10,6 +10,7 @@ import { initDatabase } from '@/db';
 import { getUser } from '@/db/queries';
 import { seedDatabase } from '@/db/seed';
 import { ThemeProvider } from '@/lib';
+import { UpdateBanner } from '@/components/ui';
 import { useAppStore } from '@/stores';
 import { WalkthroughProvider } from '@/components/walkthrough';
 import { ToastProvider } from 'react-native-pretty-toast';
@@ -69,6 +70,7 @@ export default function RootLayout() {
         <KeyboardProvider>
         <ThemeProvider>
           <WalkthroughProvider>
+          <UpdateBanner />
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="index" />
