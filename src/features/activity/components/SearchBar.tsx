@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SearchIcon as Search, ZapIcon as Zap } from 'lucide-nativewind';
+import { SearchIcon as Search } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { haptics } from '@/lib';
@@ -17,7 +17,6 @@ export function SearchBar() {
       <View className="flex-1">
         <Text className="text-[15px] font-geist text-text3">Search transactions</Text>
       </View>
-      <Zap size={16} className="text-accent" strokeWidth={2} />
     </Pressable>
   );
 }

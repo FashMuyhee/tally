@@ -1,4 +1,3 @@
-import { FilterIcon as Filter } from 'lucide-nativewind';
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
@@ -13,7 +12,7 @@ export default function Activity() {
   return (
     <View className="flex-1 bg-bg">
       <Screen scroll={false} padBottom={0}>
-        <PageHeader title="Activity" large rightAction={{ icon: Filter, onPress: () => {} }} />
+        <PageHeader title="Activity" large />
 
         <SearchBar />
 
