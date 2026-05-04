@@ -104,7 +104,7 @@ export default function CategoryDetail() {
         )}
 
         {/* Filter bar */}
-        <TxFilterBar filter={filter} onChange={setFilter} />
+        <TxFilterBar showType={false} filter={filter} onChange={setFilter} />
 
         {/* Transaction list */}
         <View className="px-4">

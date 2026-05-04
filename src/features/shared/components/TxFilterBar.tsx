@@ -27,6 +27,7 @@ const PERIOD_CHIPS: FilterPeriod[] = [
 interface TxFilterBarProps {
   filter: TxFilterState;
   onChange: (next: TxFilterState) => void;
+  showType?: boolean;
 }
 
 /**
@@ -34,7 +35,7 @@ interface TxFilterBarProps {
  * preset periods, and a Custom range picker.
  * Stateless — all state is owned by the parent via `filter` / `onChange`.
  */
-export function TxFilterBar({ filter, onChange }: TxFilterBarProps) {
+export function TxFilterBar({ filter, onChange, showType = true }: TxFilterBarProps) {
   const [rangeSheetOpen, setRangeSheetOpen] = useState(false);
 
   function setType(type: TxFilterState['type']) {
@@ -71,7 +72,7 @@ export function TxFilterBar({ filter, onChange }: TxFilterBarProps) {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}
       >
-        {TYPE_CHIPS.map((chip) => (
+        {showType && TYPE_CHIPS.map((chip) => (
           <FilterChip
             key={chip.value}
             label={chip.label}
@@ -81,7 +82,7 @@ export function TxFilterBar({ filter, onChange }: TxFilterBarProps) {
         ))}
 
         {/* Divider dot */}
-        <View className="self-center w-1 h-1 rounded-full bg-border2 mx-1" />
+        {showType && <View className="self-center w-1 h-1 rounded-full bg-border2 mx-1" />}
 
         {PERIOD_CHIPS.map((period) => (
           <FilterChip
