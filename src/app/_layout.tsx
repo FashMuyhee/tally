@@ -9,8 +9,8 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initDatabase } from '@/db';
 import { getUser } from '@/db/queries';
 import { seedDatabase } from '@/db/seed';
-import { ThemeProvider } from '@/lib';
-import { UpdateBanner } from '@/components/ui';
+import { ThemeProvider, useShakeToTogglePrivacy } from '@/lib';
+import { UpdateBanner, PrivacyBanner } from '@/components/ui';
 import { useAppStore } from '@/stores';
 import { WalkthroughProvider } from '@/components/walkthrough';
 import { LockProvider } from '@/components/lock';
@@ -25,6 +25,7 @@ SplashScreen.preventAutoHideAsync();
  * global providers (Theme, Navigation, Gesture Handler).
  */
 export default function RootLayout() {
+  useShakeToTogglePrivacy();
   const setUser = useAppStore((s) => s.setUser);
   const [dbReady, setDbReady] = useState(false);
   const [prefsReady, setPrefsReady] = useState(false);
@@ -73,6 +74,7 @@ export default function RootLayout() {
           <LockProvider>
           <WalkthroughProvider>
           <UpdateBanner />
+          <PrivacyBanner />
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="index" />

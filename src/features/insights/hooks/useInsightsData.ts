@@ -16,6 +16,9 @@ import { getTransactions, TransactionWithCategory } from '@/db/queries';
 import { TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 import { Period } from '../components';
+import {
+  PRIVACY_SPENT, PRIVACY_BAR_DATA, PRIVACY_CAT_SEGMENTS, PRIVACY_INSIGHT_TEXT,
+} from '@/lib/privacy-data';
 
 type BarDatum = { label: string; value: number; active?: boolean };
 type CatSegment = { name: string; value: number; color: string };
@@ -171,6 +174,7 @@ function generateInsight(
 
 export function useInsightsData(period: Period): InsightsData {
   const user = useAppStore((s) => s.user);
+  const privacyMode = useAppStore((s) => s.privacyMode);
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
 
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
@@ -185,6 +189,18 @@ export function useInsightsData(period: Period): InsightsData {
   }, [lastMutationAt]);
 
   const symbol = user?.currencySymbol ?? '₦';
+
+  if (privacyMode) {
+    return {
+      symbol,
+      spent: PRIVACY_SPENT,
+      lastPeriodSpent: 285000,
+      barData: PRIVACY_BAR_DATA as any,
+      catSegments: PRIVACY_CAT_SEGMENTS,
+      insightText: PRIVACY_INSIGHT_TEXT,
+      loading: false,
+    };
+  }
 
   const { start, end } = getDateRange(period);
   const { start: prevStart, end: prevEnd } = getPrevDateRange(period);

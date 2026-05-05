@@ -51,6 +51,10 @@ interface AppStore {
 
   appLockEnabled: boolean;
   setAppLockEnabled: (enabled: boolean) => void;
+
+  /** Session-only — never persisted. Flips to true on shake, resets on background. */
+  privacyMode: boolean;
+  setPrivacyMode: (on: boolean) => void;
 }
 
 export const useAppStore = create<AppStore>()(
@@ -91,6 +95,9 @@ export const useAppStore = create<AppStore>()(
 
       appLockEnabled: false,
       setAppLockEnabled: (appLockEnabled) => set({ appLockEnabled }),
+
+      privacyMode: false,
+      setPrivacyMode: (privacyMode) => set({ privacyMode }),
     }),
     {
       name: 'tally_preferences',

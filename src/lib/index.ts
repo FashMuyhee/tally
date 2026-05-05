@@ -9,3 +9,4 @@ export { backupLocally, restoreFromLocal, getLatestLocalBackup, listLocalBackups
 export type { LocalBackupEntry } from './local-backup';
 export { backupOnline, restoreFromOnline, getOnlineBackupDate, onlineBackupExists } from './online-backup';
 export { useAppUpdates } from './updates';
+export { useShakeToTogglePrivacy } from './shake';
