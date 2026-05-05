@@ -48,6 +48,8 @@ export default function Profile() {
   const setHapticsEnabled = useAppStore((s) => s.setHapticsEnabled);
   const hideBalances = useAppStore((s) => s.hideBalances);
   const setHideBalances = useAppStore((s) => s.setHideBalances);
+  const appLockEnabled = useAppStore((s) => s.appLockEnabled);
+  const setAppLockEnabled = useAppStore((s) => s.setAppLockEnabled);
 
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
@@ -178,7 +180,9 @@ export default function Profile() {
             <SettingsRow
               icon={<Smartphone size={16} className="text-text2" strokeWidth={2} />}
               label="App lock"
-              value="Face ID"
+              isToggle
+              toggleValue={appLockEnabled}
+              onToggleChange={setAppLockEnabled}
             />
             <SettingsRow
               icon={<Shield size={16} className="text-text2" strokeWidth={2} />}

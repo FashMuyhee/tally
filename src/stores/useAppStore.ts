@@ -48,6 +48,9 @@ interface AppStore {
 
   walkthroughSeen: boolean;
   setWalkthroughSeen: (seen: boolean) => void;
+
+  appLockEnabled: boolean;
+  setAppLockEnabled: (enabled: boolean) => void;
 }
 
 export const useAppStore = create<AppStore>()(
@@ -85,6 +88,9 @@ export const useAppStore = create<AppStore>()(
 
       walkthroughSeen: false,
       setWalkthroughSeen: (walkthroughSeen) => set({ walkthroughSeen }),
+
+      appLockEnabled: false,
+      setAppLockEnabled: (appLockEnabled) => set({ appLockEnabled }),
     }),
     {
       name: 'tally_preferences',
@@ -95,6 +101,7 @@ export const useAppStore = create<AppStore>()(
         hapticsEnabled: state.hapticsEnabled,
         hideBalances: state.hideBalances,
         walkthroughSeen: state.walkthroughSeen,
+        appLockEnabled: state.appLockEnabled,
       }),
     }
   )

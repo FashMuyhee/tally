@@ -13,6 +13,7 @@ import { ThemeProvider } from '@/lib';
 import { UpdateBanner } from '@/components/ui';
 import { useAppStore } from '@/stores';
 import { WalkthroughProvider } from '@/components/walkthrough';
+import { LockProvider } from '@/components/lock';
 import { ToastProvider } from 'react-native-pretty-toast';
 import { Platform } from 'react-native';
 
@@ -69,6 +70,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <KeyboardProvider>
         <ThemeProvider>
+          <LockProvider>
           <WalkthroughProvider>
           <UpdateBanner />
           <ToastProvider>
@@ -90,6 +92,7 @@ export default function RootLayout() {
             </Stack>
           </ToastProvider>
           </WalkthroughProvider>
+          </LockProvider>
         </ThemeProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
