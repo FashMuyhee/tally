@@ -53,11 +53,8 @@ export const DARK = {
  */
 export const CAT_COLORS = {
   catFood: '#E8A87C',
-  catTrans: '#7BB8E8',
   catShop: '#C4A8E8',
-  catHome: '#E8D07B',
   catEnt: '#E87B7B',
-  catHealth: '#7BE8B4',
   catBills: '#7B9EE8',
   catOther: '#B0B0B0',
   catSavings: '#A3C4A8',
@@ -73,11 +70,8 @@ export const CAT_COLORS = {
  */
 export const CAT_SOFT_COLORS = {
   catFood: 'rgba(232,168,124,0.15)',
-  catTrans: 'rgba(123,184,232,0.15)',
   catShop: 'rgba(196,168,232,0.15)',
-  catHome: 'rgba(232,208,123,0.15)',
   catEnt: 'rgba(232,123,123,0.15)',
-  catHealth: 'rgba(123,232,180,0.15)',
   catBills: 'rgba(123,158,232,0.15)',
   catOther: 'rgba(176,176,176,0.15)',
   catSavings: 'rgba(163,196,168,0.15)',
@@ -128,24 +122,7 @@ export const SAMPLE = {
       type: 'expense',
       budget: 0,
     },
-    {
-      id: 'cat_trans',
-      name: 'Transport',
-      icon: 'Car',
-      color: CAT_COLORS.catTrans,
-      softColor: CAT_SOFT_COLORS.catTrans,
-      type: 'expense',
-      budget: 0,
-    },
-    {
-      id: 'cat_home',
-      name: 'Rent & Utilities',
-      icon: 'Home',
-      color: CAT_COLORS.catHome,
-      softColor: CAT_SOFT_COLORS.catHome,
-      type: 'expense',
-      budget: 0,
-    },
+    
     {
       id: 'cat_ent',
       name: 'Entertainment',
@@ -164,15 +141,7 @@ export const SAMPLE = {
       type: 'expense',
       budget: 0,
     },
-    {
-      id: 'cat_health',
-      name: 'Health',
-      icon: 'Heart',
-      color: CAT_COLORS.catHealth,
-      softColor: CAT_SOFT_COLORS.catHealth,
-      type: 'expense',
-      budget: 0,
-    },
+   
     {
       id: 'cat_bills',
       name: 'Subscriptions',

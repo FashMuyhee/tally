@@ -68,24 +68,7 @@ export const PRIVACY_TRANSACTIONS = [
     categoryColor: CAT_COLORS.catFood,
     categorySoftColor: CAT_SOFT_COLORS.catFood,
   },
-  {
-    id: 'p_tx_4',
-    type: TransactionType.Expense,
-    amount: 28000,
-    merchant: 'Uber',
-    note: null,
-    date: d(1),
-    time: '08:45',
-    isRecurring: false,
-    recurringPeriod: null,
-    receiptUri: null,
-    createdAt: d(1),
-    categoryId: 'p_cat_trans',
-    categoryName: 'Transport',
-    categoryIcon: 'Car',
-    categoryColor: CAT_COLORS.catTrans,
-    categorySoftColor: CAT_SOFT_COLORS.catTrans,
-  },
+
   {
     id: 'p_tx_5',
     type: TransactionType.Expense,
@@ -104,24 +87,7 @@ export const PRIVACY_TRANSACTIONS = [
     categoryColor: CAT_COLORS.catBills,
     categorySoftColor: CAT_SOFT_COLORS.catBills,
   },
-  {
-    id: 'p_tx_6',
-    type: TransactionType.Expense,
-    amount: 120000,
-    merchant: 'Rent',
-    note: 'April rent',
-    date: d(4),
-    time: '10:00',
-    isRecurring: true,
-    recurringPeriod: 'monthly',
-    receiptUri: null,
-    createdAt: d(4),
-    categoryId: 'p_cat_home',
-    categoryName: 'Rent & Utilities',
-    categoryIcon: 'Home',
-    categoryColor: CAT_COLORS.catHome,
-    categorySoftColor: CAT_SOFT_COLORS.catHome,
-  },
+
   {
     id: 'p_tx_7',
     type: TransactionType.Expense,
@@ -158,42 +124,8 @@ export const PRIVACY_TRANSACTIONS = [
     categoryColor: CAT_COLORS.catFood,
     categorySoftColor: CAT_SOFT_COLORS.catFood,
   },
-  {
-    id: 'p_tx_9',
-    type: TransactionType.Expense,
-    amount: 9500,
-    merchant: 'Bolt',
-    note: null,
-    date: d(8),
-    time: '19:30',
-    isRecurring: false,
-    recurringPeriod: null,
-    receiptUri: null,
-    createdAt: d(8),
-    categoryId: 'p_cat_trans',
-    categoryName: 'Transport',
-    categoryIcon: 'Car',
-    categoryColor: CAT_COLORS.catTrans,
-    categorySoftColor: CAT_SOFT_COLORS.catTrans,
-  },
-  {
-    id: 'p_tx_10',
-    type: TransactionType.Expense,
-    amount: 22000,
-    merchant: 'Pharmacy',
-    note: null,
-    date: d(9),
-    time: '12:15',
-    isRecurring: false,
-    recurringPeriod: null,
-    receiptUri: null,
-    createdAt: d(9),
-    categoryId: 'p_cat_health',
-    categoryName: 'Health',
-    categoryIcon: 'Heart',
-    categoryColor: CAT_COLORS.catHealth,
-    categorySoftColor: CAT_SOFT_COLORS.catHealth,
-  },
+
+
 ] as const;
 
 // ─── Derived aggregates ───────────────────────────────────────────────────────
@@ -213,32 +145,7 @@ export const PRIVACY_BUDGET_USED = PRIVACY_SPENT / PRIVACY_TOTAL_BUDGET;
 export const PRIVACY_BUDGET_REMAINING = PRIVACY_TOTAL_BUDGET - PRIVACY_SPENT;
 
 export const PRIVACY_TOP_CATEGORIES = [
-  {
-    id: 'p_cat_home',
-    name: 'Rent & Utilities',
-    icon: 'Home',
-    color: CAT_COLORS.catHome,
-    softColor: CAT_SOFT_COLORS.catHome,
-    type: CategoryType.Expense,
-    spent: 120000,
-    pct: 120000 / 160000,
-    budgetAmount: 160000,
-    sortOrder: 0,
-    isDefault: true,
-  },
-  {
-    id: 'p_cat_food',
-    name: 'Groceries & Food',
-    icon: 'ShoppingCart',
-    color: CAT_COLORS.catFood,
-    softColor: CAT_SOFT_COLORS.catFood,
-    type: CategoryType.Expense,
-    spent: 80500,
-    pct: 80500 / 120000,
-    budgetAmount: 120000,
-    sortOrder: 1,
-    isDefault: true,
-  },
+
   {
     id: 'p_cat_shop',
     name: 'Shopping',
@@ -263,11 +170,8 @@ export const PRIVACY_BAR_DATA = [
 ];
 
 export const PRIVACY_CAT_SEGMENTS = [
-  { name: 'Rent & Utilities', value: 120000, color: CAT_COLORS.catHome },
   { name: 'Groceries & Food', value: 80500, color: CAT_COLORS.catFood },
   { name: 'Shopping', value: 34200, color: CAT_COLORS.catShop },
-  { name: 'Transport', value: 37500, color: CAT_COLORS.catTrans },
-  { name: 'Health', value: 22000, color: CAT_COLORS.catHealth },
 ];
 
 export const PRIVACY_INSIGHT_TEXT =
