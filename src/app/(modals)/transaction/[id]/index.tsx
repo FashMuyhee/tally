@@ -1,8 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import {
-  PencilIcon as Pencil,
-  Trash2Icon as Trash2,
-} from 'lucide-nativewind';
+import { PencilIcon as Pencil, Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { toast } from 'react-native-pretty-toast';
@@ -11,11 +8,7 @@ import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteTransaction } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
-import {
-  ReceiptCard,
-  TransactionHero,
-  TransactionMetaCard,
-} from '@/features/transaction/components';
+import { TransactionHero, TransactionMetaCard } from '@/features/transaction/components';
 import { useGetTransactionById } from '@/features/transaction/hooks';
 
 export default function TransactionDetail() {
@@ -47,7 +40,7 @@ export default function TransactionDetail() {
   ];
 
   return (
-    <Screen scroll padBottom={40} >
+    <Screen scroll padBottom={40}>
       <ModalHeader dismissVariant="close" title="" right={{ icon: Pencil, onPress: handleEdit }} />
 
       <View className="px-5">
@@ -60,11 +53,10 @@ export default function TransactionDetail() {
           type={tx?.type ?? ''}
           date={tx?.date ?? ''}
           time={tx?.time ?? ''}
+          categoryId={tx.categoryId || ''}
         />
 
         <TransactionMetaCard rows={metaRows} />
-
-        <ReceiptCard />
 
         <View className="flex-row gap-[10px] justify-center">
           <Pressable

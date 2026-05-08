@@ -6,15 +6,17 @@ import { TouchableOpacity } from 'react-native';
 
 type Props = {
   category?: string;
+  color: string | null;
 };
 
-export const AddTrxnFab = ({ category }: Props) => {
+export const AddTrxnFab = ({ category, color }: Props) => {
   const onPress = () => router.push(`/(modals)/add-transaction?category=${category}` as never);
   return (
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={onPress}
-      className="absolute right-4 bottom-safe-offset-3 bg-accent p-3 rounded-full"
+      className="absolute right-4 bottom-safe-offset-3 p-3 rounded-full"
+      style={{ backgroundColor: color || '' }}
     >
       <Ionicons name="add" size={24} color="white" />
     </TouchableOpacity>

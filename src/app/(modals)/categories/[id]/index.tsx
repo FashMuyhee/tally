@@ -118,7 +118,7 @@ export default function CategoryDetail() {
           )}
         </View>
       </ScrollView>
-      <AddTrxnFab category={category.id} />
+      <AddTrxnFab category={category.id} color={color} />
     </Screen>
   );
 }

@@ -69,7 +69,7 @@ export default function BudgetDetail() {
           </Card>
         )}
       </View>
-      <AddTrxnFab category={budget.categoryId || ''} />
+      <AddTrxnFab color={color} category={budget.categoryId || ''} />
     </Screen>
   );
 }
