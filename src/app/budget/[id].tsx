@@ -7,6 +7,7 @@ import { Card, ModalHeader, SectionHeader, TxRow } from '@/components/ui';
 import { haptics } from '@/lib';
 import { BudgetHero, BudgetRing, BudgetStatsRow } from '@/features/budget/components';
 import { useBudgetDetail } from '@/features/budget/hooks';
+import { AddTrxnFab } from '@/features/transaction/components';
 
 export default function BudgetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,7 +19,7 @@ export default function BudgetDetail() {
   const color = budget.categoryColor ?? '#999';
 
   return (
-    <Screen  scroll padBottom={40}>
+    <Screen scroll padBottom={40} contentStyle={{ flex: 1 }}>
       <ModalHeader
         right={{
           icon: Pencil,
@@ -68,6 +69,7 @@ export default function BudgetDetail() {
           </Card>
         )}
       </View>
+      <AddTrxnFab category={budget.categoryId || ''} />
     </Screen>
   );
 }

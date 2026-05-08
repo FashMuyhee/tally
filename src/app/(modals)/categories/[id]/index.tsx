@@ -10,6 +10,7 @@ import { TxFilterBar } from '@/features/shared/components';
 import { TransactionGroup } from '@/features/activity/components';
 import { BarChart } from '@/components/charts';
 import { formatAmountShort, useTheme } from '@/lib';
+import { AddTrxnFab } from '@/features/transaction/components';
 
 export default function CategoryDetail() {
   const { tk } = useTheme();
@@ -36,7 +37,7 @@ export default function CategoryDetail() {
   const color = category.color;
 
   return (
-    <Screen scroll={false} padBottom={0} >
+    <Screen scroll={false} padBottom={0}>
       <ModalHeader
         right={{
           icon: Pencil,
@@ -117,6 +118,7 @@ export default function CategoryDetail() {
           )}
         </View>
       </ScrollView>
+      <AddTrxnFab category={category.id} />
     </Screen>
   );
 }

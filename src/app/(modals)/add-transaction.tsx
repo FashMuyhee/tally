@@ -12,6 +12,7 @@ import {
 } from '@/features/transaction/components';
 import { useAddTransaction } from '@/features/transaction/hooks';
 import { useGetCategories } from '@/features/categories/hooks';
+import { useLocalSearchParams } from 'expo-router';
 
 /** Modal screen for adding an expense or income transaction. */
 export default function AddTransaction() {
@@ -38,9 +39,16 @@ export default function AddTransaction() {
   } = useAddTransaction();
 
   const { categories } = useGetCategories();
+  const { category: catId } = useLocalSearchParams<{ category?: string }>();
 
   const filteredCategories = categories?.filter((c) => c.type === transactionType) ?? [];
   const isIncome = transactionType === TransactionType.Income;
+
+  React.useEffect(() => {
+    if (catId) {
+      handleCategorySelect(catId);
+    }
+  }, [catId]);
 
   return (
     <StyledSafeAreaView>
