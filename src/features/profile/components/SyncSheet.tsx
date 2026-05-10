@@ -18,9 +18,9 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { runOnJS } from 'react-native-worklets';
+import Animated from 'react-native-reanimated';
 import { haptics, useTheme } from '@/lib';
+import { useBottomSheet } from '@/hooks';
 import { listLocalBackups, LocalBackupEntry } from '@/lib/local-backup';
 import { useBackup } from '../hooks/useBackup';
 import { AppSwitch } from '@/components';
@@ -272,12 +272,10 @@ interface SyncSheetProps {
 }
 
 export function SyncSheet({ visible, onClose }: SyncSheetProps) {
-  const translateY = useSharedValue(SCREEN_HEIGHT);
-  const backdropOpacity = useSharedValue(0);
-  const [mounted, setMounted] = useState(false);
+  const { tk } = useTheme();
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, ANIM_MS, SCREEN_HEIGHT);
   const [localBackups, setLocalBackups] = useState<LocalBackupEntry[]>([]);
 
-  const { tk } = useTheme();
   const {
     onlineBackupEnabled,
     localBackupLabel,
@@ -298,34 +296,9 @@ export function SyncSheet({ visible, onClose }: SyncSheetProps) {
 
   useEffect(() => {
     if (visible) {
-      setMounted(true);
       setLocalBackups(listLocalBackups());
-      translateY.value = withTiming(0, { duration: ANIM_MS });
-      backdropOpacity.value = withTiming(1, { duration: ANIM_MS });
     }
   }, [visible]);
-
-  const dismiss = useCallback((cb: () => void) => {
-    translateY.value = withTiming(SCREEN_HEIGHT, { duration: ANIM_MS });
-    backdropOpacity.value = withTiming(0, { duration: ANIM_MS }, () => {
-      runOnJS(setMounted)(false);
-      runOnJS(cb)();
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!visible) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      dismiss(onClose);
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, dismiss, onClose]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   async function handleLocalBackup() {
     haptics.select();

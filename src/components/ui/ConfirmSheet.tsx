@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { runOnJS } from 'react-native-worklets';
 import { haptics } from '@/lib';
+import { useBottomSheet } from '@/hooks';
 
 const ANIM_MS = 240;
 
@@ -47,45 +48,7 @@ export function ConfirmSheet({
   onConfirm,
   onCancel,
 }: ConfirmSheetProps) {
-  const translateY = useSharedValue(300);
-  const backdropOpacity = useSharedValue(0);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      translateY.value = withTiming(0, { duration: ANIM_MS });
-      backdropOpacity.value = withTiming(1, { duration: ANIM_MS });
-    }
-  }, [visible]);
-
-  const dismiss = useCallback(
-    (cb: () => void) => {
-      translateY.value = withTiming(300, { duration: ANIM_MS });
-      backdropOpacity.value = withTiming(0, { duration: ANIM_MS }, () => {
-        runOnJS(setMounted)(false);
-        runOnJS(cb)();
-      });
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (!visible) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      dismiss(onCancel);
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, dismiss, onCancel]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
-  }));
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onCancel, ANIM_MS, 300);
 
   if (!mounted) return null;
 

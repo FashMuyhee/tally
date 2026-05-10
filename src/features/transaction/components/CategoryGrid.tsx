@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { runOnJS } from 'react-native-worklets';
 import { CatChip } from '@/components/ui';
+import { useBottomSheet } from '@/hooks';
 import {  haptics, useTheme } from '@/lib';
 
 const VISIBLE_COUNT = 7;
@@ -119,42 +120,7 @@ function CategorySheet({
   onClose: () => void;
 }) {
   const { tk } = useTheme();
-  const translateY = useSharedValue(400);
-  const backdropOpacity = useSharedValue(0);
-  const [mounted, setMounted] = useState(false);
-
-  // Animate in when visible flips to true
-  useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      translateY.value = withTiming(0, { duration: SHEET_ANIM_MS });
-      backdropOpacity.value = withTiming(1, { duration: SHEET_ANIM_MS });
-    }
-  }, [visible]);
-
-  const dismiss = useCallback(() => {
-    translateY.value = withTiming(400, { duration: SHEET_ANIM_MS });
-    backdropOpacity.value = withTiming(0, { duration: SHEET_ANIM_MS }, () => {
-      runOnJS(onClose)();
-    });
-  }, [onClose]);
-
-  // Android back-button closes the sheet
-  useEffect(() => {
-    if (!visible) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      dismiss();
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, dismiss]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
-  }));
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, SHEET_ANIM_MS, 400);
 
   if (!mounted) return null;
 
@@ -167,7 +133,7 @@ function CategorySheet({
   return (
     <Modal transparent visible={visible} statusBarTranslucent animationType="none">
       {/* Backdrop */}
-      <TouchableWithoutFeedback onPress={dismiss}>
+      <TouchableWithoutFeedback onPress={() => dismiss()}>
         <Animated.View
           className="absolute inset-0"
           style={[{ backgroundColor: 'rgba(0,0,0,0.45)' }, backdropStyle]}

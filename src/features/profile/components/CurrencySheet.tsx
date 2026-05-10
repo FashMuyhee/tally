@@ -9,13 +9,9 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { runOnJS } from 'react-native-worklets';
+import Animated from 'react-native-reanimated';
 import { haptics, useTheme } from '@/lib';
+import { useBottomSheet } from '@/hooks';
 import { CURRENCIES } from '../constants';
 import { Dimensions } from 'react-native';
 
@@ -37,50 +33,16 @@ const SCREEN_HEIGHT = Dimensions.get('screen').height;
  * No conversion is performed — this only updates the currency symbol shown in the UI.
  */
 export function CurrencySheet({ visible, currentCode, onSelect, onClose }: CurrencySheetProps) {
-  const translateY = useSharedValue(SCREEN_HEIGHT);
-  const backdropOpacity = useSharedValue(0);
-  const [mounted, setMounted] = useState(false);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, ANIM_MS, SCREEN_HEIGHT);
   const [selected, setSelected] = useState(currentCode);
 
   const { tk } = useTheme();
 
-
   useEffect(() => {
     if (visible) {
       setSelected(currentCode);
-      setMounted(true);
-      translateY.value = withTiming(0, { duration: ANIM_MS });
-      backdropOpacity.value = withTiming(1, { duration: ANIM_MS });
     }
-  }, [visible]);
-
-  const dismiss = useCallback(
-    (cb: () => void) => {
-      translateY.value = withTiming(SCREEN_HEIGHT, { duration: ANIM_MS });
-      backdropOpacity.value = withTiming(0, { duration: ANIM_MS }, () => {
-        runOnJS(setMounted)(false);
-        runOnJS(cb)();
-      });
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (!visible) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      dismiss(onClose);
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, dismiss, onClose]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
-  }));
+  }, [visible, currentCode]);
 
   function handleApply() {
     const cur = CURRENCIES.find((c) => c.code === selected);

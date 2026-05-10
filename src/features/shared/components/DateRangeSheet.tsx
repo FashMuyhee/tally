@@ -8,8 +8,8 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { runOnJS } from 'react-native-worklets';
+import Animated from 'react-native-reanimated';
+import { useBottomSheet } from '@/hooks';
 import DateTimePicker, { DateTimePickerChangeEvent } from '@expo/ui/datetimepicker';
 import { CalendarIcon as Calendar, RotateCcwIcon as RotateCcw } from 'lucide-nativewind';
 import { format } from 'date-fns';
@@ -34,9 +34,7 @@ interface DateRangeSheetProps {
  */
 export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRangeSheetProps) {
   const { tk } = useTheme();
-  const translateY = useSharedValue(400);
-  const backdropOpacity = useSharedValue(0);
-  const [mounted, setMounted] = useState(false);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, ANIM_MS, 400);
 
   const today = new Date();
   const [startDate, setStartDate] = useState<Date>(initial?.start ?? today);
@@ -47,35 +45,8 @@ export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRange
     if (visible) {
       setStartDate(initial?.start ?? today);
       setEndDate(initial?.end ?? today);
-      setMounted(true);
-      translateY.value = withTiming(0, { duration: ANIM_MS });
-      backdropOpacity.value = withTiming(1, { duration: ANIM_MS });
     }
-  }, [visible]);
-
-  const dismiss = useCallback((cb: () => void) => {
-    translateY.value = withTiming(400, { duration: ANIM_MS });
-    backdropOpacity.value = withTiming(0, { duration: ANIM_MS }, () => {
-      runOnJS(setMounted)(false);
-      runOnJS(cb)();
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!visible) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      dismiss(onClose);
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, dismiss, onClose]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
-  }));
+  }, [visible, initial]);
 
   function handleStartChange(_: DateTimePickerChangeEvent, date?: Date) {
     if (!date) return;

@@ -7,12 +7,11 @@ import {
   Image,
   Modal,
   TouchableWithoutFeedback,
-  BackHandler,
   Dimensions,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { runOnJS } from 'react-native-worklets';
+import Animated from 'react-native-reanimated';
 import { useAvatar } from '@/features/profile/hooks';
+import { useBottomSheet } from '@/hooks';
 import { useAppStore } from '@/stores';
 import { updateUser } from '@/db/queries';
 import { haptics } from '@/lib';
@@ -48,41 +47,7 @@ export function AvatarSheet({ visible, onClose }: Props) {
   const user = useAppStore((s) => s.user);
   const setUser = useAppStore((s) => s.setUser);
 
-  const translateY = useSharedValue(SCREEN_HEIGHT);
-  const backdropOpacity = useSharedValue(0);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      translateY.value = withTiming(0, { duration: SHEET_ANIM_MS });
-      backdropOpacity.value = withTiming(1, { duration: SHEET_ANIM_MS });
-    }
-  }, [visible]);
-
-  const dismiss = useCallback(() => {
-    translateY.value = withTiming(SCREEN_HEIGHT, { duration: SHEET_ANIM_MS });
-    backdropOpacity.value = withTiming(0, { duration: SHEET_ANIM_MS }, () => {
-      runOnJS(setMounted)(false);
-      runOnJS(onClose)();
-    });
-  }, [onClose]);
-
-  useEffect(() => {
-    if (!visible) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      dismiss();
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, dismiss]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
-  }));
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, SHEET_ANIM_MS);
 
   async function handleSelect(seed: string) {
     haptics.select();
@@ -103,7 +68,7 @@ export function AvatarSheet({ visible, onClose }: Props) {
   return (
     <Modal transparent visible={visible} statusBarTranslucent animationType="none">
       {/* Backdrop */}
-      <TouchableWithoutFeedback onPress={dismiss}>
+      <TouchableWithoutFeedback onPress={() => dismiss()}>
         <Animated.View
           className="absolute inset-0"
           style={[{ backgroundColor: 'rgba(0,0,0,0.45)' }, backdropStyle]}
@@ -167,7 +132,7 @@ function AvatarOption({
   return (
     <Pressable
       onPress={_onPress}
-      className={`w-[72px] h-[72px] rounded-full overflow-hidden items-center justify-center border-4 bg-surface3 ${isSelected ? 'border-primary' : 'border-transparent'}`}
+      className={`w-[72px] h-[72px] rounded-full overflow-hidden items-center justify-center border-4 border-accent bg-surface3 ${isSelected ? 'border-primary' : 'border-transparent'}`}
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
       <Image source={{ uri: avatarUrl }} className="w-full h-full" />
