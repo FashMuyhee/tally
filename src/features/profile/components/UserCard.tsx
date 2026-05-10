@@ -1,7 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, Image } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Card } from '@/components/ui';
+import { useAvatar } from '@/features/profile/hooks';
 
 type Props = {
   name: string;
@@ -10,7 +11,7 @@ type Props = {
 };
 
 export function UserCard({ name, localBackupLabel, onlineBackupEnabled }: Props) {
-  const initial = name.charAt(0).toUpperCase();
+  const avatarUrl = useAvatar(name);
 
   const statusLabel = onlineBackupEnabled
     ? 'Local + Online backup'
@@ -22,8 +23,8 @@ export function UserCard({ name, localBackupLabel, onlineBackupEnabled }: Props)
     <Animated.View entering={FadeInDown.delay(50).duration(250)}>
       <Card padding={20}>
         <View className="flex-row items-center gap-[14px]">
-          <View className="w-14 h-14 rounded-[18px] bg-surface3 items-center justify-center">
-            <Text className="text-[22px] font-geist-bold text-text">{initial}</Text>
+          <View className="w-14 h-14 rounded-[18px] bg-surface3 items-center justify-center overflow-hidden">
+            <Image source={{ uri: avatarUrl }} className="w-full h-full" />
           </View>
           <View className="flex-1">
             <Text className="text-[17px] font-geist-bold text-text">Hi, {name}</Text>
