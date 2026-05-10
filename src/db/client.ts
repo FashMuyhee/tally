@@ -27,6 +27,7 @@ export async function initDatabase() {
       last_local_backup TEXT,
       last_online_backup TEXT,
       onboarding_complete INTEGER DEFAULT 0,
+      avatar_seed TEXT,
       created_at TEXT NOT NULL
     );
 
@@ -75,6 +76,7 @@ export async function initDatabase() {
     `ALTER TABLE users ADD COLUMN online_backup_enabled INTEGER DEFAULT 0`,
     `ALTER TABLE users ADD COLUMN last_local_backup TEXT`,
     `ALTER TABLE users ADD COLUMN last_online_backup TEXT`,
+    `ALTER TABLE users ADD COLUMN avatar_seed TEXT`,
   ]) {
     try { await sqliteDb.execAsync(sql); } catch { /* column already exists */ }
   }

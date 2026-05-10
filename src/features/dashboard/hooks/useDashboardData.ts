@@ -37,6 +37,7 @@ export function useDashboardData() {
   if (privacyMode) {
     return {
       name,
+      avatarSeed: user?.avatarSeed,
       symbol,
       totalBalance: PRIVACY_BALANCE,
       totalIncome: PRIVACY_INCOME,
@@ -89,6 +90,7 @@ export function useDashboardData() {
 
   return {
     name,
+    avatarSeed: user?.avatarSeed,
     symbol,
     totalBalance,
     totalIncome,

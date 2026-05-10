@@ -28,6 +28,7 @@ import {
   SettingsSection,
   SyncSheet,
   UserCard,
+  AvatarSheet,
 } from '@/features/profile/components';
 import { useBackup, useExport } from '@/features/profile/hooks';
 import { useGetCategories } from '@/features/categories/hooks';
@@ -54,6 +55,7 @@ export default function Profile() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
   const [syncSheetOpen, setSyncSheetOpen] = useState(false);
+  const [avatarSheetOpen, setAvatarSheetOpen] = useState(false);
 
   const { categories } = useGetCategories();
   const {
@@ -124,8 +126,10 @@ export default function Profile() {
         <View className="px-4 gap-5">
           <UserCard
             name={name}
+            avatarSeed={user?.avatarSeed}
             localBackupLabel={localBackupLabel}
             onlineBackupEnabled={onlineBackupEnabled}
+            onPressAvatar={() => setAvatarSheetOpen(true)}
           />
 
           <SettingsSection title="Backup & Restore" delay={100}>
@@ -221,6 +225,8 @@ export default function Profile() {
           </SettingsSection>
         </View>
       </Screen>
+
+      <AvatarSheet visible={avatarSheetOpen} onClose={() => setAvatarSheetOpen(false)} />
 
       <SyncSheet visible={syncSheetOpen} onClose={() => setSyncSheetOpen(false)} />
 

@@ -11,6 +11,7 @@ export const users = sqliteTable('users', {
   lastLocalBackup: text('last_local_backup'),
   lastOnlineBackup: text('last_online_backup'),
   onboardingComplete: integer('onboarding_complete', { mode: 'boolean' }).default(false),
+  avatarSeed: text('avatar_seed'),
   createdAt: text('created_at').notNull(),
 });
 

@@ -20,9 +20,10 @@ export default function Dashboard() {
     totalBudget,
     topCategories,
     recentTxs,
+    avatarSeed,
   } = useDashboardData();
 
-  const avatarUrl = useAvatar(name);
+  const avatarUrl = useAvatar(name, avatarSeed);
 
   return (
     <View className="flex-1 bg-bg">
