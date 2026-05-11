@@ -1,14 +1,15 @@
 import { File, Directory, Paths } from 'expo-file-system';
 import { ref, putFile, writeToFile, getMetadata } from '@react-native-firebase/storage';
+import { sql } from 'drizzle-orm';
 import { getStorage, getOrCreateAnonymousUid } from './firebase';
-import { sqliteDb } from '@/db/client';
+import { db } from '@/db/client';
 import { restoreFromLocal } from './local-backup';
 
 const DB_NAME = 'tally.db';
 const STORAGE_PATH = 'backups';
 
-function checkpointWal(): void {
-  sqliteDb.execSync('PRAGMA wal_checkpoint(TRUNCATE);');
+async function checkpointWal(): Promise<void> {
+  await db.run(sql`PRAGMA wal_checkpoint(TRUNCATE);`);
 }
 
 async function backupRef() {
@@ -17,10 +18,11 @@ async function backupRef() {
 }
 
 export async function backupOnline(): Promise<void> {
-  checkpointWal();
+  await checkpointWal();
 
   const src = new File(Paths.document, 'SQLite', DB_NAME);
-  if (!src.exists) throw new Error('Your database file could not be found — try restarting the app');
+  if (!src.exists)
+    throw new Error('Your database file could not be found — try restarting the app');
 
   const storageRef = await backupRef();
   await putFile(storageRef, src.uri);

@@ -1,5 +1,6 @@
 import { File, Directory, Paths } from 'expo-file-system';
-import { sqliteDb } from '@/db/client';
+import { sql } from 'drizzle-orm';
+import { db } from '@/db/client';
 
 const DB_NAME = 'tally.db';
 const BACKUP_DIR_NAME = 'Tally Backups';
@@ -13,8 +14,8 @@ function backupDir(): Directory {
   return new Directory(Paths.document, BACKUP_DIR_NAME);
 }
 
-function checkpointWal(): void {
-  sqliteDb.execSync('PRAGMA wal_checkpoint(TRUNCATE);');
+async function checkpointWal(): Promise<void> {
+  await db.run(sql`PRAGMA wal_checkpoint(TRUNCATE);`);
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -32,11 +33,12 @@ export function getBackupDir(): Directory {
 }
 
 /** Copy the live DB into Documents/Tally Backups/tally_backup.db, replacing any previous backup. */
-export function backupLocally(): LocalBackupEntry {
-  checkpointWal();
+export async function backupLocally(): Promise<LocalBackupEntry> {
+  await checkpointWal();
 
   const src = dbFile();
-  if (!src.exists) throw new Error('Your database file could not be found — try restarting the app');
+  if (!src.exists)
+    throw new Error('Your database file could not be found — try restarting the app');
 
   const dir = getBackupDir();
   const dest = new File(dir, BACKUP_FILENAME);
@@ -67,27 +69,26 @@ export function listLocalBackups(): LocalBackupEntry[] {
  */
 export async function restoreFromLocal(backupUri: string): Promise<void> {
   const src = new File(backupUri);
-  if (!src.exists) throw new Error("The backup file couldn't be found — it may have been moved or deleted");
+  if (!src.exists)
+    throw new Error("The backup file couldn't be found — it may have been moved or deleted");
 
   // ATTACH needs a decoded filesystem path — strip file:// and decode %20 etc.
   const backupPath = decodeURIComponent(src.uri.replace(/^file:\/\//, ''));
 
-  await sqliteDb.execAsync(`ATTACH DATABASE '${backupPath}' AS bk`);
+  await db.run(sql`ATTACH DATABASE ${backupPath} AS bk`);
   try {
-    await sqliteDb.withTransactionAsync(async () => {
-      await sqliteDb.execAsync(`
-        DELETE FROM budgets;
-        DELETE FROM transactions;
-        DELETE FROM categories;
-        DELETE FROM users;
-        INSERT INTO users       SELECT * FROM bk.users;
-        INSERT INTO categories  SELECT * FROM bk.categories;
-        INSERT INTO transactions SELECT * FROM bk.transactions;
-        INSERT INTO budgets      SELECT * FROM bk.budgets;
-      `);
+    await db.transaction(async (tx) => {
+      await tx.run(sql`DELETE FROM budgets;`);
+      await tx.run(sql`DELETE FROM transactions;`);
+      await tx.run(sql`DELETE FROM categories;`);
+      await tx.run(sql`DELETE FROM users;`);
+      await tx.run(sql`INSERT INTO users SELECT * FROM bk.users;`);
+      await tx.run(sql`INSERT INTO categories SELECT * FROM bk.categories;`);
+      await tx.run(sql`INSERT INTO transactions SELECT * FROM bk.transactions;`);
+      await tx.run(sql`INSERT INTO budgets SELECT * FROM bk.budgets;`);
     });
   } finally {
-    await sqliteDb.execAsync(`DETACH DATABASE bk`);
+    await db.run(sql`DETACH DATABASE bk`);
   }
 }
 

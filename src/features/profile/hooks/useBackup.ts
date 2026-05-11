@@ -54,7 +54,7 @@ export function useBackup() {
     setBackingUpLocal(true);
     setError(null);
     try {
-      const entry = backupLocally();
+      const entry = await backupLocally();
       const ts = entry.createdAt.toISOString();
       setLastLocalBackup(ts);
       await updateUser({ lastLocalBackup: ts });
@@ -66,21 +66,24 @@ export function useBackup() {
     }
   }, [backingUpLocal, user]);
 
-  const runLocalRestore = useCallback(async (backupUri: string) => {
-    if (restoringLocal) return;
-    setRestoringLocal(true);
-    setError(null);
-    try {
-      await restoreFromLocal(backupUri);
-      await onRestoreSuccess();
-    } catch (err) {
-      haptics.error?.();
-      setError(err instanceof Error ? err.message : 'Local restore failed');
-      toast.error('Restore failed — the backup file may be corrupted or missing');
-    } finally {
-      setRestoringLocal(false);
-    }
-  }, [restoringLocal]);
+  const runLocalRestore = useCallback(
+    async (backupUri: string) => {
+      if (restoringLocal) return;
+      setRestoringLocal(true);
+      setError(null);
+      try {
+        await restoreFromLocal(backupUri);
+        await onRestoreSuccess();
+      } catch (err) {
+        haptics.error?.();
+        setError(err instanceof Error ? err.message : 'Local restore failed');
+        toast.error('Restore failed — the backup file may be corrupted or missing');
+      } finally {
+        setRestoringLocal(false);
+      }
+    },
+    [restoringLocal],
+  );
 
   // ─── Online backup ───────────────────────────────────────────────────────────
 

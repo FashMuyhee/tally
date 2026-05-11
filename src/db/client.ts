@@ -1,8 +1,9 @@
 import * as SQLite from 'expo-sqlite';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
+import { sql } from 'drizzle-orm';
 import * as schema from './schema';
 
-export const sqliteDb = SQLite.openDatabaseSync('tally.db');
+const sqliteDb = SQLite.openDatabaseSync('tally.db');
 
 export const db = drizzle(sqliteDb, { schema });
 
@@ -12,10 +13,10 @@ export const db = drizzle(sqliteDb, { schema });
  * `IF NOT EXISTS` makes every call idempotent — safe to call on every launch.
  */
 export async function initDatabase() {
-  await sqliteDb.execAsync(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
+  await db.run(sql`PRAGMA journal_mode = WAL;`);
+  await db.run(sql`PRAGMA foreign_keys = ON;`);
 
+  await db.run(sql`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY,
       name TEXT NOT NULL,
@@ -30,7 +31,9 @@ export async function initDatabase() {
       avatar_seed TEXT,
       created_at TEXT NOT NULL
     );
+  `);
 
+  await db.run(sql`
     CREATE TABLE IF NOT EXISTS categories (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
@@ -43,7 +46,9 @@ export async function initDatabase() {
       is_default INTEGER DEFAULT 0,
       created_at TEXT NOT NULL
     );
+  `);
 
+  await db.run(sql`
     CREATE TABLE IF NOT EXISTS transactions (
       id TEXT PRIMARY KEY,
       type TEXT NOT NULL,
@@ -58,7 +63,9 @@ export async function initDatabase() {
       receipt_uri TEXT,
       created_at TEXT NOT NULL
     );
+  `);
 
+  await db.run(sql`
     CREATE TABLE IF NOT EXISTS budgets (
       id TEXT PRIMARY KEY,
       category_id TEXT REFERENCES categories(id),
@@ -72,12 +79,16 @@ export async function initDatabase() {
 
   // Migration: add new backup columns to existing installs (idempotent — SQLite
   // throws on duplicate columns, so we catch and ignore those errors individually).
-  for (const sql of [
-    `ALTER TABLE users ADD COLUMN online_backup_enabled INTEGER DEFAULT 0`,
-    `ALTER TABLE users ADD COLUMN last_local_backup TEXT`,
-    `ALTER TABLE users ADD COLUMN last_online_backup TEXT`,
-    `ALTER TABLE users ADD COLUMN avatar_seed TEXT`,
+  for (const query of [
+    sql`ALTER TABLE users ADD COLUMN online_backup_enabled INTEGER DEFAULT 0`,
+    sql`ALTER TABLE users ADD COLUMN last_local_backup TEXT`,
+    sql`ALTER TABLE users ADD COLUMN last_online_backup TEXT`,
+    sql`ALTER TABLE users ADD COLUMN avatar_seed TEXT`,
   ]) {
-    try { await sqliteDb.execAsync(sql); } catch { /* column already exists */ }
+    try {
+      await db.run(query);
+    } catch {
+      /* column already exists */
+    }
   }
 }
