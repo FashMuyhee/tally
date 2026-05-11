@@ -6,7 +6,7 @@ import { backupOnline, restoreFromOnline, getOnlineBackupDate } from '@/lib/onli
 import { getUser, updateUser } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 
 function toLabel(ts: string | null): string | null {
   if (!ts) return null;

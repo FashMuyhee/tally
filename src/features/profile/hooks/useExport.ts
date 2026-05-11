@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 import { exportAndShare } from '@/lib/data-transfer';
 import { haptics } from '@/lib';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 
 export function useExport() {
   const [exporting, setExporting] = useState(false);

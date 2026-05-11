@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 import { getTransaction, updateTransaction, TransactionWithCategory } from '@/db/queries';
 import { formatDisplayAmount, haptics } from '@/lib';
 import { useAppStore } from '@/stores';

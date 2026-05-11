@@ -15,7 +15,7 @@ import {
 } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet } from '@/components/ui';
 import { resetAndReseed } from '@/db';

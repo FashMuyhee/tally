@@ -15,7 +15,7 @@ import { useBottomSheet } from '@/hooks';
 import { useAppStore } from '@/stores';
 import { updateUser } from '@/db/queries';
 import { haptics } from '@/lib';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 
 const PREDEFINED_SEEDS = [
   'Felix',

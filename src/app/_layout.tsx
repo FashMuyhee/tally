@@ -14,7 +14,7 @@ import { UpdateBanner, PrivacyBanner } from '@/components/ui';
 import { useAppStore } from '@/stores';
 import { WalkthroughProvider } from '@/components/walkthrough';
 import { LockProvider } from '@/components/lock';
-import { ToastProvider } from 'react-native-pretty-toast';
+import { Toaster } from 'sonner-native';
 import { Platform } from 'react-native';
 
 SplashScreen.preventAutoHideAsync();
@@ -75,7 +75,6 @@ export default function RootLayout() {
           <WalkthroughProvider>
           <UpdateBanner />
           <PrivacyBanner />
-          <ToastProvider>
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="index" />
               <Stack.Screen name="welcome" />
@@ -92,7 +91,7 @@ export default function RootLayout() {
                 }}
               />
             </Stack>
-          </ToastProvider>
+            <Toaster />
           </WalkthroughProvider>
           </LockProvider>
         </ThemeProvider>

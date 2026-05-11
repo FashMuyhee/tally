@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 import { getBudget, updateBudget, deleteBudget, BudgetWithCategory } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';

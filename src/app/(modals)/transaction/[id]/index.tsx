@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { PencilIcon as Pencil, Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteTransaction } from '@/db/queries';

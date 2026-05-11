@@ -4,7 +4,7 @@ import { pickAndParseExport, applyImport, ImportValidationError, type TallyExpor
 import { getUser } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 
 type ImportStep = 'idle' | 'picking' | 'preview' | 'importing' | 'error';
 

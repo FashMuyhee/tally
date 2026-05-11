@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 import { format } from 'date-fns';
 import { getBudgetByCategoryAndMonth, insertBudget, insertCategory, updateBudget } from '@/db/queries';
 import { CategoryType, haptics } from '@/lib';

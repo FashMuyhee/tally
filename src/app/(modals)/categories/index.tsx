@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteCategory, getCategoryTransactionCount, getCategories } from '@/db/queries';

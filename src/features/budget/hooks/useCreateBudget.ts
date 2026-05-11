@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
-import { toast } from 'react-native-pretty-toast';
+import { toast } from 'sonner-native';
 import { getCategories, getBudgets, insertBudget } from '@/db/queries';
 import { Category } from '@/db/schema';
 import { CategoryType, haptics } from '@/lib';
