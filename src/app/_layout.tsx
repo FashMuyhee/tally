@@ -70,31 +70,31 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <KeyboardProvider>
-        <ThemeProvider>
-          <LockProvider>
-          <WalkthroughProvider>
-          <UpdateBanner />
-          <PrivacyBanner />
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="welcome" />
-              <Stack.Screen name="onboarding" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen
-                name="(modals)"
-                options={{
-                  headerShown: false,
-                  sheetLargestUndimmedDetentIndex: 0,
-                  sheetAllowedDetents: [1],
-                  presentation: Platform.OS == 'android' ? 'modal' : 'formSheet',
-                  animation: 'slide_from_bottom',
-                }}
-              />
-            </Stack>
-            <Toaster />
-          </WalkthroughProvider>
-          </LockProvider>
-        </ThemeProvider>
+          <ThemeProvider>
+            <LockProvider>
+              <WalkthroughProvider>
+                <UpdateBanner />
+                <PrivacyBanner />
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="welcome" />
+                  <Stack.Screen name="onboarding" />
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen
+                    name="(modals)"
+                    options={{
+                      headerShown: false,
+                      sheetLargestUndimmedDetentIndex: 0,
+                      sheetAllowedDetents: [1],
+                      presentation: Platform.OS == 'android' ? 'modal' : 'formSheet',
+                      animation: 'slide_from_bottom',
+                    }}
+                  />
+                </Stack>
+                <Toaster />
+              </WalkthroughProvider>
+            </LockProvider>
+          </ThemeProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

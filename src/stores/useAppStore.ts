@@ -110,6 +110,6 @@ export const useAppStore = create<AppStore>()(
         walkthroughSeen: state.walkthroughSeen,
         appLockEnabled: state.appLockEnabled,
       }),
-    }
-  )
+    },
+  ),
 );

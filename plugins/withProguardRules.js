@@ -1,8 +1,8 @@
-const { withDangerousMod } = require("@expo/config-plugins");
-const fs = require("fs");
-const path = require("path");
+const { withDangerousMod } = require('@expo/config-plugins');
+const fs = require('fs');
+const path = require('path');
 
-const MARKER = "# [withProguardRules]";
+const MARKER = '# [withProguardRules]';
 
 const RULES = `
 ${MARKER}
@@ -106,17 +106,15 @@ ${MARKER}
 
 const withProguardRules = (config) => {
   return withDangerousMod(config, [
-    "android",
+    'android',
     async (config) => {
       const proguardPath = path.join(
         config.modRequest.platformProjectRoot,
-        "app",
-        "proguard-rules.pro"
+        'app',
+        'proguard-rules.pro',
       );
 
-      let contents = fs.existsSync(proguardPath)
-        ? fs.readFileSync(proguardPath, "utf8")
-        : "";
+      let contents = fs.existsSync(proguardPath) ? fs.readFileSync(proguardPath, 'utf8') : '';
 
       if (!contents.includes(MARKER)) {
         contents += RULES;

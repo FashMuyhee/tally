@@ -92,7 +92,7 @@ export async function updateTransaction(
     time?: string | null;
     isRecurring?: boolean;
     recurringPeriod?: string | null;
-  }
+  },
 ) {
   await db.update(transactions).set(data).where(eq(transactions.id, id));
 }

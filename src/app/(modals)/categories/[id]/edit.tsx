@@ -11,12 +11,17 @@ import { useTheme } from '@/lib';
 export default function EditCategory() {
   const { tk } = useTheme();
   const {
-    name, setName,
-    type, setType,
-    icon, setIcon,
-    color, softColor,
+    name,
+    setName,
+    type,
+    setType,
+    icon,
+    setIcon,
+    color,
+    softColor,
     handleColorChange,
-    budgetAmount, setBudgetAmount,
+    budgetAmount,
+    setBudgetAmount,
     loading,
     saving,
     deleting,

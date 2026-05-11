@@ -1,11 +1,5 @@
 import React, { useEffect, useCallback } from 'react';
-import {
-  Pressable,
-  Text,
-  View,
-  useWindowDimensions,
-  Platform,
-} from 'react-native';
+import { Pressable, Text, View, useWindowDimensions, Platform } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -128,10 +122,7 @@ function SpotlightOverlay({
       <Animated.View style={rightStyle} />
       <Animated.View style={bottomStyle} />
       {/* Accent ring around spotlight */}
-      <Animated.View
-        style={ringStyle}
-        className="border-accent"
-      />
+      <Animated.View style={ringStyle} className="border-accent" />
     </>
   );
 }
@@ -173,8 +164,7 @@ function TooltipCard({
         width: cardW,
       };
     }
-    const spotBottom =
-      (step.spotlight.top + step.spotlight.height) * screenH;
+    const spotBottom = (step.spotlight.top + step.spotlight.height) * screenH;
     const spotTop = step.spotlight.top * screenH;
 
     if (step.tooltipPosition === 'bottom') {
@@ -239,10 +229,7 @@ function TooltipCard({
         >
           <Text style={{ fontSize: 22 }}>{step.emoji}</Text>
         </View>
-        <Text
-          className="font-geist-bold text-text flex-1"
-          style={{ fontSize: 17, lineHeight: 22 }}
-        >
+        <Text className="font-geist-bold text-text flex-1" style={{ fontSize: 17, lineHeight: 22 }}>
           {step.title}
         </Text>
       </View>
@@ -266,8 +253,7 @@ function TooltipCard({
                 width: i === index ? 18 : 6,
                 height: 6,
                 borderRadius: 3,
-                backgroundColor:
-                  i === index ? tk.accent : tk.border2,
+                backgroundColor: i === index ? tk.accent : tk.border2,
                 // Smooth width transition handled by the key-driven re-mount
               }}
             />
@@ -278,10 +264,7 @@ function TooltipCard({
         <View className="flex-row items-center gap-3">
           {!isFirst && !isLast && (
             <Pressable onPress={onSkip} hitSlop={8}>
-              <Text
-                className="font-geist-medium text-text3"
-                style={{ fontSize: 14 }}
-              >
+              <Text className="font-geist-medium text-text3" style={{ fontSize: 14 }}>
                 Skip
               </Text>
             </Pressable>
@@ -295,10 +278,7 @@ function TooltipCard({
               borderRadius: 100,
             }}
           >
-            <Text
-              className="font-geist-semibold"
-              style={{ fontSize: 14, color: tk.accentText }}
-            >
+            <Text className="font-geist-semibold" style={{ fontSize: 14, color: tk.accentText }}>
               {isLast ? 'Done' : 'Next →'}
             </Text>
           </Pressable>
@@ -316,10 +296,9 @@ export function WalkthroughOverlay({ currentIndex, onNext, onSkip }: Props) {
   const step = WALKTHROUGH_STEPS[currentIndex];
   if (!step) return null;
 
-  const overlayColor =
-    step.spotlight
-      ? `rgba(0,0,0,${OVERLAY_ALPHA})`
-      : `rgba(0,0,0,${OVERLAY_ALPHA})`;
+  const overlayColor = step.spotlight
+    ? `rgba(0,0,0,${OVERLAY_ALPHA})`
+    : `rgba(0,0,0,${OVERLAY_ALPHA})`;
 
   return (
     <Animated.View

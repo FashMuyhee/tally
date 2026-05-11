@@ -49,7 +49,7 @@ export async function updateCategory(
     softColor?: string;
     type?: string;
     budgetAmount?: number | null;
-  }
+  },
 ) {
   await db.update(categories).set(data).where(eq(categories.id, id));
 }

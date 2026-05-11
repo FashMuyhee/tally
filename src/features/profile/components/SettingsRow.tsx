@@ -29,7 +29,6 @@ export function SettingsRow({
   showChevron = true,
   last = false,
 }: SettingsRowProps) {
-  
   const _onPress = () => {
     haptics.tap();
     if (onPress) {

@@ -14,17 +14,20 @@ interface Props {
   onRetry: () => void;
 }
 
-export function ImportSheet({ visible, step, preview, errorMessage, onClose, onConfirm, onRetry }: Props) {
+export function ImportSheet({
+  visible,
+  step,
+  preview,
+  errorMessage,
+  onClose,
+  onConfirm,
+  onRetry,
+}: Props) {
   const { tk } = useTheme();
   const busy = step === 'picking' || step === 'importing';
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable className="flex-1 bg-black/50" onPress={busy ? undefined : onClose} />
       <View className="bg-surface rounded-t-3xl px-5 pt-5 pb-10">
         <View className="w-10 h-1 rounded-full bg-surface3 self-center mb-5" />
@@ -50,10 +53,7 @@ export function ImportSheet({ visible, step, preview, errorMessage, onClose, onC
               <StatRow label="Transactions" value={preview.transactions.length} />
               <StatRow label="Categories" value={preview.categories.length} />
               <StatRow label="Budgets" value={preview.budgets.length} />
-              <StatRow
-                label="Exported"
-                value={new Date(preview.exportedAt).toLocaleDateString()}
-              />
+              <StatRow label="Exported" value={new Date(preview.exportedAt).toLocaleDateString()} />
             </View>
 
             <View className="gap-3">
@@ -61,7 +61,9 @@ export function ImportSheet({ visible, step, preview, errorMessage, onClose, onC
                 onPress={onConfirm}
                 className="h-14 rounded-full bg-text items-center justify-center active:opacity-85"
               >
-                <Text className="text-[16px] font-geist-semibold text-bg">Import & replace data</Text>
+                <Text className="text-[16px] font-geist-semibold text-bg">
+                  Import & replace data
+                </Text>
               </Pressable>
               <Pressable
                 onPress={onClose}

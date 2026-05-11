@@ -52,9 +52,7 @@ export default function OnboardingSync() {
     const user = await getUser();
     setUser(user);
     haptics.success();
-    navigation.dispatch(
-      CommonActions.reset({ index: 0, routes: [{ name: '(tabs)' }] })
-    );
+    navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: '(tabs)' }] }));
   }
 
   return (

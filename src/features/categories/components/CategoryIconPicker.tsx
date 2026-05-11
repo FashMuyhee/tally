@@ -14,7 +14,12 @@ interface CategoryIconPickerProps {
  * Horizontal scrolling grid of icon swatches.
  * Highlights the currently selected icon with a border ring.
  */
-export function CategoryIconPicker({ selectedIcon, color, softColor, onSelect }: CategoryIconPickerProps) {
+export function CategoryIconPicker({
+  selectedIcon,
+  color,
+  softColor,
+  onSelect,
+}: CategoryIconPickerProps) {
   return (
     <ScrollView
       horizontal
@@ -27,7 +32,10 @@ export function CategoryIconPicker({ selectedIcon, color, softColor, onSelect }:
         return (
           <Pressable
             key={name}
-            onPress={() => { haptics.select(); onSelect(name); }}
+            onPress={() => {
+              haptics.select();
+              onSelect(name);
+            }}
             className="w-11 h-11 rounded-[12px] items-center justify-center"
             style={{
               backgroundColor: isSelected ? softColor : undefined,

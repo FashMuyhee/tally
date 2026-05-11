@@ -33,7 +33,12 @@ const SCREEN_HEIGHT = Dimensions.get('screen').height;
  * No conversion is performed — this only updates the currency symbol shown in the UI.
  */
 export function CurrencySheet({ visible, currentCode, onSelect, onClose }: CurrencySheetProps) {
-  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, ANIM_MS, SCREEN_HEIGHT);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(
+    visible,
+    onClose,
+    ANIM_MS,
+    SCREEN_HEIGHT,
+  );
   const [selected, setSelected] = useState(currentCode);
 
   const { tk } = useTheme();

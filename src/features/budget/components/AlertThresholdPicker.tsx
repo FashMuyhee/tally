@@ -22,12 +22,17 @@ export function AlertThresholdPicker({ value, onChange }: Props) {
           return (
             <Pressable
               key={p}
-              onPress={() => { haptics.select(); onChange(p); }}
+              onPress={() => {
+                haptics.select();
+                onChange(p);
+              }}
               className={`flex-1 py-2 rounded-[12px] items-center border ${
                 active ? 'bg-text border-text' : 'bg-surface border-border'
               }`}
             >
-              <Text className={`text-[13px] font-geist-semibold ${active ? 'text-bg' : 'text-text2'}`}>
+              <Text
+                className={`text-[13px] font-geist-semibold ${active ? 'text-bg' : 'text-text2'}`}
+              >
                 {Math.round(p * 100)}%
               </Text>
             </Pressable>

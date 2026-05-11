@@ -1,13 +1,6 @@
 import { router } from 'expo-router';
 import React from 'react';
-import {
-  ActivityIndicator,
-  Keyboard,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';

@@ -18,7 +18,10 @@ export function AmountPresets({ presets, current, onSelect }: Props) {
         return (
           <Pressable
             key={p}
-            onPress={() => { haptics.select(); onSelect(p); }}
+            onPress={() => {
+              haptics.select();
+              onSelect(p);
+            }}
             className={`px-[14px] py-2 rounded-full border ${
               active ? 'bg-text border-text' : 'bg-surface2 border-border'
             }`}

@@ -273,7 +273,12 @@ interface SyncSheetProps {
 
 export function SyncSheet({ visible, onClose }: SyncSheetProps) {
   const { tk } = useTheme();
-  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, ANIM_MS, SCREEN_HEIGHT);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(
+    visible,
+    onClose,
+    ANIM_MS,
+    SCREEN_HEIGHT,
+  );
   const [localBackups, setLocalBackups] = useState<LocalBackupEntry[]>([]);
 
   const {

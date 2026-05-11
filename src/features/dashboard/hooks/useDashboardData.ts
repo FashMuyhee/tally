@@ -1,17 +1,30 @@
 import { useEffect, useState } from 'react';
-import { getBudgets, BudgetWithCategory, getTransactions, TransactionWithCategory, getCategories } from '@/db/queries';
+import {
+  getBudgets,
+  BudgetWithCategory,
+  getTransactions,
+  TransactionWithCategory,
+  getCategories,
+} from '@/db/queries';
 import { CategoryType, TransactionType } from '@/lib';
 import {
-  PRIVACY_NAME, PRIVACY_BALANCE, PRIVACY_INCOME, PRIVACY_SPENT, PRIVACY_SAVED,
-  PRIVACY_TOTAL_BUDGET, PRIVACY_BUDGET_USED, PRIVACY_BUDGET_REMAINING,
-  PRIVACY_TOP_CATEGORIES, PRIVACY_TRANSACTIONS,
+  PRIVACY_NAME,
+  PRIVACY_BALANCE,
+  PRIVACY_INCOME,
+  PRIVACY_SPENT,
+  PRIVACY_SAVED,
+  PRIVACY_TOTAL_BUDGET,
+  PRIVACY_BUDGET_USED,
+  PRIVACY_BUDGET_REMAINING,
+  PRIVACY_TOP_CATEGORIES,
+  PRIVACY_TRANSACTIONS,
 } from '@/lib/privacy-data';
-
-/** The well-known ID for the default Savings expense category. */
-const SAVINGS_CATEGORY_ID = 'cat_savings';
 import { useAppStore } from '@/stores';
 import { Category } from '@/db/schema';
 import { format } from 'date-fns';
+
+/** The well-known ID for the default Savings expense category. */
+const SAVINGS_CATEGORY_ID = 'cat_savings';
 
 export function useDashboardData() {
   const user = useAppStore((s) => s.user);
@@ -31,7 +44,7 @@ export function useDashboardData() {
   }, [lastMutationAt]);
 
   const symbol = user?.currencySymbol ?? '₦';
-  
+
   const name = user?.name ?? 'there';
 
   if (privacyMode) {
@@ -52,7 +65,6 @@ export function useDashboardData() {
     };
   }
 
-
   const totalIncome = transactions
     .filter((t) => t.type === TransactionType.Income)
     .reduce((sum, t) => sum + (t.amount ?? 0), 0);
@@ -70,11 +82,14 @@ export function useDashboardData() {
   const budgetUsed = totalBudget > 0 ? totalSpent / totalBudget : 0;
   const budgetRemaining = totalBudget - totalSpent;
 
-  const spendingMap = transactions.reduce((acc, t) => {
-    if (!t.categoryId) return acc;
-    acc[t.categoryId] = (acc[t.categoryId] || 0) + (t.amount ?? 0);
-    return acc;
-  }, {} as Record<string, number>);
+  const spendingMap = transactions.reduce(
+    (acc, t) => {
+      if (!t.categoryId) return acc;
+      acc[t.categoryId] = (acc[t.categoryId] || 0) + (t.amount ?? 0);
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
 
   const topCategories = categories
     .filter((c) => c.type === CategoryType.Expense)

@@ -52,7 +52,11 @@ export function BalanceCard({
             Total Balance
           </Text>
           {hideBalances ? (
-            <EyeOff size={14} className="text-white/40 ml-[6px] dark:text-gray-800" strokeWidth={2} />
+            <EyeOff
+              size={14}
+              className="text-white/40 ml-[6px] dark:text-gray-800"
+              strokeWidth={2}
+            />
           ) : (
             <Eye size={14} className="text-white/40 ml-[6px] dark:text-gray-800" strokeWidth={2} />
           )}

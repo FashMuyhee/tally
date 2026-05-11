@@ -82,7 +82,12 @@ export function useEditCategory() {
         if (existing) {
           await updateBudget(existing.id, { amount: parsedBudget });
         } else {
-          await insertBudget({ id: `bud_${Date.now()}`, categoryId: id!, month: currentMonth, amount: parsedBudget });
+          await insertBudget({
+            id: `bud_${Date.now()}`,
+            categoryId: id!,
+            month: currentMonth,
+            amount: parsedBudget,
+          });
         }
       }
 
@@ -108,7 +113,9 @@ export function useEditCategory() {
     const txCount = await getCategoryTransactionCount(id!);
     if (txCount > 0) {
       haptics.error();
-      toast.error(`This category has ${txCount} transaction${txCount > 1 ? 's' : ''} linked to it — reassign or delete them first`);
+      toast.error(
+        `This category has ${txCount} transaction${txCount > 1 ? 's' : ''} linked to it — reassign or delete them first`,
+      );
       return;
     }
 
@@ -128,12 +135,17 @@ export function useEditCategory() {
   }
 
   return {
-    name, setName,
-    type, setType,
-    icon, setIcon,
-    color, softColor,
+    name,
+    setName,
+    type,
+    setType,
+    icon,
+    setIcon,
+    color,
+    softColor,
     handleColorChange,
-    budgetAmount, setBudgetAmount,
+    budgetAmount,
+    setBudgetAmount,
     loading,
     saving,
     deleting,

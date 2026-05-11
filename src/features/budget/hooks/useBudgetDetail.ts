@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { getBudget, BudgetWithCategory, getTransactions, TransactionWithCategory } from '@/db/queries';
+import {
+  getBudget,
+  BudgetWithCategory,
+  getTransactions,
+  TransactionWithCategory,
+} from '@/db/queries';
 
 export function useBudgetDetail(id: string | undefined) {
   const [budget, setBudget] = useState<BudgetWithCategory | null>(null);

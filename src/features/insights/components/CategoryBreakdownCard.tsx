@@ -25,7 +25,10 @@ export function CategoryBreakdownCard({ segments }: Props) {
               return (
                 <View key={seg.name} className="flex-row items-center">
                   {/* Color swatch driven by DB category color */}
-                  <View className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: seg.color }} />
+                  <View
+                    className="w-2 h-2 rounded-full mr-2"
+                    style={{ backgroundColor: seg.color }}
+                  />
                   <Text className="flex-1 text-[12px] font-geist text-text2" numberOfLines={1}>
                     {seg.name}
                   </Text>

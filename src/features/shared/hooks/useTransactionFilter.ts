@@ -46,7 +46,10 @@ function getDateRange(
       return { start: startOfDay(yesterday), end: endOfDay(yesterday) };
     }
     case FilterPeriod.ThisWeek:
-      return { start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }) };
+      return {
+        start: startOfWeek(now, { weekStartsOn: 1 }),
+        end: endOfWeek(now, { weekStartsOn: 1 }),
+      };
     case FilterPeriod.LastWeek: {
       const lastWeekStart = startOfWeek(subDays(now, 7), { weekStartsOn: 1 });
       const lastWeekEnd = endOfWeek(subDays(now, 7), { weekStartsOn: 1 });

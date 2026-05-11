@@ -9,15 +9,11 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { runOnJS } from 'react-native-worklets';
 import { CatChip } from '@/components/ui';
 import { useBottomSheet } from '@/hooks';
-import {  haptics, useTheme } from '@/lib';
+import { haptics, useTheme } from '@/lib';
 
 const VISIBLE_COUNT = 7;
 const SHEET_ANIM_MS = 260;
@@ -120,7 +116,12 @@ function CategorySheet({
   onClose: () => void;
 }) {
   const { tk } = useTheme();
-  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, SHEET_ANIM_MS, 400);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(
+    visible,
+    onClose,
+    SHEET_ANIM_MS,
+    400,
+  );
 
   if (!mounted) return null;
 

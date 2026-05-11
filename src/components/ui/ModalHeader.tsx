@@ -42,7 +42,10 @@ export function ModalHeader({
   return (
     <View className={`flex-row items-center px-5 pt-2 pb-4 ${className}`}>
       <Pressable
-        onPress={() => { haptics.tap(); router.back(); }}
+        onPress={() => {
+          haptics.tap();
+          router.back();
+        }}
         className={`${dismissShape} items-center justify-center`}
       >
         <DismissIcon size={dismissSize} className="text-text" strokeWidth={2} />
@@ -72,9 +75,7 @@ export function ModalHeader({
             <ActivityIndicator size="small" />
           ) : right.label ? (
             <>
-              {right.icon && (
-                <right.icon size={14} className="text-text" strokeWidth={2.5} />
-              )}
+              {right.icon && <right.icon size={14} className="text-text" strokeWidth={2.5} />}
               <Text className="text-[13px] font-geist-semibold text-text">{right.label}</Text>
             </>
           ) : right.icon ? (
@@ -85,9 +86,11 @@ export function ModalHeader({
             />
           ) : null}
         </Pressable>
+      ) : /* Spacer to keep title centred when no right action */
+      dismissVariant === 'close' ? (
+        <View className="w-9" />
       ) : (
-        /* Spacer to keep title centred when no right action */
-        dismissVariant === 'close' ? <View className="w-9" /> : <View className="w-10" />
+        <View className="w-10" />
       )}
     </View>
   );

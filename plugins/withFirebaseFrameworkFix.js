@@ -12,30 +12,51 @@
  * modular headers, so `<React/...>` includes resolve via the normal header search
  * paths while Firebase still links statically.
  */
-const { withDangerousMod } = require("@expo/config-plugins");
-const fs = require("fs");
-const path = require("path");
+const { withDangerousMod } = require('@expo/config-plugins');
+const fs = require('fs');
+const path = require('path');
 
-const PRE_INSTALL_MARKER = "# [withFirebaseFrameworkFix:pre_install]";
-const POST_INSTALL_MARKER = "# [withFirebaseFrameworkFix:post_install]";
+const PRE_INSTALL_MARKER = '# [withFirebaseFrameworkFix:pre_install]';
+const POST_INSTALL_MARKER = '# [withFirebaseFrameworkFix:post_install]';
 
 // Pods that MUST stay as frameworks (Swift needs modular headers, or they are core RN infra).
 // Everything else is forced to static_library so Clang module compilation (-fmodules) is not
 // applied, which prevents the '<atomic> file not found' error that occurs when any pod
 // transitively includes React Fabric C++ headers under use_frameworks! :static.
 const FRAMEWORK_PREFIXES = [
-  "React", "RCT", "Firebase", "Google", "GTM", "nanopb",
-  "abseil", "gRPC", "leveldb", "openssl", "BoringSSL", "Crashlytics", "FIR",
-  "Recaptcha",
+  'React',
+  'RCT',
+  'Firebase',
+  'Google',
+  'GTM',
+  'nanopb',
+  'abseil',
+  'gRPC',
+  'leveldb',
+  'openssl',
+  'BoringSSL',
+  'Crashlytics',
+  'FIR',
+  'Recaptcha',
   // Expo modules disable use_frameworks! themselves and use @import — keep modules enabled.
-  "Expo", "EX", "expo-", "ABI",
+  'Expo',
+  'EX',
+  'expo-',
+  'ABI',
 ];
 const FRAMEWORK_EXACT = [
-  "hermes-engine", "DoubleConversion", "RCT-Folly", "fmt", "glog", "boost", "fast_float",
-  "FlipperKit", "Flipper",
+  'hermes-engine',
+  'DoubleConversion',
+  'RCT-Folly',
+  'fmt',
+  'glog',
+  'boost',
+  'fast_float',
+  'FlipperKit',
+  'Flipper',
   // Swift pods with Fabric C++ headers: must stay frameworks for correct Swift symbol emission.
   // Their public headers are patched directly (see post_install) to guard the C++ imports.
-  "Toast",
+  'Toast',
 ];
 
 const PRE_INSTALL_BLOCK = `
@@ -132,25 +153,22 @@ const POST_INSTALL_BLOCK = `
 
 const withFirebaseFrameworkFix = (config) => {
   return withDangerousMod(config, [
-    "ios",
+    'ios',
     async (config) => {
-      const podfilePath = path.join(config.modRequest.platformProjectRoot, "Podfile");
-      let contents = fs.readFileSync(podfilePath, "utf8");
+      const podfilePath = path.join(config.modRequest.platformProjectRoot, 'Podfile');
+      let contents = fs.readFileSync(podfilePath, 'utf8');
 
       // 1. pre_install: force Firebase pods to static_library (not static framework)
       if (!contents.includes(PRE_INSTALL_MARKER)) {
         // Insert before the first `target` block
-        contents = contents.replace(
-          /^(target .+do\s*$)/m,
-          `${PRE_INSTALL_BLOCK}$1`
-        );
+        contents = contents.replace(/^(target .+do\s*$)/m, `${PRE_INSTALL_BLOCK}$1`);
       }
 
       // 2. post_install: allow non-modular includes (belt-and-suspenders)
       if (!contents.includes(POST_INSTALL_MARKER)) {
         contents = contents.replace(
           /(post_install do \|installer\|[\s\S]*?\n)(  end\n)/,
-          (match, body, closing) => `${body}${POST_INSTALL_BLOCK}${closing}`
+          (match, body, closing) => `${body}${POST_INSTALL_BLOCK}${closing}`,
         );
       }
 

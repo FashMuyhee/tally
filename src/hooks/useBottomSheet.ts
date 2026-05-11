@@ -8,12 +8,12 @@ const SCREEN_HEIGHT = Dimensions.get('screen').height;
 /**
  * Reusable animation logic for custom bottom sheets using Reanimated.
  * Handles the slide-up animation, backdrop fade, and Android back button dismissal.
- * 
+ *
  * @param visible - Controls whether the sheet should be visible.
  * @param onClose - Callback invoked when the sheet finishes dismissing.
  * @param animMs - Duration of the animation in milliseconds. Default is 250.
  * @param hiddenTranslateY - The translateY value when the sheet is completely hidden. Defaults to screen height.
- * 
+ *
  * @returns An object containing:
  * - `mounted`: Boolean indicating if the sheet should be rendered in the DOM.
  * - `dismiss`: A function to trigger the dismiss animation manually (accepts an optional callback).
@@ -24,7 +24,7 @@ export function useBottomSheet(
   visible: boolean,
   onClose: () => void,
   animMs: number = 250,
-  hiddenTranslateY: number = SCREEN_HEIGHT
+  hiddenTranslateY: number = SCREEN_HEIGHT,
 ) {
   const translateY = useSharedValue(hiddenTranslateY);
   const backdropOpacity = useSharedValue(0);
@@ -46,7 +46,7 @@ export function useBottomSheet(
         runOnJS(cb || onClose)();
       });
     },
-    [animMs, hiddenTranslateY, onClose, translateY, backdropOpacity]
+    [animMs, hiddenTranslateY, onClose, translateY, backdropOpacity],
   );
 
   useEffect(() => {

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { pickAndParseExport, applyImport, ImportValidationError, type TallyExport } from '@/lib/data-transfer';
+import {
+  pickAndParseExport,
+  applyImport,
+  ImportValidationError,
+  type TallyExport,
+} from '@/lib/data-transfer';
 import { getUser } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';

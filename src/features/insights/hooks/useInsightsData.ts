@@ -17,7 +17,10 @@ import { TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 import { Period } from '../components';
 import {
-  PRIVACY_SPENT, PRIVACY_BAR_DATA, PRIVACY_CAT_SEGMENTS, PRIVACY_INSIGHT_TEXT,
+  PRIVACY_SPENT,
+  PRIVACY_BAR_DATA,
+  PRIVACY_CAT_SEGMENTS,
+  PRIVACY_INSIGHT_TEXT,
 } from '@/lib/privacy-data';
 
 type BarDatum = { label: string; value: number; active?: boolean };
@@ -37,7 +40,10 @@ function getDateRange(period: Period): { start: Date; end: Date } {
   const now = new Date();
   switch (period) {
     case 'Week':
-      return { start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }) };
+      return {
+        start: startOfWeek(now, { weekStartsOn: 1 }),
+        end: endOfWeek(now, { weekStartsOn: 1 }),
+      };
     case 'Month':
       return { start: startOfMonth(now), end: endOfMonth(now) };
     case 'Year':
@@ -52,7 +58,10 @@ function getPrevDateRange(period: Period): { start: Date; end: Date } {
   switch (period) {
     case 'Week': {
       const prev = subWeeks(now, 1);
-      return { start: startOfWeek(prev, { weekStartsOn: 1 }), end: endOfWeek(prev, { weekStartsOn: 1 }) };
+      return {
+        start: startOfWeek(prev, { weekStartsOn: 1 }),
+        end: endOfWeek(prev, { weekStartsOn: 1 }),
+      };
     }
     case 'Month': {
       const prev = subMonths(now, 1);
@@ -121,7 +130,20 @@ function buildBarData(period: Period, txs: TransactionWithCategory[]): BarDatum[
   }
 
   if (period === 'Year') {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     const year = now.getFullYear();
     const currentMonth = now.getMonth();
     return months.map((label, i) => {
@@ -211,7 +233,10 @@ export function useInsightsData(period: Period): InsightsData {
   const lastPeriodSpent =
     period === 'All'
       ? 0
-      : filterExpenses(transactions, prevStart, prevEnd).reduce((sum, t) => sum + (t.amount ?? 0), 0);
+      : filterExpenses(transactions, prevStart, prevEnd).reduce(
+          (sum, t) => sum + (t.amount ?? 0),
+          0,
+        );
 
   const catMap = new Map<string, { name: string; color: string; value: number }>();
   periodExpenses.forEach((t) => {

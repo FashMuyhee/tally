@@ -12,7 +12,11 @@ type Props = {
 export function BudgetStatsRow({ dailyAvg, remaining, forecast }: Props) {
   const stats = [
     { label: 'Daily avg', value: formatAmountShort(dailyAvg) },
-    { label: 'Left', value: formatAmountShort(remaining), color: remaining > 0 ? 'text-pos' : 'text-neg' },
+    {
+      label: 'Left',
+      value: formatAmountShort(remaining),
+      color: remaining > 0 ? 'text-pos' : 'text-neg',
+    },
     { label: 'Forecast', value: formatAmountShort(forecast) },
   ];
 

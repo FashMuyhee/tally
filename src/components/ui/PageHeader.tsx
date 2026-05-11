@@ -31,7 +31,6 @@ export function PageHeader({
   style,
   large = false,
 }: PageHeaderProps) {
-
   return (
     <View className="flex-row items-center px-5 pt-2 pb-4" style={style}>
       {leftAction && (

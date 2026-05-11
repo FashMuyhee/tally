@@ -12,16 +12,18 @@ interface Props {
   onRestore: (source: RestoreSource) => void;
 }
 
-export function RestoreSheet({ visible, loadingOptions, restoring, options, onClose, onRestore }: Props) {
+export function RestoreSheet({
+  visible,
+  loadingOptions,
+  restoring,
+  options,
+  onClose,
+  onRestore,
+}: Props) {
   const { tk } = useTheme();
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable className="flex-1 bg-black/50" onPress={onClose} />
       <View className="bg-surface rounded-t-3xl px-5 pt-5 pb-10">
         <View className="w-10 h-1 rounded-full bg-surface3 self-center mb-5" />

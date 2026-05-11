@@ -185,26 +185,26 @@ Zustand store fields:
 
 ## Screens
 
-| Screen                  | Route                               |
-| ----------------------- | ----------------------------------- |
-| Welcome / Splash        | `/welcome`                          |
-| Onboarding — Name       | `/onboarding/name`                  |
-| Onboarding — Currency   | `/onboarding/currency`              |
-| Onboarding — Sync       | `/onboarding/sync`                  |
-| Dashboard               | `/(tabs)/`                          |
-| Activity / Wallet       | `/(tabs)/wallet`                    |
-| Insights                | `/(tabs)/insights`                  |
-| Profile                 | `/(tabs)/profile`                   |
-| Add Expense             | `/(modals)/add-expense`             |
-| Search                  | `/(modals)/search`                  |
-| Categories List/Editor  | `/(modals)/categories`              |
-| Category Detail         | `/(modals)/categories/[id]`         |
-| Transaction Detail      | `/(modals)/transaction/[id]`        |
-| Edit Transaction        | `/(modals)/transaction/[id]/edit`   |
-| Budget List             | `/budget`                  |
-| Add Budget              | `/budget/add`              |
-| Budget Detail           | `/budget/[id]`             |
-| Edit Budget             | `/budget/[id]/edit`        |
+| Screen                 | Route                             |
+| ---------------------- | --------------------------------- |
+| Welcome / Splash       | `/welcome`                        |
+| Onboarding — Name      | `/onboarding/name`                |
+| Onboarding — Currency  | `/onboarding/currency`            |
+| Onboarding — Sync      | `/onboarding/sync`                |
+| Dashboard              | `/(tabs)/`                        |
+| Activity / Wallet      | `/(tabs)/wallet`                  |
+| Insights               | `/(tabs)/insights`                |
+| Profile                | `/(tabs)/profile`                 |
+| Add Expense            | `/(modals)/add-expense`           |
+| Search                 | `/(modals)/search`                |
+| Categories List/Editor | `/(modals)/categories`            |
+| Category Detail        | `/(modals)/categories/[id]`       |
+| Transaction Detail     | `/(modals)/transaction/[id]`      |
+| Edit Transaction       | `/(modals)/transaction/[id]/edit` |
+| Budget List            | `/budget`                         |
+| Add Budget             | `/budget/add`                     |
+| Budget Detail          | `/budget/[id]`                    |
+| Edit Budget            | `/budget/[id]/edit`               |
 
 ---
 
@@ -212,17 +212,17 @@ Zustand store fields:
 
 Each module folder has an `index.ts` barrel. **Always import from the module path, never from the file path.**
 
-| Module            | Import path           | Exports                                                                                       |
-| ----------------- | --------------------- | --------------------------------------------------------------------------------------------- |
-| UI components     | `@/components/ui`     | AppSwitch, Button, Card, CatChip, FilterChip, ModalHeader, PageHeader, Progress, SectionHeader, TxRow |
-| Chart components  | `@/components/charts` | BarChart, DonutChart                                                                                  |
-| Layout components | `@/components/layout` | Screen, StyledSafeAreaView, TabBar, TabItem                                                           |
-| Icon components   | `@/components/icons`  | TallyIcon                                                                                             |
-| All components    | `@/components`        | re-exports all of the above                                                                           |
-| DB queries        | `@/db/queries`        | all query functions + TS types from budgets, categories, transactions, users                          |
-| DB (full)         | `@/db`                | db, initDatabase, schema, queries                                                                     |
+| Module            | Import path           | Exports                                                                                                |
+| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| UI components     | `@/components/ui`     | AppSwitch, Button, Card, CatChip, FilterChip, ModalHeader, PageHeader, Progress, SectionHeader, TxRow  |
+| Chart components  | `@/components/charts` | BarChart, DonutChart                                                                                   |
+| Layout components | `@/components/layout` | Screen, StyledSafeAreaView, TabBar, TabItem                                                            |
+| Icon components   | `@/components/icons`  | TallyIcon                                                                                              |
+| All components    | `@/components`        | re-exports all of the above                                                                            |
+| DB queries        | `@/db/queries`        | all query functions + TS types from budgets, categories, transactions, users                           |
+| DB (full)         | `@/db`                | db, initDatabase, schema, queries                                                                      |
 | Lib utilities     | `@/lib`               | all from format.ts + tokens.ts + cn.ts + enums.ts + haptics.ts; ThemeProvider, useTheme from theme.tsx |
-| Store             | `@/stores`            | useAppStore                                                                                           |
+| Store             | `@/stores`            | useAppStore                                                                                            |
 
 **Rules:**
 

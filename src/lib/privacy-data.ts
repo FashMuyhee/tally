@@ -124,18 +124,16 @@ export const PRIVACY_TRANSACTIONS = [
     categoryColor: CAT_COLORS.catFood,
     categorySoftColor: CAT_SOFT_COLORS.catFood,
   },
-
-
 ] as const;
 
 // ─── Derived aggregates ───────────────────────────────────────────────────────
 
 export const PRIVACY_INCOME = PRIVACY_TRANSACTIONS.filter(
-  (t) => t.type === TransactionType.Income
+  (t) => t.type === TransactionType.Income,
 ).reduce((s, t) => s + t.amount, 0); // 535,000
 
 export const PRIVACY_SPENT = PRIVACY_TRANSACTIONS.filter(
-  (t) => t.type === TransactionType.Expense
+  (t) => t.type === TransactionType.Expense,
 ).reduce((s, t) => s + t.amount, 0); // 309,700
 
 export const PRIVACY_BALANCE = PRIVACY_INCOME - PRIVACY_SPENT; // 225,300
@@ -145,7 +143,6 @@ export const PRIVACY_BUDGET_USED = PRIVACY_SPENT / PRIVACY_TOTAL_BUDGET;
 export const PRIVACY_BUDGET_REMAINING = PRIVACY_TOTAL_BUDGET - PRIVACY_SPENT;
 
 export const PRIVACY_TOP_CATEGORIES = [
-
   {
     id: 'p_cat_shop',
     name: 'Shopping',

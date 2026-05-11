@@ -33,10 +33,7 @@ export function useCategoryDetail() {
 
   const { filter, setFilter, filtered, groupedByDate } = useTransactionFilter(allTxs);
 
-  const totalSpent = useMemo(
-    () => allTxs.reduce((s, t) => s + (t.amount ?? 0), 0),
-    [allTxs]
-  );
+  const totalSpent = useMemo(() => allTxs.reduce((s, t) => s + (t.amount ?? 0), 0), [allTxs]);
 
   const avgMonthly = useMemo(() => {
     if (allTxs.length === 0) return 0;

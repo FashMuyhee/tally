@@ -15,9 +15,22 @@ type Props = {
   onPress: () => void;
 };
 
-export function CategoryRow({onPress, icon, color, softColor, name, pct, spent, symbol, showBorder }: Props) {
+export function CategoryRow({
+  onPress,
+  icon,
+  color,
+  softColor,
+  name,
+  pct,
+  spent,
+  symbol,
+  showBorder,
+}: Props) {
   return (
-    <Pressable onPress={onPress} className={cn('flex-row items-center p-[14px] ', showBorder && 'border-b border-border')}>
+    <Pressable
+      onPress={onPress}
+      className={cn('flex-row items-center p-[14px] ', showBorder && 'border-b border-border')}
+    >
       <CatChip icon={icon} color={color} softColor={softColor} size={36} radius={10} />
       <View className="flex-1 ml-[10px]">
         <Text className="text-[14px] font-geist-semibold text-text mb-1">{name}</Text>

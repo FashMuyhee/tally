@@ -20,11 +20,16 @@ export function BudgetProgressCard({ budgetRemaining, totalBudget, budgetUsed, s
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const daysLeft = daysInMonth - now.getDate();
   const monthLabel = format(now, 'MMMM');
-  const isOnTrack = budgetUsed <= (now.getDate() / daysInMonth) + 0.05;
+  const isOnTrack = budgetUsed <= now.getDate() / daysInMonth + 0.05;
 
   return (
     <Animated.View entering={FadeInRight.delay(150).duration(300)}>
-      <Pressable onPress={() => { haptics.tap(); router.push('/budget' as never); }}>
+      <Pressable
+        onPress={() => {
+          haptics.tap();
+          router.push('/budget' as never);
+        }}
+      >
         <Card padding={20}>
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-[11px] font-geist-semibold tracking-[0.8px] text-text3 uppercase">
@@ -41,16 +46,14 @@ export function BudgetProgressCard({ budgetRemaining, totalBudget, budgetUsed, s
           <Text className="text-[13px] font-geist text-text3 mb-3">
             of {formatAmountShort(totalBudget, symbol)} remaining
           </Text>
-          <Progress
-            value={budgetUsed}
-            color={budgetUsed > 0.9 ? tk.neg : tk.accent}
-            height={8}
-          />
+          <Progress value={budgetUsed} color={budgetUsed > 0.9 ? tk.neg : tk.accent} height={8} />
           <View className="flex-row justify-between mt-2">
             <Text className="text-[12px] font-geist text-text3">
               {Math.round(budgetUsed * 100)}% used
             </Text>
-            <Text className={`text-[12px] font-geist-medium ${isOnTrack ? 'text-pos' : 'text-warn'}`}>
+            <Text
+              className={`text-[12px] font-geist-medium ${isOnTrack ? 'text-pos' : 'text-warn'}`}
+            >
               {isOnTrack ? '✓ On track' : '⚠ Over pace'}
             </Text>
           </View>

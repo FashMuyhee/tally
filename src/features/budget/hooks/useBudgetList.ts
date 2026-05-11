@@ -1,6 +1,11 @@
 import { format } from 'date-fns';
 import { useEffect, useMemo, useState } from 'react';
-import { getBudgets, getTransactions, BudgetWithCategory, TransactionWithCategory } from '@/db/queries';
+import {
+  getBudgets,
+  getTransactions,
+  BudgetWithCategory,
+  TransactionWithCategory,
+} from '@/db/queries';
 import { useAppStore } from '@/stores';
 
 /** Shape of a budget enriched with live spending data. */
@@ -29,20 +34,19 @@ export function useBudgetList() {
     });
   }, [lastMutationAt]);
 
-
-
-  const budgetsWithSpend = useMemo(() =>
-    budgets.map((b) => {
-      const spent = transactions
-        .filter((t) => t.categoryId === b.categoryId && t.date?.startsWith(currentMonth))
-        .reduce((s, t) => s + (t.amount ?? 0), 0);
-      const pct = b.amount > 0 ? Math.min(spent / b.amount, 1) : 0;
-      const remaining = b.amount - spent;
-      const isOverBudget = spent > b.amount;
-      const isWarning = !isOverBudget && pct >= (b.alertThreshold ?? 0.8);
-      return { ...b, spent, pct, remaining, isOverBudget, isWarning };
-    }),
-    [budgets, transactions]
+  const budgetsWithSpend = useMemo(
+    () =>
+      budgets.map((b) => {
+        const spent = transactions
+          .filter((t) => t.categoryId === b.categoryId && t.date?.startsWith(currentMonth))
+          .reduce((s, t) => s + (t.amount ?? 0), 0);
+        const pct = b.amount > 0 ? Math.min(spent / b.amount, 1) : 0;
+        const remaining = b.amount - spent;
+        const isOverBudget = spent > b.amount;
+        const isWarning = !isOverBudget && pct >= (b.alertThreshold ?? 0.8);
+        return { ...b, spent, pct, remaining, isOverBudget, isWarning };
+      }),
+    [budgets, transactions],
   );
 
   const totalBudget = budgets.reduce((s, b) => s + b.amount, 0);

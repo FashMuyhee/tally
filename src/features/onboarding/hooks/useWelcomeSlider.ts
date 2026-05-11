@@ -60,7 +60,9 @@ export function useWelcomeSlider(count: number) {
   const onScrollBeginDrag = useCallback(() => stopAutoPlay(), [stopAutoPlay]);
 
   const onMomentumScrollEnd = useCallback(
-    (e: { nativeEvent: { contentOffset: { x: number }; layoutMeasurement: { width: number } } }) => {
+    (e: {
+      nativeEvent: { contentOffset: { x: number }; layoutMeasurement: { width: number } };
+    }) => {
       const extIndex = Math.round(
         e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width,
       );

@@ -18,15 +18,7 @@ import { TallyIcon } from '../icons';
 
 // ─── Ripple ring ─────────────────────────────────────────────────────────────
 
-function RippleRing({
-  delay,
-  size,
-  color,
-}: {
-  delay: number;
-  size: number;
-  color: string;
-}) {
+function RippleRing({ delay, size, color }: { delay: number; size: number; color: string }) {
   const opacity = useSharedValue(0);
   const scale = useSharedValue(0.6);
 
@@ -35,15 +27,15 @@ function RippleRing({
     opacity.value = withDelay(
       delay,
       withRepeat(
-        withSequence(withTiming(0.35, { duration: 600 }), withTiming(0, { duration: 1400, easing: Easing.out(Easing.cubic) })),
+        withSequence(
+          withTiming(0.35, { duration: 600 }),
+          withTiming(0, { duration: 1400, easing: Easing.out(Easing.cubic) }),
+        ),
         -1,
-        false
-      )
+        false,
+      ),
     );
-    scale.value = withDelay(
-      delay,
-      withRepeat(withTiming(1, cfg), -1, false)
-    );
+    scale.value = withDelay(delay, withRepeat(withTiming(1, cfg), -1, false));
   }, []);
 
   const style = useAnimatedStyle(() => ({
@@ -78,10 +70,10 @@ function BiometricOrb({
     scale.value = withRepeat(
       withSequence(
         withTiming(1.06, { duration: 1800, easing: Easing.inOut(Easing.sin) }),
-        withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.sin) })
+        withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.sin) }),
       ),
       -1,
-      false
+      false,
     );
   }, []);
 
@@ -135,11 +127,7 @@ export function LockScreen({ name, biometricType, onUnlock }: Props) {
   const insets = useSafeAreaInsets();
 
   const biometricLabel =
-    Platform.OS === 'ios'
-      ? biometricType === 'face'
-        ? 'Face ID'
-        : 'Touch ID'
-      : 'Biometrics';
+    Platform.OS === 'ios' ? (biometricType === 'face' ? 'Face ID' : 'Touch ID') : 'Biometrics';
 
   return (
     <Animated.View
@@ -176,7 +164,7 @@ export function LockScreen({ name, biometricType, onUnlock }: Props) {
             marginBottom: 8,
           }}
         >
-          <TallyIcon  />
+          <TallyIcon />
         </View>
 
         <Text
@@ -206,11 +194,7 @@ export function LockScreen({ name, biometricType, onUnlock }: Props) {
 
       {/* Middle: animated biometric orb */}
       <Animated.View entering={FadeInDown.delay(200).duration(500)}>
-        <BiometricOrb
-          biometricType={biometricType}
-          color={tk.accent}
-          onPress={onUnlock}
-        />
+        <BiometricOrb biometricType={biometricType} color={tk.accent} onPress={onUnlock} />
       </Animated.View>
 
       {/* Bottom: Unlock button */}

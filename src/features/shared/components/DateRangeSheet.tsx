@@ -34,7 +34,12 @@ interface DateRangeSheetProps {
  */
 export function DateRangeSheet({ visible, initial, onApply, onClose }: DateRangeSheetProps) {
   const { tk } = useTheme();
-  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, ANIM_MS, 400);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(
+    visible,
+    onClose,
+    ANIM_MS,
+    400,
+  );
 
   const today = new Date();
   const [startDate, setStartDate] = useState<Date>(initial?.start ?? today);

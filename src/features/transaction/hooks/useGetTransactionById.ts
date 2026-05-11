@@ -28,4 +28,4 @@ export const useGetTransactionById = (props: Props) => {
   }, [id, lastMutationAt]);
 
   return { transaction, loading, refresh };
-}
+};

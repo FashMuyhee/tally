@@ -1,17 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  BackHandler,
-  Modal,
-  Pressable,
-  Text,
-  TouchableWithoutFeedback,
-  View,
-} from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { BackHandler, Modal, Pressable, Text, TouchableWithoutFeedback, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { runOnJS } from 'react-native-worklets';
 import { haptics } from '@/lib';
 import { useBottomSheet } from '@/hooks';
@@ -48,7 +37,12 @@ export function ConfirmSheet({
   onConfirm,
   onCancel,
 }: ConfirmSheetProps) {
-  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onCancel, ANIM_MS, 300);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(
+    visible,
+    onCancel,
+    ANIM_MS,
+    300,
+  );
 
   if (!mounted) return null;
 
@@ -96,7 +90,9 @@ export function ConfirmSheet({
             className={`h-14 rounded-[28px] items-center justify-center ${danger ? 'bg-neg' : 'bg-text'}`}
             style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
           >
-            <Text className={`text-[15px] font-geist-semibold ${danger ? 'text-white' : 'text-bg'}`}>
+            <Text
+              className={`text-[15px] font-geist-semibold ${danger ? 'text-white' : 'text-bg'}`}
+            >
               {confirmLabel}
             </Text>
           </Pressable>

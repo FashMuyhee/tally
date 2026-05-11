@@ -57,14 +57,7 @@ export function BudgetRing({ pct, spent, total, color }: Props) {
     <View className="items-center my-5">
       <Svg width={SIZE} height={SIZE}>
         {/* Track */}
-        <Circle
-          cx={cx}
-          cy={cy}
-          r={r}
-          fill="none"
-          stroke={tk.surface3}
-          strokeWidth={STROKE}
-        />
+        <Circle cx={cx} cy={cy} r={r} fill="none" stroke={tk.surface3} strokeWidth={STROKE} />
         {/* Animated progress arc — rotated so it starts at 12 o'clock */}
         <AnimatedCircle
           cx={cx}

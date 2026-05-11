@@ -80,7 +80,9 @@ export function useAddTransaction() {
       });
       haptics.success();
       bumpMutation();
-      toast.success(transactionType === TransactionType.Income ? 'Income recorded' : 'Expense saved');
+      toast.success(
+        transactionType === TransactionType.Income ? 'Income recorded' : 'Expense saved',
+      );
       resetForm();
     } catch {
       haptics.error();

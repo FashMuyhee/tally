@@ -35,12 +35,8 @@ export function LockProvider({ children }: { children: React.ReactNode }) {
   // only fingerprint is actually enrolled and usable.
   useEffect(() => {
     LocalAuthentication.supportedAuthenticationTypesAsync().then((types) => {
-      const hasFingerprint = types.includes(
-        LocalAuthentication.AuthenticationType.FINGERPRINT
-      );
-      const hasFace = types.includes(
-        LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION
-      );
+      const hasFingerprint = types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT);
+      const hasFace = types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION);
       // Only fall back to face when fingerprint is genuinely absent
       setBiometricType(hasFingerprint || !hasFace ? 'fingerprint' : 'face');
     });
@@ -60,9 +56,7 @@ export function LockProvider({ children }: { children: React.ReactNode }) {
         backgroundedAt.current = Date.now();
       } else if (next === 'active') {
         if (!appLockEnabled) return;
-        const elapsed = backgroundedAt.current
-          ? Date.now() - backgroundedAt.current
-          : Infinity;
+        const elapsed = backgroundedAt.current ? Date.now() - backgroundedAt.current : Infinity;
         if (elapsed >= GRACE_MS) {
           setLocked(true);
         }
@@ -111,11 +105,7 @@ export function LockProvider({ children }: { children: React.ReactNode }) {
     <LockContext.Provider value={{ lockNow }}>
       {children}
       {locked && (
-        <LockScreen
-          name={user?.name ?? ''}
-          biometricType={biometricType}
-          onUnlock={authenticate}
-        />
+        <LockScreen name={user?.name ?? ''} biometricType={biometricType} onUnlock={authenticate} />
       )}
     </LockContext.Provider>
   );

@@ -21,12 +21,21 @@ export function CategoryRadioPicker({ categories, selectedId, onSelect }: Props)
         {categories.map((cat, i) => (
           <Pressable
             key={cat.id}
-            onPress={() => { haptics.select(); onSelect(cat.id); }}
+            onPress={() => {
+              haptics.select();
+              onSelect(cat.id);
+            }}
             className={`flex-row items-center gap-3 px-[14px] py-3 active:bg-surface2 ${
               i < categories.length - 1 ? 'border-b border-border' : ''
             }`}
           >
-            <CatChip icon={cat.icon} color={cat.color} softColor={cat.softColor} size={32} radius={9} />
+            <CatChip
+              icon={cat.icon}
+              color={cat.color}
+              softColor={cat.softColor}
+              size={32}
+              radius={9}
+            />
             <Text className="flex-1 text-[14px] font-geist-medium text-text">{cat.name}</Text>
             <View
               className={`w-5 h-5 rounded-full border-2 items-center justify-center ${

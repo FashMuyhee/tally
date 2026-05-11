@@ -65,7 +65,7 @@ export async function updateBudget(
     amount?: number;
     alertThreshold?: number;
     rollOver?: boolean;
-  }
+  },
 ) {
   await db.update(budgets).set(data).where(eq(budgets.id, id));
 }

@@ -33,11 +33,7 @@ export function WalkthroughProvider({ children }: Props) {
   const startedRef = useRef(false);
 
   useEffect(() => {
-    if (
-      !startedRef.current &&
-      user?.onboardingComplete &&
-      !walkthroughSeen
-    ) {
+    if (!startedRef.current && user?.onboardingComplete && !walkthroughSeen) {
       startedRef.current = true;
       // Small delay so the tabs layout has mounted
       const t = setTimeout(() => setIsActive(true), 600);
@@ -85,11 +81,7 @@ export function WalkthroughProvider({ children }: Props) {
     <WalkthroughContext.Provider value={{ isActive, currentIndex }}>
       {children}
       {isActive && (
-        <WalkthroughOverlay
-          currentIndex={currentIndex}
-          onNext={advance}
-          onSkip={skip}
-        />
+        <WalkthroughOverlay currentIndex={currentIndex} onNext={advance} onSkip={skip} />
       )}
     </WalkthroughContext.Provider>
   );

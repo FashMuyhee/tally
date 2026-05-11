@@ -8,12 +8,17 @@ import { useAddCategory } from '@/features/categories/hooks';
 
 export default function AddCategory() {
   const {
-    name, setName,
-    type, setType,
-    icon, setIcon,
-    color, softColor,
+    name,
+    setName,
+    type,
+    setType,
+    icon,
+    setIcon,
+    color,
+    softColor,
     handleColorChange,
-    budgetAmount, setBudgetAmount,
+    budgetAmount,
+    setBudgetAmount,
     saving,
     handleSave,
   } = useAddCategory();

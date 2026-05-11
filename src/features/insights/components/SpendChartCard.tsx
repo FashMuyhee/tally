@@ -37,9 +37,8 @@ const MASK = '••••••';
 export function SpendChartCard({ spent, lastPeriodSpent, symbol, data, period }: Props) {
   const hideBalances = useAppStore((s) => s.hideBalances);
 
-  const pctChange = lastPeriodSpent > 0
-    ? (((spent - lastPeriodSpent) / lastPeriodSpent) * 100).toFixed(1)
-    : null;
+  const pctChange =
+    lastPeriodSpent > 0 ? (((spent - lastPeriodSpent) / lastPeriodSpent) * 100).toFixed(1) : null;
   const isDown = pctChange !== null && spent <= lastPeriodSpent;
   const showComparison = period !== 'All' && lastPeriodSpent > 0;
 
@@ -62,7 +61,9 @@ export function SpendChartCard({ spent, lastPeriodSpent, symbol, data, period }:
               ) : (
                 <TrendingUp size={12} className="text-neg" strokeWidth={2.5} />
               )}
-              <Text className={`text-[12px] font-geist-semibold ${isDown ? 'text-pos' : 'text-neg'}`}>
+              <Text
+                className={`text-[12px] font-geist-semibold ${isDown ? 'text-pos' : 'text-neg'}`}
+              >
                 {Math.abs(Number(pctChange))}%
               </Text>
             </View>
@@ -70,8 +71,7 @@ export function SpendChartCard({ spent, lastPeriodSpent, symbol, data, period }:
         </View>
         {showComparison && (
           <Text className="text-[12px] font-geist text-text3 mb-5">
-            vs{' '}
-            {hideBalances ? MASK : formatAmountShort(lastPeriodSpent, symbol)}{' '}
+            vs {hideBalances ? MASK : formatAmountShort(lastPeriodSpent, symbol)}{' '}
             {PREV_PERIOD_LABELS[period]}
           </Text>
         )}

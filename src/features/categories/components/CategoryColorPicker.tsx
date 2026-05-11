@@ -38,7 +38,10 @@ export function CategoryColorPicker({ selectedColor, onSelect }: CategoryColorPi
         return (
           <Pressable
             key={color}
-            onPress={() => { haptics.select(); onSelect(color, softColor); }}
+            onPress={() => {
+              haptics.select();
+              onSelect(color, softColor);
+            }}
             className="w-9 h-9 rounded-full items-center justify-center"
             style={{ backgroundColor: color }}
           >

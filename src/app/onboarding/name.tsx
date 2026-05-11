@@ -56,10 +56,7 @@ export default function OnboardingName() {
           You can change this anytime in Profile.
         </Text>
 
-        <Pressable
-          onPress={restore.open}
-          className="flex-row items-center gap-2 self-start"
-        >
+        <Pressable onPress={restore.open} className="flex-row items-center gap-2 self-start">
           <RotateCcw size={14} className="text-accent" strokeWidth={2} />
           <Text className="text-[13px] font-geist text-accent">Restore from backup</Text>
         </Pressable>

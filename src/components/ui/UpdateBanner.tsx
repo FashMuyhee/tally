@@ -14,7 +14,6 @@ import { DownloadIcon, CheckCircleIcon } from 'lucide-nativewind';
 import { useTheme } from '@/lib/theme';
 import { useAppUpdates } from '@/lib/updates';
 
-
 function PulsingDot({ color }: { color: string }) {
   const opacity = useSharedValue(1);
 
@@ -22,7 +21,7 @@ function PulsingDot({ color }: { color: string }) {
     opacity.value = withRepeat(
       withSequence(withTiming(0.3, { duration: 600 }), withTiming(1, { duration: 600 })),
       -1,
-      false
+      false,
     );
   }, []);
 
@@ -38,8 +37,7 @@ function PulsingDot({ color }: { color: string }) {
 export function UpdateBanner() {
   const { tk } = useTheme();
   const insets = useSafeAreaInsets();
-  const { isUpdateAvailable, isUpdatePending, isDownloading, download, apply } =
-    useAppUpdates();
+  const { isUpdateAvailable, isUpdatePending, isDownloading, download, apply } = useAppUpdates();
 
   const visible = isUpdateAvailable || isDownloading || isUpdatePending;
 
@@ -103,10 +101,7 @@ export function UpdateBanner() {
     >
       {icon}
 
-      <Text
-        className="font-geist-medium text-text flex-1"
-        style={{ fontSize: 13 }}
-      >
+      <Text className="font-geist-medium text-text flex-1" style={{ fontSize: 13 }}>
         {label}
       </Text>
 
@@ -120,18 +115,13 @@ export function UpdateBanner() {
             borderRadius: 100,
           }}
         >
-          <Text
-            className="font-geist-semibold"
-            style={{ fontSize: 12, color: tk.accentText }}
-          >
+          <Text className="font-geist-semibold" style={{ fontSize: 12, color: tk.accentText }}>
             {action.label}
           </Text>
         </Pressable>
       )}
 
-      {isDownloading && (
-        <ActivityIndicator size="small" color={tk.accent} />
-      )}
+      {isDownloading && <ActivityIndicator size="small" color={tk.accent} />}
     </Animated.View>
   );
 }

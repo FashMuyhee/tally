@@ -50,7 +50,11 @@ export function TxFilterBar({ filter, onChange, showType = true }: TxFilterBarPr
       setRangeSheetOpen(true);
       return;
     }
-    onChange({ ...filter, period: filter.period === period ? FilterPeriod.All : period, customRange: undefined });
+    onChange({
+      ...filter,
+      period: filter.period === period ? FilterPeriod.All : period,
+      customRange: undefined,
+    });
   }
 
   function handleRangeApply(range: CustomDateRange) {
@@ -72,14 +76,15 @@ export function TxFilterBar({ filter, onChange, showType = true }: TxFilterBarPr
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}
       >
-        {showType && TYPE_CHIPS.map((chip) => (
-          <FilterChip
-            key={chip.value}
-            label={chip.label}
-            active={filter.type === chip.value}
-            onPress={() => setType(chip.value)}
-          />
-        ))}
+        {showType &&
+          TYPE_CHIPS.map((chip) => (
+            <FilterChip
+              key={chip.value}
+              label={chip.label}
+              active={filter.type === chip.value}
+              onPress={() => setType(chip.value)}
+            />
+          ))}
 
         {/* Divider dot */}
         {showType && <View className="self-center w-1 h-1 rounded-full bg-border2 mx-1" />}

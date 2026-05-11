@@ -2,7 +2,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { toast } from 'sonner-native';
 import { format } from 'date-fns';
-import { getBudgetByCategoryAndMonth, insertBudget, insertCategory, updateBudget } from '@/db/queries';
+import {
+  getBudgetByCategoryAndMonth,
+  insertBudget,
+  insertCategory,
+  updateBudget,
+} from '@/db/queries';
 import { CategoryType, haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 import { COLOR_OPTIONS } from '../components/CategoryColorPicker';
@@ -59,7 +64,12 @@ export function useAddCategory() {
         if (existing) {
           await updateBudget(existing.id, { amount: parsedBudget });
         } else {
-          await insertBudget({ id: `bud_${Date.now()}`, categoryId: catId, month: currentMonth, amount: parsedBudget });
+          await insertBudget({
+            id: `bud_${Date.now()}`,
+            categoryId: catId,
+            month: currentMonth,
+            amount: parsedBudget,
+          });
         }
       }
 
@@ -76,12 +86,17 @@ export function useAddCategory() {
   }
 
   return {
-    name, setName,
-    type, setType,
-    icon, setIcon,
-    color, softColor,
+    name,
+    setName,
+    type,
+    setType,
+    icon,
+    setIcon,
+    color,
+    softColor,
     handleColorChange,
-    budgetAmount, setBudgetAmount,
+    budgetAmount,
+    setBudgetAmount,
     saving,
     handleSave,
   };

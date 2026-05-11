@@ -3,8 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 
 export function useAppUpdates() {
-  const { isUpdateAvailable, isUpdatePending, isChecking, isDownloading } =
-    Updates.useUpdates();
+  const { isUpdateAvailable, isUpdatePending, isChecking, isDownloading } = Updates.useUpdates();
 
   const check = useCallback(async () => {
     if (__DEV__) return;

@@ -40,8 +40,13 @@ export function TxRow({
 
   return (
     <Pressable
-      onPress={() => { haptics.tap(); router.push(`/(modals)/transaction/${id}` as never); }}
-      className={cn(`flex-row items-center py-3 px-4 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`)}
+      onPress={() => {
+        haptics.tap();
+        router.push(`/(modals)/transaction/${id}` as never);
+      }}
+      className={cn(
+        `flex-row items-center py-3 px-4 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`,
+      )}
     >
       <CatChip
         icon={categoryIcon}

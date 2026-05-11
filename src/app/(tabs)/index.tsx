@@ -2,7 +2,12 @@ import React from 'react';
 import { View, Image } from 'react-native';
 import { Screen } from '@/components/layout';
 import { PageHeader } from '@/components/ui';
-import { BalanceCard, BudgetProgressCard, RecentActivityCard, TopCategoriesCard } from '@/features/dashboard/components';
+import {
+  BalanceCard,
+  BudgetProgressCard,
+  RecentActivityCard,
+  TopCategoriesCard,
+} from '@/features/dashboard/components';
 import { useDashboardData } from '@/features/dashboard/hooks';
 import { useAvatar } from '@/features/profile/hooks';
 import { getGreeting, haptics } from '@/lib';

@@ -46,7 +46,9 @@ export default function CategoriesModal() {
     const txCount = txCounts[cat.id] ?? 0;
     if (txCount > 0) {
       haptics.error();
-      toast.error(`This category has ${txCount} transaction${txCount > 1 ? 's' : ''} linked to it — reassign or delete them first`);
+      toast.error(
+        `This category has ${txCount} transaction${txCount > 1 ? 's' : ''} linked to it — reassign or delete them first`,
+      );
       return;
     }
 
@@ -97,12 +99,15 @@ export default function CategoriesModal() {
   }
 
   return (
-    <Screen scroll={false} padBottom={40} >
+    <Screen scroll={false} padBottom={40}>
       <ModalHeader
         right={{
           label: 'New',
           icon: Plus,
-          onPress: () => { haptics.tap(); router.push('/(modals)/categories/add' as never); },
+          onPress: () => {
+            haptics.tap();
+            router.push('/(modals)/categories/add' as never);
+          },
         }}
       />
 

@@ -6,8 +6,6 @@ import { updateUser } from '@/db/queries';
 import { haptics } from '@/lib';
 import { CURRENCIES } from '@/features/profile/constants';
 
-
-
 export default function OnboardingCurrency() {
   const [selected, setSelected] = useState('NGN');
   const [saving, setSaving] = useState(false);
@@ -23,12 +21,7 @@ export default function OnboardingCurrency() {
   }
 
   return (
-    <StepShell
-      step={2}
-      ctaLabel="Continue →"
-      onCta={handleContinue}
-      ctaDisabled={saving}
-    >
+    <StepShell step={2} ctaLabel="Continue →" onCta={handleContinue} ctaDisabled={saving}>
       <Text className="text-[32px] font-geist-bold text-text tracking-[-1px] mb-2">
         Pick your currency.
       </Text>

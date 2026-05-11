@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import { Accelerometer } from 'expo-sensors';
 import { useAppStore } from '@/stores';
 
-const THRESHOLD = 1.8;   // G-force delta that counts as a shake
+const THRESHOLD = 1.8; // G-force delta that counts as a shake
 const COOLDOWN_MS = 1200; // Ignore subsequent shakes within this window
 
 export function useShakeToTogglePrivacy() {

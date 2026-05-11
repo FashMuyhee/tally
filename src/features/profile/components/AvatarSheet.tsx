@@ -47,7 +47,11 @@ export function AvatarSheet({ visible, onClose }: Props) {
   const user = useAppStore((s) => s.user);
   const setUser = useAppStore((s) => s.setUser);
 
-  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(visible, onClose, SHEET_ANIM_MS);
+  const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(
+    visible,
+    onClose,
+    SHEET_ANIM_MS,
+  );
 
   async function handleSelect(seed: string) {
     haptics.select();
