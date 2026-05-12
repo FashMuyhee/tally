@@ -2,14 +2,33 @@ import { File, Directory, Paths } from 'expo-file-system';
 import { ref, putFile, writeToFile, getMetadata } from '@react-native-firebase/storage';
 import { sql } from 'drizzle-orm';
 import { getStorage, getOrCreateAnonymousUid } from './firebase';
-import { db } from '@/db/client';
+import { db, sqliteDb } from '@/db/client';
 import { restoreFromLocal } from './local-backup';
 
 const DB_NAME = 'tally.db';
 const STORAGE_PATH = 'backups';
 
-async function checkpointWal(): Promise<void> {
-  await db.run(sql`PRAGMA wal_checkpoint(TRUNCATE);`);
+async function checkpointWal(retries = 3): Promise<void> {
+  for (let i = 0; i < retries; i++) {
+    try {
+      // TRUNCATE is best but fails if any other connection (even a reader) is active.
+      await sqliteDb.execAsync('PRAGMA wal_checkpoint(TRUNCATE);');
+      return;
+    } catch (err) {
+      if (i === retries - 1) {
+        // Fallback to FULL which flushes the WAL but doesn't truncate it.
+        // Less aggressive, less likely to fail with "database table is locked".
+        try {
+          await sqliteDb.execAsync('PRAGMA wal_checkpoint(FULL);');
+        } catch {
+          /* ignore final fallback failure */
+        }
+        return;
+      }
+      // Wait a bit before retrying
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+  }
 }
 
 async function backupRef() {

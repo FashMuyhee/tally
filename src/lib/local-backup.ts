@@ -1,6 +1,6 @@
 import { File, Directory, Paths } from 'expo-file-system';
 import { sql } from 'drizzle-orm';
-import { db } from '@/db/client';
+import { db, sqliteDb } from '@/db/client';
 
 const DB_NAME = 'tally.db';
 const BACKUP_DIR_NAME = 'Tally Backups';
@@ -14,8 +14,23 @@ function backupDir(): Directory {
   return new Directory(Paths.document, BACKUP_DIR_NAME);
 }
 
-async function checkpointWal(): Promise<void> {
-  await db.run(sql`PRAGMA wal_checkpoint(TRUNCATE);`);
+async function checkpointWal(retries = 3): Promise<void> {
+  for (let i = 0; i < retries; i++) {
+    try {
+      await sqliteDb.execAsync('PRAGMA wal_checkpoint(TRUNCATE);');
+      return;
+    } catch (err) {
+      if (i === retries - 1) {
+        try {
+          await sqliteDb.execAsync('PRAGMA wal_checkpoint(FULL);');
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+  }
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -75,7 +90,7 @@ export async function restoreFromLocal(backupUri: string): Promise<void> {
   // ATTACH needs a decoded filesystem path — strip file:// and decode %20 etc.
   const backupPath = decodeURIComponent(src.uri.replace(/^file:\/\//, ''));
 
-  await db.run(sql`ATTACH DATABASE ${backupPath} AS bk`);
+  await sqliteDb.execAsync(`ATTACH DATABASE '${backupPath}' AS bk`);
   try {
     await db.transaction(async (tx) => {
       await tx.run(sql`DELETE FROM budgets;`);
@@ -88,7 +103,7 @@ export async function restoreFromLocal(backupUri: string): Promise<void> {
       await tx.run(sql`INSERT INTO budgets SELECT * FROM bk.budgets;`);
     });
   } finally {
-    await db.run(sql`DETACH DATABASE bk`);
+    await sqliteDb.execAsync(`DETACH DATABASE bk`);
   }
 }
 

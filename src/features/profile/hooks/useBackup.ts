@@ -10,7 +10,7 @@ import { toast } from 'sonner-native';
 
 function toLabel(ts: string | null): string | null {
   if (!ts) return null;
-  return formatDistanceToNow(new Date(ts), { addSuffix: true });
+  return formatDistanceToNow(new Date(ts), { addSuffix: true, });
 }
 
 export function useBackup() {

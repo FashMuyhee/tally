@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { sql } from 'drizzle-orm';
 import * as schema from './schema';
 
-const sqliteDb = SQLite.openDatabaseSync('tally.db');
+export const sqliteDb = SQLite.openDatabaseSync('tally.db');
 
 export const db = drizzle(sqliteDb, { schema });
 
@@ -15,6 +15,7 @@ export const db = drizzle(sqliteDb, { schema });
 export async function initDatabase() {
   await db.run(sql`PRAGMA journal_mode = WAL;`);
   await db.run(sql`PRAGMA foreign_keys = ON;`);
+  await db.run(sql`PRAGMA busy_timeout = 5000;`);
 
   await db.run(sql`
     CREATE TABLE IF NOT EXISTS users (
