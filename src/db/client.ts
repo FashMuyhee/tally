@@ -13,9 +13,9 @@ export const db = drizzle(sqliteDb, { schema });
  * `IF NOT EXISTS` makes every call idempotent — safe to call on every launch.
  */
 export async function initDatabase() {
-  await db.run(sql`PRAGMA journal_mode = WAL;`);
-  await db.run(sql`PRAGMA foreign_keys = ON;`);
-  await db.run(sql`PRAGMA busy_timeout = 5000;`);
+  await sqliteDb.execAsync('PRAGMA journal_mode = WAL;');
+  await sqliteDb.execAsync('PRAGMA foreign_keys = ON;');
+  await sqliteDb.execAsync('PRAGMA busy_timeout = 5000;');
 
   await db.run(sql`
     CREATE TABLE IF NOT EXISTS users (

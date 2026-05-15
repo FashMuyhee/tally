@@ -27,7 +27,7 @@ export function useImport() {
     setStep('picking');
     setPreview(null);
     setErrorMessage(null);
-    pickFile();
+    setTimeout(pickFile, 0);
   }
 
   function close() {
@@ -73,7 +73,7 @@ export function useImport() {
   function retry() {
     setStep('picking');
     setErrorMessage(null);
-    pickFile();
+    setTimeout(pickFile, 0);
   }
 
   return {
