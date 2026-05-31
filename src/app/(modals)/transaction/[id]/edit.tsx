@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
 import {
@@ -10,7 +10,7 @@ import {
 } from '@/features/transaction/components';
 import { useEditTransaction } from '@/features/transaction/hooks';
 import { useGetCategories } from '@/features/categories/hooks';
-import { TransactionType } from '@/lib';
+import { TransactionType, useTheme } from '@/lib';
 
 export default function EditTransaction() {
   const {
@@ -36,8 +36,17 @@ export default function EditTransaction() {
   } = useEditTransaction();
 
   const { categories } = useGetCategories();
+  const { tk } = useTheme();
 
-  if (loading || !tx) return <View className="flex-1 bg-bg" />;
+  if (loading || !tx) {
+    return (
+      <View className="flex-1 bg-bg items-center justify-center">
+        <View className="rounded-md bg-surface px-4 py-4 mb-4 items-center justify-center">
+          <ActivityIndicator color={tk.accent} />
+        </View>
+      </View>
+    );
+  }
 
   const txType = tx.type as TransactionType;
   const relevantCats = categories?.filter((c) => c.type === txType) ?? categories ?? [];
