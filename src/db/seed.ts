@@ -1,6 +1,7 @@
 import { SAMPLE } from '@/lib';
-import { categoriesRef, getDb } from './client';
+import { categoriesRef, createBatch } from './client';
 import type { CategoryDoc } from './schema';
+import { doc } from '@react-native-firebase/firestore';
 
 /** Seeds default categories for a newly registered user. No-ops if categories already exist. */
 export async function seedUserData(uid: string) {
@@ -9,10 +10,10 @@ export async function seedUserData(uid: string) {
   if (!existing.empty) return;
 
   const now = new Date().toISOString();
-  const batch = getDb().batch();
+  const batch = createBatch();
 
   SAMPLE.categories.forEach((cat, i) => {
-    const docRef = ref.doc(cat.id);
+    const docRef = doc(ref, cat.id);
     const data: CategoryDoc = {
       id: cat.id,
       name: cat.name,
