@@ -15,21 +15,22 @@ import { useTransactionFilter } from '@/features/shared/hooks';
 export function useCategoryDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
+  const authUser = useAppStore((s) => s.authUser);
 
   const [category, setCategory] = useState<Category | null>(null);
   const [allTxs, setAllTxs] = useState<TransactionWithCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || !authUser) return;
     setLoading(true);
-    Promise.all([getCategory(id), getTransactions()]).then(([cat, txs]) => {
+    Promise.all([getCategory(authUser.uid, id), getTransactions(authUser.uid)]).then(([cat, txs]) => {
       setCategory(cat);
       // Keep only transactions belonging to this category.
       setAllTxs(txs.filter((t) => t.categoryId === id));
       setLoading(false);
     });
-  }, [id, lastMutationAt]);
+  }, [id, lastMutationAt, authUser?.uid]);
 
   const { filter, setFilter, filtered, groupedByDate } = useTransactionFilter(allTxs);
 

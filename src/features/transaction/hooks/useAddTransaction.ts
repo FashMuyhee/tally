@@ -15,6 +15,7 @@ type ActiveType = TransactionType.Expense | TransactionType.Income;
  */
 export function useAddTransaction() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
+  const authUser = useAppStore((s) => s.authUser);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [transactionType, setTransactionType] = useState<ActiveType>(TransactionType.Expense);
@@ -67,7 +68,7 @@ export function useAddTransaction() {
 
     setSaving(true);
     try {
-      await insertTransaction({
+      await insertTransaction(authUser!.uid, {
         id: `tx_${Date.now()}`,
         type: transactionType,
         amount: num,

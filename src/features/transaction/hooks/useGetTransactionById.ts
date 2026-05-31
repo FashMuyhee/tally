@@ -13,19 +13,20 @@ export const useGetTransactionById = (props: Props) => {
   const { id } = props;
   const [transaction, setTransaction] = useState<TransactionWithCategory | null>(null);
   const [loading, setLoading] = useState(true);
+  const authUser = useAppStore((s) => s.authUser);
+  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
 
   const refresh = async () => {
+    if (!authUser) return;
     setLoading(true);
-    const tx = await getTransaction(id);
+    const tx = await getTransaction(authUser.uid, id);
     setTransaction(tx);
     setLoading(false);
   };
 
-  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
-
   useEffect(() => {
     refresh();
-  }, [id, lastMutationAt]);
+  }, [id, lastMutationAt, authUser?.uid]);
 
   return { transaction, loading, refresh };
 };

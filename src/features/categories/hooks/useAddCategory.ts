@@ -21,6 +21,7 @@ const DEFAULT_COLOR = COLOR_OPTIONS[0];
  */
 export function useAddCategory() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
+  const authUser = useAppStore((s) => s.authUser);
 
   const [name, setName] = useState('');
   const [type, setType] = useState<CategoryType>(CategoryType.Expense);
@@ -47,8 +48,9 @@ export function useAddCategory() {
       const budget = budgetAmount.trim() ? parseFloat(budgetAmount) : null;
       const parsedBudget = budget && !isNaN(budget) ? budget : null;
       const catId = `cat_${Date.now()}`;
+      const uid = authUser!.uid;
 
-      await insertCategory({
+      await insertCategory(uid, {
         id: catId,
         name: name.trim(),
         icon,
@@ -60,11 +62,11 @@ export function useAddCategory() {
 
       if (parsedBudget) {
         const currentMonth = format(new Date(), 'yyyy-MM');
-        const existing = await getBudgetByCategoryAndMonth(catId, currentMonth);
+        const existing = await getBudgetByCategoryAndMonth(uid, catId, currentMonth);
         if (existing) {
-          await updateBudget(existing.id, { amount: parsedBudget });
+          await updateBudget(uid, existing.id, { amount: parsedBudget });
         } else {
-          await insertBudget({
+          await insertBudget(uid, {
             id: `bud_${Date.now()}`,
             categoryId: catId,
             month: currentMonth,

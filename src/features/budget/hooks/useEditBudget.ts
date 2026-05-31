@@ -14,6 +14,7 @@ const PRESETS = [40_000, 60_000, 80_000, 100_000, 150_000];
 export function useEditBudget() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bumpMutation = useAppStore((s) => s.bumpMutation);
+  const authUser = useAppStore((s) => s.authUser);
 
   const [budget, setBudget] = useState<BudgetWithCategory | null>(null);
   const [amount, setAmount] = useState(60_000);
@@ -24,8 +25,8 @@ export function useEditBudget() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
-    getBudget(id).then((b) => {
+    if (!id || !authUser) return;
+    getBudget(authUser.uid, id).then((b) => {
       if (b) {
         setBudget(b);
         setAmount(b.amount);
@@ -44,7 +45,7 @@ export function useEditBudget() {
     }
     setSaving(true);
     try {
-      await updateBudget(id!, { amount, alertThreshold, rollOver });
+      await updateBudget(authUser!.uid, id!, { amount, alertThreshold, rollOver });
       haptics.success();
       bumpMutation();
       toast.success('Budget updated successfully');
@@ -60,7 +61,7 @@ export function useEditBudget() {
   async function handleDelete() {
     setDeleting(true);
     try {
-      await deleteBudget(id!);
+      await deleteBudget(authUser!.uid, id!);
       haptics.success();
       bumpMutation();
       toast.success('Budget removed — spending will no longer be tracked for this category');

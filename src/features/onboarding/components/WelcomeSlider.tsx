@@ -56,7 +56,7 @@ function Slide2Illustration() {
         entering={FadeIn.delay(100).duration(400)}
         className="w-[72px] h-[72px] rounded-[22px] bg-accent-soft items-center justify-center mb-2"
       >
-        <Text className="text-[34px]">🔒</Text>
+        <Text className="text-[34px]">☁️</Text>
       </Animated.View>
 
       <Animated.View
@@ -64,11 +64,11 @@ function Slide2Illustration() {
         className="flex-row items-center gap-3 bg-surface border border-border rounded-2xl px-4 py-3 w-full max-w-[260px]"
       >
         <View className="w-8 h-8 rounded-xl bg-surface3 items-center justify-center">
-          <Text className="text-[16px]">📱</Text>
+          <Text className="text-[16px]">🔐</Text>
         </View>
         <View className="flex-1">
-          <Text className="text-[13px] font-geist-semibold text-text">Local backup</Text>
-          <Text className="text-[11px] font-geist text-text3">Saved on your device</Text>
+          <Text className="text-[13px] font-geist-semibold text-text">Secure account</Text>
+          <Text className="text-[11px] font-geist text-text3">Email + password protected</Text>
         </View>
         <View className="w-5 h-5 rounded-full bg-pos-soft items-center justify-center">
           <Text className="text-[10px] text-pos">✓</Text>
@@ -80,11 +80,11 @@ function Slide2Illustration() {
         className="flex-row items-center gap-3 bg-surface border border-border rounded-2xl px-4 py-3 w-full max-w-[260px]"
       >
         <View className="w-8 h-8 rounded-xl bg-surface3 items-center justify-center">
-          <Text className="text-[16px]">☁️</Text>
+          <Text className="text-[16px]">🔄</Text>
         </View>
         <View className="flex-1">
-          <Text className="text-[13px] font-geist-semibold text-text">Online backup</Text>
-          <Text className="text-[11px] font-geist text-text3">Anonymous · No account needed</Text>
+          <Text className="text-[13px] font-geist-semibold text-text">Cloud sync</Text>
+          <Text className="text-[11px] font-geist text-text3">Access from any device</Text>
         </View>
         <View className="w-5 h-5 rounded-full bg-pos-soft items-center justify-center">
           <Text className="text-[10px] text-pos">✓</Text>
@@ -97,7 +97,7 @@ function Slide2Illustration() {
       >
         <View className="w-1.5 h-1.5 rounded-full bg-pos" />
         <Text className="text-[11px] font-geist text-text3">
-          No tracking · No ads · No cloud accounts
+          Private · Secure · Always with you
         </Text>
       </Animated.View>
     </View>
@@ -192,9 +192,9 @@ const SLIDES = [
   },
   {
     id: 'privacy',
-    title: 'Your data,\nyour device.',
+    title: 'Private,\nsecure, synced.',
     subtitle:
-      '100% offline. No account, no tracking. Back up locally or to the cloud whenever you choose.',
+      'Your data lives in a secure cloud account. Access it from any device, anytime.',
     Illustration: Slide2Illustration,
   },
   {

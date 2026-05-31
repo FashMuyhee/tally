@@ -6,10 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { initDatabase } from '@/db';
-import { getUser } from '@/db/queries';
-import { seedDatabase } from '@/db/seed';
-import { ThemeProvider, useShakeToTogglePrivacy } from '@/lib';
+import { ThemeProvider, useShakeToTogglePrivacy, onAuthStateChanged } from '@/lib';
 import { UpdateBanner, PrivacyBanner } from '@/components/ui';
 import { useAppStore } from '@/stores';
 import { WalkthroughProvider } from '@/components/walkthrough';
@@ -19,16 +16,13 @@ import { Platform } from 'react-native';
 
 SplashScreen.preventAutoHideAsync();
 
-/**
- * Root application layout component.
- * Responsible for loading fonts, initializing the database, and setting up
- * global providers (Theme, Navigation, Gesture Handler).
- */
 export default function RootLayout() {
   useShakeToTogglePrivacy();
-  const setUser = useAppStore((s) => s.setUser);
-  const [dbReady, setDbReady] = useState(false);
+  const setAuthUser = useAppStore((s) => s.setAuthUser);
+  const setAuthReady = useAppStore((s) => s.setAuthReady);
   const [prefsReady, setPrefsReady] = useState(false);
+  const [authReady, setLocalAuthReady] = useState(false);
+
   const [fontsLoaded] = useFonts({
     'Geist-Regular': require('../../assets/fonts/Geist-Regular.ttf'),
     'Geist-Medium': require('../../assets/fonts/Geist-Medium.ttf'),
@@ -40,31 +34,27 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    async function setup() {
-      await initDatabase();
-      await seedDatabase();
-      // Hydrate store so every screen has the user's name + currency immediately.
-      const user = await getUser();
-      setUser(user);
-      setDbReady(true);
-    }
-    setup();
+    const unsub = onAuthStateChanged((user) => {
+      setAuthUser(user);
+      setAuthReady(true);
+      setLocalAuthReady(true);
+    });
+    return unsub;
   }, []);
 
   useEffect(() => {
     const unsub = useAppStore.persist.onFinishHydration(() => setPrefsReady(true));
-    // If already hydrated (e.g. sync storage), mark ready immediately
     if (useAppStore.persist.hasHydrated()) setPrefsReady(true);
     return unsub;
   }, []);
 
   useEffect(() => {
-    if (fontsLoaded && dbReady && prefsReady) {
+    if (fontsLoaded && authReady && prefsReady) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, dbReady, prefsReady]);
+  }, [fontsLoaded, authReady, prefsReady]);
 
-  if (!fontsLoaded || !dbReady || !prefsReady) return null;
+  if (!fontsLoaded || !authReady || !prefsReady) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

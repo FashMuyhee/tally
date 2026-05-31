@@ -1,4 +1,4 @@
-export { db, initDatabase } from './client';
-export { seedDatabase, resetAndReseed } from './seed';
+export { userRef, categoriesRef, transactionsRef, budgetsRef } from './client';
+export { seedUserData } from './seed';
 export * from './schema';
 export * from './queries';

@@ -46,6 +46,7 @@ const SCREEN_HEIGHT = Dimensions.get('screen').height;
 export function AvatarSheet({ visible, onClose }: Props) {
   const user = useAppStore((s) => s.user);
   const setUser = useAppStore((s) => s.setUser);
+  const authUser = useAppStore((s) => s.authUser);
 
   const { mounted, dismiss, sheetStyle, backdropStyle } = useBottomSheet(
     visible,
@@ -56,7 +57,7 @@ export function AvatarSheet({ visible, onClose }: Props) {
   async function handleSelect(seed: string) {
     haptics.select();
     try {
-      await updateUser({ avatarSeed: seed });
+      await updateUser(authUser!.uid, { avatarSeed: seed });
       if (user) {
         setUser({ ...user, avatarSeed: seed });
       }

@@ -10,19 +10,21 @@ import { PRIVACY_TRANSACTIONS } from '@/lib/privacy-data';
 export function useTransactions() {
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
   const privacyMode = useAppStore((s) => s.privacyMode);
+  const authUser = useAppStore((s) => s.authUser);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refresh = async () => {
+    if (!authUser) return;
     setLoading(true);
-    const txs = await getTransactions();
+    const txs = await getTransactions(authUser.uid);
     setTransactions(txs);
     setLoading(false);
   };
 
   useEffect(() => {
     refresh();
-  }, [lastMutationAt]);
+  }, [lastMutationAt, authUser?.uid]);
 
   const activeTransactions = privacyMode
     ? (PRIVACY_TRANSACTIONS as unknown as TransactionWithCategory[])

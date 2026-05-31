@@ -12,6 +12,7 @@ import { useAppStore } from '@/stores';
 export function useEditTransaction() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bumpMutation = useAppStore((s) => s.bumpMutation);
+  const authUser = useAppStore((s) => s.authUser);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [tx, setTx] = useState<TransactionWithCategory | null>(null);
@@ -27,8 +28,8 @@ export function useEditTransaction() {
   const [date, setDate] = useState(new Date());
 
   useEffect(() => {
-    if (!id) return;
-    getTransaction(id).then((t) => {
+    if (!id || !authUser) return;
+    getTransaction(authUser.uid, id).then((t) => {
       if (t) {
         setTx(t);
         setAmount(String(t.amount));
@@ -73,7 +74,7 @@ export function useEditTransaction() {
 
     setSaving(true);
     try {
-      await updateTransaction(id!, {
+      await updateTransaction(authUser!.uid, id!, {
         amount: num,
         categoryId: selectedCat,
         merchant: merchant.trim(),

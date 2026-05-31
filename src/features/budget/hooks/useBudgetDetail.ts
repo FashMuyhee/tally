@@ -5,16 +5,18 @@ import {
   getTransactions,
   TransactionWithCategory,
 } from '@/db/queries';
+import { useAppStore } from '@/stores';
 
 export function useBudgetDetail(id: string | undefined) {
   const [budget, setBudget] = useState<BudgetWithCategory | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
+  const authUser = useAppStore((s) => s.authUser);
 
   useEffect(() => {
-    if (!id) return;
-    getBudget(id).then(setBudget);
-    getTransactions().then(setTransactions);
-  }, [id]);
+    if (!id || !authUser) return;
+    getBudget(authUser.uid, id).then(setBudget);
+    getTransactions(authUser.uid).then(setTransactions);
+  }, [id, authUser?.uid]);
 
   const catTxs = budget ? transactions.filter((t) => t.categoryId === budget.categoryId) : [];
   const spent = catTxs.reduce((s, t) => s + t.amount, 0);

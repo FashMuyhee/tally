@@ -30,6 +30,7 @@ export function useDashboardData() {
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
+  const authUser = useAppStore((s) => s.authUser);
 
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
   const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
@@ -38,10 +39,11 @@ export function useDashboardData() {
   const currentMonth = format(new Date(), 'yyyy-MM');
 
   useEffect(() => {
-    getTransactions().then(setTransactions);
-    getBudgets(currentMonth).then(setBudgets);
-    getCategories().then(setCategories);
-  }, [lastMutationAt]);
+    if (!authUser) return;
+    getTransactions(authUser.uid).then(setTransactions);
+    getBudgets(authUser.uid, currentMonth).then(setBudgets);
+    getCategories(authUser.uid).then(setCategories);
+  }, [lastMutationAt, authUser?.uid]);
 
   const symbol = user?.currencySymbol ?? '₦';
 

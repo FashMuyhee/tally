@@ -1,51 +1,44 @@
-import { and, eq } from 'drizzle-orm';
-import { db } from '../client';
-import { budgets, categories } from '../schema';
+import { budgetsRef, categoriesRef } from '../client';
+import type { BudgetDoc } from '../schema';
 
-/** @param month ISO month string, e.g. "2025-04" */
-export async function getBudgets(month: string) {
-  return db
-    .select({
-      id: budgets.id,
-      month: budgets.month,
-      amount: budgets.amount,
-      alertThreshold: budgets.alertThreshold,
-      rollOver: budgets.rollOver,
-      categoryId: categories.id,
-      categoryName: categories.name,
-      categoryIcon: categories.icon,
-      categoryColor: categories.color,
-      categorySoftColor: categories.softColor,
-    })
-    .from(budgets)
-    .leftJoin(categories, eq(budgets.categoryId, categories.id))
-    .where(eq(budgets.month, month));
+export interface BudgetWithCategory extends BudgetDoc {
+  categoryName: string | null;
+  categoryIcon: string | null;
+  categoryColor: string | null;
+  categorySoftColor: string | null;
 }
 
-export async function getBudget(id: string) {
-  const rows = await db
-    .select({
-      id: budgets.id,
-      month: budgets.month,
-      amount: budgets.amount,
-      alertThreshold: budgets.alertThreshold,
-      rollOver: budgets.rollOver,
-      categoryId: categories.id,
-      categoryName: categories.name,
-      categoryIcon: categories.icon,
-      categoryColor: categories.color,
-      categorySoftColor: categories.softColor,
-    })
-    .from(budgets)
-    .leftJoin(categories, eq(budgets.categoryId, categories.id))
-    .where(eq(budgets.id, id))
-    .limit(1);
-  return rows[0] ?? null;
+async function joinWithCategory(uid: string, budget: BudgetDoc): Promise<BudgetWithCategory> {
+  if (!budget.categoryId) {
+    return { ...budget, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
+  }
+  const snap = await categoriesRef(uid).doc(budget.categoryId).get();
+  if (!snap.exists) {
+    return { ...budget, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
+  }
+  const cat = snap.data()!;
+  return {
+    ...budget,
+    categoryName: cat.name,
+    categoryIcon: cat.icon,
+    categoryColor: cat.color,
+    categorySoftColor: cat.softColor,
+  };
 }
 
-export type BudgetWithCategory = Awaited<ReturnType<typeof getBudgets>>[0];
+export async function getBudgets(uid: string, month: string): Promise<BudgetWithCategory[]> {
+  const snap = await budgetsRef(uid).where('month', '==', month).get();
+  const budgets = snap.docs.map(d => d.data() as BudgetDoc);
+  return Promise.all(budgets.map(b => joinWithCategory(uid, b)));
+}
 
-export async function insertBudget(data: {
+export async function getBudget(uid: string, id: string): Promise<BudgetWithCategory | null> {
+  const snap = await budgetsRef(uid).doc(id).get();
+  if (!snap.exists) return null;
+  return joinWithCategory(uid, snap.data() as BudgetDoc);
+}
+
+export async function insertBudget(uid: string, data: {
   id: string;
   categoryId: string;
   month: string;
@@ -53,32 +46,36 @@ export async function insertBudget(data: {
   alertThreshold?: number;
   rollOver?: boolean;
 }) {
-  await db.insert(budgets).values({
-    ...data,
+  const doc: BudgetDoc = {
+    id: data.id,
+    categoryId: data.categoryId,
+    month: data.month,
+    amount: data.amount,
+    alertThreshold: data.alertThreshold ?? 0.8,
+    rollOver: data.rollOver ?? false,
     createdAt: new Date().toISOString(),
-  });
+  };
+  await budgetsRef(uid).doc(data.id).set(doc);
 }
 
-export async function updateBudget(
-  id: string,
-  data: {
-    amount?: number;
-    alertThreshold?: number;
-    rollOver?: boolean;
-  },
-) {
-  await db.update(budgets).set(data).where(eq(budgets.id, id));
+export async function updateBudget(uid: string, id: string, data: {
+  amount?: number;
+  alertThreshold?: number;
+  rollOver?: boolean;
+}) {
+  await budgetsRef(uid).doc(id).update(data);
 }
 
-export async function deleteBudget(id: string) {
-  await db.delete(budgets).where(eq(budgets.id, id));
+export async function deleteBudget(uid: string, id: string) {
+  await budgetsRef(uid).doc(id).delete();
 }
 
-export async function getBudgetByCategoryAndMonth(categoryId: string, month: string) {
-  const rows = await db
-    .select()
-    .from(budgets)
-    .where(and(eq(budgets.categoryId, categoryId), eq(budgets.month, month)))
-    .limit(1);
-  return rows[0] ?? null;
+export async function getBudgetByCategoryAndMonth(uid: string, categoryId: string, month: string): Promise<BudgetWithCategory | null> {
+  const snap = await budgetsRef(uid)
+    .where('categoryId', '==', categoryId)
+    .where('month', '==', month)
+    .limit(1)
+    .get();
+  if (snap.empty) return null;
+  return joinWithCategory(uid, snap.docs[0].data() as BudgetDoc);
 }

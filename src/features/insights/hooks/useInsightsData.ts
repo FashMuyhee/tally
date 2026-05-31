@@ -198,17 +198,19 @@ export function useInsightsData(period: Period): InsightsData {
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
+  const authUser = useAppStore((s) => s.authUser);
 
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!authUser) return;
     setLoading(true);
-    getTransactions().then((txs) => {
+    getTransactions(authUser.uid).then((txs) => {
       setTransactions(txs);
       setLoading(false);
     });
-  }, [lastMutationAt]);
+  }, [lastMutationAt, authUser?.uid]);
 
   const symbol = user?.currencySymbol ?? '₦';
 

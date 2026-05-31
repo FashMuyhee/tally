@@ -1,13 +1,19 @@
-import { db } from './client';
-import { budgets, categories, transactions } from './schema';
 import { SAMPLE } from '@/lib';
+import { categoriesRef } from './client';
+import type { CategoryDoc } from './schema';
 
-async function insertSeedData() {
+/** Seeds default categories for a newly registered user. No-ops if categories already exist. */
+export async function seedUserData(uid: string) {
+  const ref = categoriesRef(uid);
+  const existing = await ref.limit(1).get();
+  if (!existing.empty) return;
+
   const now = new Date().toISOString();
+  const batch = ref.firestore.batch();
 
-  for (let i = 0; i < SAMPLE.categories.length; i++) {
-    const cat = SAMPLE.categories[i];
-    await db.insert(categories).values({
+  SAMPLE.categories.forEach((cat, i) => {
+    const docRef = ref.doc(cat.id);
+    const data: CategoryDoc = {
       id: cat.id,
       name: cat.name,
       icon: cat.icon,
@@ -18,48 +24,9 @@ async function insertSeedData() {
       sortOrder: i,
       isDefault: true,
       createdAt: now,
-    });
-  }
+    };
+    batch.set(docRef, data);
+  });
 
-  for (const tx of SAMPLE.transactions) {
-    await db.insert(transactions).values({
-      id: tx.id,
-      type: tx.type,
-      amount: tx.amount,
-      categoryId: tx.categoryId,
-      merchant: tx.merchant,
-      note: tx.note,
-      date: tx.date,
-      time: tx.time,
-      isRecurring: tx.isRecurring,
-      createdAt: now,
-    });
-  }
-
-  for (const bud of SAMPLE.budgets) {
-    await db.insert(budgets).values({
-      id: bud.id,
-      categoryId: bud.categoryId,
-      month: bud.month,
-      amount: bud.amount,
-      alertThreshold: bud.alertThreshold,
-      rollOver: bud.rollOver,
-      createdAt: now,
-    });
-  }
-}
-
-/** Populates the DB with demo categories/transactions/budgets on first launch. No-ops if already seeded. */
-export async function seedDatabase() {
-  const existing = await db.select().from(categories).limit(1);
-  if (existing.length > 0) return;
-  await insertSeedData();
-}
-
-/** Wipes budgets, transactions and categories then re-seeds with demo data. Preserves the user row. */
-export async function resetAndReseed() {
-  await db.delete(budgets);
-  await db.delete(transactions);
-  await db.delete(categories);
-  await insertSeedData();
+  await batch.commit();
 }

@@ -13,6 +13,7 @@ import { useAppStore } from '@/stores';
  */
 export function useCreateBudget() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
+  const authUser = useAppStore((s) => s.authUser);
   const currentMonth = format(new Date(), 'yyyy-MM');
 
   const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
@@ -25,7 +26,8 @@ export function useCreateBudget() {
 
   useEffect(() => {
     async function load() {
-      const [cats, existing] = await Promise.all([getCategories(), getBudgets(currentMonth)]);
+      if (!authUser) return;
+      const [cats, existing] = await Promise.all([getCategories(authUser.uid), getBudgets(authUser.uid, currentMonth)]);
       const usedIds = new Set(existing.map((b) => b.categoryId));
       const available = cats.filter((c) => c.type === CategoryType.Expense && !usedIds.has(c.id));
       setAvailableCategories(available);
@@ -49,7 +51,7 @@ export function useCreateBudget() {
 
     setSaving(true);
     try {
-      await insertBudget({
+      await insertBudget(authUser!.uid, {
         id: `bgt_${Date.now()}`,
         categoryId: selectedCatId,
         month: currentMonth,

@@ -9,13 +9,15 @@ import { Category } from '@/db/schema';
 export function useGetCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
+  const authUser = useAppStore((s) => s.authUser);
 
   useEffect(() => {
     refresh();
-  }, [lastMutationAt]);
+  }, [lastMutationAt, authUser?.uid]);
 
   function refresh() {
-    getCategories().then(setCategories);
+    if (!authUser) return;
+    getCategories(authUser.uid).then(setCategories);
   }
 
   return { categories, refresh };

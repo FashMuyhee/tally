@@ -22,6 +22,7 @@ import { useAppStore } from '@/stores';
 export function useEditCategory() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bumpMutation = useAppStore((s) => s.bumpMutation);
+  const authUser = useAppStore((s) => s.authUser);
 
   const [name, setName] = useState('');
   const [type, setType] = useState<CategoryType>(CategoryType.Expense);
@@ -35,8 +36,8 @@ export function useEditCategory() {
   const [isDefault, setIsDefault] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
-    getCategory(id).then((cat) => {
+    if (!id || !authUser) return;
+    getCategory(authUser.uid, id).then((cat) => {
       if (cat) {
         setName(cat.name);
         setType((cat.type as CategoryType) ?? CategoryType.Expense);
@@ -67,7 +68,8 @@ export function useEditCategory() {
       const budget = budgetAmount.trim() ? parseFloat(budgetAmount) : null;
       const parsedBudget = budget && !isNaN(budget) ? budget : null;
 
-      await updateCategory(id!, {
+      const uid = authUser!.uid;
+      await updateCategory(uid, id!, {
         name: name.trim(),
         icon,
         color,
@@ -78,11 +80,11 @@ export function useEditCategory() {
 
       if (parsedBudget) {
         const currentMonth = format(new Date(), 'yyyy-MM');
-        const existing = await getBudgetByCategoryAndMonth(id!, currentMonth);
+        const existing = await getBudgetByCategoryAndMonth(uid, id!, currentMonth);
         if (existing) {
-          await updateBudget(existing.id, { amount: parsedBudget });
+          await updateBudget(uid, existing.id, { amount: parsedBudget });
         } else {
-          await insertBudget({
+          await insertBudget(uid, {
             id: `bud_${Date.now()}`,
             categoryId: id!,
             month: currentMonth,
@@ -110,7 +112,7 @@ export function useEditCategory() {
       return;
     }
 
-    const txCount = await getCategoryTransactionCount(id!);
+    const txCount = await getCategoryTransactionCount(authUser!.uid, id!);
     if (txCount > 0) {
       haptics.error();
       toast.error(
@@ -121,7 +123,7 @@ export function useEditCategory() {
 
     setDeleting(true);
     try {
-      await deleteCategory(id!);
+      await deleteCategory(authUser!.uid, id!);
       haptics.success();
       bumpMutation();
       toast.success('Category removed successfully');

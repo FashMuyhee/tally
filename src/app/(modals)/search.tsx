@@ -6,19 +6,22 @@ import { Card, FilterChip, SectionHeader, TxRow } from '@/components/ui';
 import { getTransactions, TransactionWithCategory } from '@/db/queries';
 import { useTheme, TransactionType } from '@/lib';
 import { StyledSafeAreaView } from '@/components';
+import { useAppStore } from '@/stores';
 
 const RECENT_SEARCHES = ['Bolt', 'Netflix', 'Shoprite', 'IKEDC', 'Uber'];
 const PERIODS = ['7d', '30d', 'All'] as const;
 
 export default function SearchModal() {
   const { tk } = useTheme();
+  const authUser = useAppStore((s) => s.authUser);
   const [query, setQuery] = useState('');
   const [period, setPeriod] = useState<'7d' | '30d' | 'All'>('30d');
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
 
   useEffect(() => {
-    getTransactions().then(setTransactions);
-  }, []);
+    if (!authUser) return;
+    getTransactions(authUser.uid).then(setTransactions);
+  }, [authUser?.uid]);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];

@@ -1,64 +1,42 @@
-import { desc, eq } from 'drizzle-orm';
-import { db } from '../client';
-import { categories, transactions } from '../schema';
+import { transactionsRef, categoriesRef } from '../client';
+import type { TransactionDoc, TransactionWithCategory } from '../schema';
 
-/** Returns all transactions joined with their category, ordered by date+time descending. */
-export async function getTransactions() {
-  return db
-    .select({
-      id: transactions.id,
-      type: transactions.type,
-      amount: transactions.amount,
-      merchant: transactions.merchant,
-      note: transactions.note,
-      date: transactions.date,
-      time: transactions.time,
-      isRecurring: transactions.isRecurring,
-      recurringPeriod: transactions.recurringPeriod,
-      receiptUri: transactions.receiptUri,
-      createdAt: transactions.createdAt,
-      categoryId: categories.id,
-      categoryName: categories.name,
-      categoryIcon: categories.icon,
-      categoryColor: categories.color,
-      categorySoftColor: categories.softColor,
-    })
-    .from(transactions)
-    .leftJoin(categories, eq(transactions.categoryId, categories.id))
-    .orderBy(desc(transactions.date), desc(transactions.time));
+async function joinWithCategory(uid: string, tx: TransactionDoc): Promise<TransactionWithCategory> {
+  if (!tx.categoryId) {
+    return { ...tx, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
+  }
+  const catSnap = await categoriesRef(uid).doc(tx.categoryId).get();
+  if (!catSnap.exists) {
+    return { ...tx, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
+  }
+  const cat = catSnap.data()!;
+  return {
+    ...tx,
+    categoryName: cat.name,
+    categoryIcon: cat.icon,
+    categoryColor: cat.color,
+    categorySoftColor: cat.softColor,
+  };
 }
 
-export type TransactionWithCategory = Awaited<ReturnType<typeof getTransactions>>[0];
-
-export async function getTransaction(id: string) {
-  const rows = await db
-    .select({
-      id: transactions.id,
-      type: transactions.type,
-      amount: transactions.amount,
-      merchant: transactions.merchant,
-      note: transactions.note,
-      date: transactions.date,
-      time: transactions.time,
-      isRecurring: transactions.isRecurring,
-      recurringPeriod: transactions.recurringPeriod,
-      receiptUri: transactions.receiptUri,
-      createdAt: transactions.createdAt,
-      categoryId: categories.id,
-      categoryName: categories.name,
-      categoryIcon: categories.icon,
-      categoryColor: categories.color,
-      categorySoftColor: categories.softColor,
-    })
-    .from(transactions)
-    .leftJoin(categories, eq(transactions.categoryId, categories.id))
-    .where(eq(transactions.id, id))
-    .limit(1);
-  return rows[0] ?? null;
+export async function getTransactions(uid: string): Promise<TransactionWithCategory[]> {
+  const snap = await transactionsRef(uid)
+    .orderBy('date', 'desc')
+    .orderBy('time', 'desc')
+    .get();
+  const txs = snap.docs.map(d => d.data() as TransactionDoc);
+  return Promise.all(txs.map(tx => joinWithCategory(uid, tx)));
 }
 
-/** Caller must supply a pre-generated `id` (e.g. `tx_${Date.now()}`) — SQLite TEXT PK, not autoincrement. */
-export async function insertTransaction(data: {
+export type { TransactionWithCategory };
+
+export async function getTransaction(uid: string, id: string): Promise<TransactionWithCategory | null> {
+  const snap = await transactionsRef(uid).doc(id).get();
+  if (!snap.exists) return null;
+  return joinWithCategory(uid, snap.data() as TransactionDoc);
+}
+
+export async function insertTransaction(uid: string, data: {
   id: string;
   type: string;
   amount: number;
@@ -70,29 +48,37 @@ export async function insertTransaction(data: {
   isRecurring?: boolean;
   recurringPeriod?: string | null;
 }) {
-  await db.insert(transactions).values({
-    ...data,
+  const doc: TransactionDoc = {
+    id: data.id,
+    type: data.type,
+    amount: data.amount,
+    categoryId: data.categoryId,
+    merchant: data.merchant,
+    note: data.note ?? null,
+    date: data.date,
+    time: data.time ?? null,
+    isRecurring: data.isRecurring ?? false,
+    recurringPeriod: data.recurringPeriod ?? null,
+    receiptUri: null,
     createdAt: new Date().toISOString(),
-  });
+  };
+  await transactionsRef(uid).doc(data.id).set(doc);
 }
 
-export async function deleteTransaction(id: string) {
-  await db.delete(transactions).where(eq(transactions.id, id));
+export async function deleteTransaction(uid: string, id: string) {
+  await transactionsRef(uid).doc(id).delete();
 }
 
-export async function updateTransaction(
-  id: string,
-  data: {
-    type?: string;
-    amount?: number;
-    categoryId?: string;
-    merchant?: string;
-    note?: string | null;
-    date?: string;
-    time?: string | null;
-    isRecurring?: boolean;
-    recurringPeriod?: string | null;
-  },
-) {
-  await db.update(transactions).set(data).where(eq(transactions.id, id));
+export async function updateTransaction(uid: string, id: string, data: {
+  type?: string;
+  amount?: number;
+  categoryId?: string;
+  merchant?: string;
+  note?: string | null;
+  date?: string;
+  time?: string | null;
+  isRecurring?: boolean;
+  recurringPeriod?: string | null;
+}) {
+  await transactionsRef(uid).doc(id).update(data);
 }

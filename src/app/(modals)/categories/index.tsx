@@ -14,6 +14,7 @@ import { Category } from '@/db/schema';
 export default function CategoriesModal() {
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
   const bumpMutation = useAppStore((s) => s.bumpMutation);
+  const authUser = useAppStore((s) => s.authUser);
   const [categories, setCategories] = useState<Category[]>([]);
   const [txCounts, setTxCounts] = useState<Record<string, number>>({});
 
@@ -22,15 +23,16 @@ export default function CategoriesModal() {
 
   useEffect(() => {
     loadCategories();
-  }, [lastMutationAt]);
+  }, [lastMutationAt, authUser?.uid]);
 
   async function loadCategories() {
-    const cats = await getCategories();
+    if (!authUser) return;
+    const cats = await getCategories(authUser.uid);
     setCategories(cats);
     const counts: Record<string, number> = {};
     await Promise.all(
       cats.map(async (c) => {
-        counts[c.id] = await getCategoryTransactionCount(c.id);
+        counts[c.id] = await getCategoryTransactionCount(authUser.uid, c.id);
       }),
     );
     setTxCounts(counts);
@@ -59,7 +61,7 @@ export default function CategoriesModal() {
   async function doDeleteCategory() {
     if (!pendingDelete) return;
     haptics.error();
-    await deleteCategory(pendingDelete.id);
+    await deleteCategory(authUser!.uid, pendingDelete.id);
     bumpMutation();
     toast.success('Category removed successfully');
     setPendingDelete(null);

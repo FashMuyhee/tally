@@ -19,6 +19,7 @@ export type BudgetWithSpend = BudgetWithCategory & {
 
 export function useBudgetList() {
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
+  const authUser = useAppStore((s) => s.authUser);
   const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,13 +27,14 @@ export function useBudgetList() {
   const currentMonth = format(new Date(), 'yyyy-MM');
 
   useEffect(() => {
+    if (!authUser) return;
     setLoading(true);
-    Promise.all([getBudgets(currentMonth), getTransactions()]).then(([b, t]) => {
+    Promise.all([getBudgets(authUser.uid, currentMonth), getTransactions(authUser.uid)]).then(([b, t]) => {
       setBudgets(b);
       setTransactions(t);
       setLoading(false);
     });
-  }, [lastMutationAt]);
+  }, [lastMutationAt, authUser?.uid]);
 
   const budgetsWithSpend = useMemo(
     () =>

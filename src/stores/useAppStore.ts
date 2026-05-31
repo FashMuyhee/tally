@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import * as SecureStore from 'expo-secure-store';
+import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { User } from '../db/schema';
 import { TransactionType } from '../lib/enums';
 
@@ -15,6 +16,15 @@ const secureStorage = createJSONStorage(() => ({
 }));
 
 interface AppStore {
+  // Firebase Auth user — session only, not persisted
+  authUser: FirebaseAuthTypes.User | null;
+  setAuthUser: (user: FirebaseAuthTypes.User | null) => void;
+
+  // True once onAuthStateChanged fires at least once
+  authReady: boolean;
+  setAuthReady: (ready: boolean) => void;
+
+  // Firestore user profile — loaded after auth
   user: User | null;
   setUser: (user: User | null) => void;
 
@@ -33,16 +43,6 @@ interface AppStore {
   insightsPeriod: InsightsPeriod;
   setInsightsPeriod: (p: InsightsPeriod) => void;
 
-  // Backup state
-  onlineBackupEnabled: boolean;
-  setOnlineBackupEnabled: (enabled: boolean) => void;
-
-  lastLocalBackup: string | null;
-  setLastLocalBackup: (ts: string | null) => void;
-
-  lastOnlineBackup: string | null;
-  setLastOnlineBackup: (ts: string | null) => void;
-
   lastMutationAt: number;
   bumpMutation: () => void;
 
@@ -60,6 +60,12 @@ interface AppStore {
 export const useAppStore = create<AppStore>()(
   persist(
     (set) => ({
+      authUser: null,
+      setAuthUser: (authUser) => set({ authUser }),
+
+      authReady: false,
+      setAuthReady: (authReady) => set({ authReady }),
+
       user: null,
       setUser: (user) => set({ user }),
 
@@ -78,15 +84,6 @@ export const useAppStore = create<AppStore>()(
       insightsPeriod: 'month',
       setInsightsPeriod: (insightsPeriod) => set({ insightsPeriod }),
 
-      onlineBackupEnabled: false,
-      setOnlineBackupEnabled: (onlineBackupEnabled) => set({ onlineBackupEnabled }),
-
-      lastLocalBackup: null,
-      setLastLocalBackup: (lastLocalBackup) => set({ lastLocalBackup }),
-
-      lastOnlineBackup: null,
-      setLastOnlineBackup: (lastOnlineBackup) => set({ lastOnlineBackup }),
-
       lastMutationAt: 0,
       bumpMutation: () => set({ lastMutationAt: Date.now() }),
 
@@ -102,7 +99,6 @@ export const useAppStore = create<AppStore>()(
     {
       name: 'tally_preferences',
       storage: secureStorage,
-      // Only persist user-controlled preferences — runtime/transient state stays in-memory
       partialize: (state) => ({
         theme: state.theme,
         hapticsEnabled: state.hapticsEnabled,
