@@ -10,12 +10,23 @@ import { useAppStore } from '@/stores';
 export function useBudgetDetail(id: string | undefined) {
   const [budget, setBudget] = useState<BudgetWithCategory | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
+  const [loading, setLoading] = useState(true);
   const authUser = useAppStore((s) => s.authUser);
 
   useEffect(() => {
-    if (!id || !authUser) return;
-    getBudget(authUser.uid, id).then(setBudget);
-    getTransactions(authUser.uid).then(setTransactions);
+    if (!id || !authUser) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    Promise.all([
+      getBudget(authUser.uid, id),
+      getTransactions(authUser.uid),
+    ]).then(([b, txs]) => {
+      setBudget(b);
+      setTransactions(txs);
+      setLoading(false);
+    });
   }, [id, authUser?.uid]);
 
   const catTxs = budget ? transactions.filter((t) => t.categoryId === budget.categoryId) : [];
@@ -26,5 +37,5 @@ export function useBudgetDetail(id: string | undefined) {
   const dailyAvg = spent / (30 - daysLeft);
   const forecast = dailyAvg * 30;
 
-  return { budget, catTxs, spent, remaining, pct, daysLeft, dailyAvg, forecast };
+  return { budget, catTxs, spent, remaining, pct, daysLeft, dailyAvg, forecast, loading };
 }

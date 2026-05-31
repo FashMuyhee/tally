@@ -5,16 +5,27 @@ import { Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { Card, ModalHeader, SectionHeader, TxRow } from '@/components/ui';
 import { haptics } from '@/lib';
-import { BudgetHero, BudgetRing, BudgetStatsRow } from '@/features/budget/components';
+import {
+  BudgetHero,
+  BudgetRing,
+  BudgetStatsRow,
+  BudgetDetailSkeleton,
+} from '@/features/budget/components';
 import { useBudgetDetail } from '@/features/budget/hooks';
 import { AddTrxnFab } from '@/features/transaction/components';
 
 export default function BudgetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { budget, catTxs, spent, remaining, pct, daysLeft, dailyAvg, forecast } =
+  const { budget, catTxs, spent, remaining, pct, daysLeft, dailyAvg, forecast, loading } =
     useBudgetDetail(id);
 
-  if (!budget) return null;
+  if (loading || !budget)
+    return (
+      <Screen scroll padBottom={40} contentStyle={{ flex: 1 }}>
+        <ModalHeader />
+        <BudgetDetailSkeleton />
+      </Screen>
+    );
 
   const color = budget.categoryColor ?? '#999';
 

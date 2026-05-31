@@ -11,3 +11,4 @@ export { BudgetSummaryCard } from './BudgetSummaryCard';
 export { CategoryRadioPicker } from './CategoryRadioPicker';
 export { RollOverRow } from './RollOverRow';
 export { BudgetsSkeleton } from './BudgetsSkeleton';
+export { BudgetDetailSkeleton, BudgetEditSkeleton } from './BudgetDetailSkeleton';

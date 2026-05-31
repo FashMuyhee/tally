@@ -124,7 +124,9 @@ export default function CategoriesModal() {
           Categories
         </Text>
         <Text className="text-[13px] font-geist text-text3 mb-6">
-          {loading ? 'Loading...' : `${categories.length} ${categories.length === 1 ? 'category' : 'categories'}`}
+          {loading
+            ? 'Loading...'
+            : `${categories.length} ${categories.length === 1 ? 'category' : 'categories'}`}
         </Text>
 
         {loading ? (

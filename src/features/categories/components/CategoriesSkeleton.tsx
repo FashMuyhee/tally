@@ -4,7 +4,7 @@ import { ShimmerRow } from '@/components/ui';
 
 export function CategoriesSkeleton() {
   return (
-    <View className="gap-3 px-4">
+    <View className="gap-3">
       {Array.from({ length: 8 }).map((_, i) => (
         <ShimmerRow key={i} />
       ))}

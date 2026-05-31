@@ -8,7 +8,7 @@ import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteTransaction } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
-import { TransactionHero, TransactionMetaCard } from '@/features/transaction/components';
+import { TransactionHero, TransactionMetaCard, TransactionDetailSkeleton } from '@/features/transaction/components';
 import { useGetTransactionById } from '@/features/transaction/hooks';
 
 export default function TransactionDetail() {
@@ -18,7 +18,13 @@ export default function TransactionDetail() {
   const { transaction: tx, loading } = useGetTransactionById({ id });
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  if (loading || !tx) return <View className="flex-1" />;
+  if (loading || !tx)
+    return (
+      <Screen scroll padBottom={40}>
+        <ModalHeader dismissVariant="close" title="" />
+        <TransactionDetailSkeleton />
+      </Screen>
+    );
 
   async function doDelete() {
     haptics.error();

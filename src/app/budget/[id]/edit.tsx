@@ -1,6 +1,6 @@
 import { Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
@@ -9,12 +9,11 @@ import {
   AmountPresets,
   BudgetAmountHero,
   RollOverRow,
+  BudgetDetailSkeleton,
 } from '@/features/budget/components';
 import { useEditBudget } from '@/features/budget/hooks';
-import { useTheme } from '@/lib';
 
 export default function EditBudget() {
-  const { tk } = useTheme();
   const {
     budget,
     loading,
@@ -33,9 +32,10 @@ export default function EditBudget() {
 
   if (loading || !budget) {
     return (
-      <View className="flex-1 bg-bg items-center justify-center">
-        <ActivityIndicator color={tk.accent} />
-      </View>
+      <StyledSafeAreaView>
+        <ModalHeader dismissVariant="close" title="Edit budget" />
+        <BudgetDetailSkeleton />
+      </StyledSafeAreaView>
     );
   }
 

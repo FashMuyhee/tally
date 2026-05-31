@@ -8,3 +8,4 @@ export { TransactionHero } from './TransactionHero';
 export { TransactionMetaCard } from './TransactionMetaCard';
 export { TypeToggle } from './TypeToggle';
 export { AddTrxnFab } from './AddTrxnFab';
+export { TransactionDetailSkeleton, TransactionEditSkeleton } from './TransactionSkeleton';
