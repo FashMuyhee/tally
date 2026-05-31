@@ -1,15 +1,14 @@
 import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { ModalHeader } from '@/components/ui';
-import { BudgetEmptyState, BudgetRowList, BudgetSummaryCard } from '@/features/budget/components';
+import { BudgetEmptyState, BudgetRowList, BudgetSummaryCard, BudgetsSkeleton } from '@/features/budget/components';
 import { useBudgetList } from '@/features/budget/hooks';
-import { haptics, useTheme } from '@/lib';
+import { haptics } from '@/lib';
 
 export default function BudgetList() {
-  const { tk } = useTheme();
   const { budgetsWithSpend, totalBudget, totalSpent, loading, currentMonth } = useBudgetList();
 
   const [year, month] = currentMonth.split('-');
@@ -40,9 +39,7 @@ export default function BudgetList() {
         {totalBudget > 0 && <BudgetSummaryCard totalBudget={totalBudget} totalSpent={totalSpent} />}
 
         {loading ? (
-          <View className="pt-16 items-center">
-            <ActivityIndicator color={tk.accent} />
-          </View>
+          <BudgetsSkeleton />
         ) : budgetsWithSpend.length === 0 ? (
           <BudgetEmptyState monthLabel={monthLabel} />
         ) : (

@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { Text, TextInput, TextInputProps, View } from 'react-native';
 import { useTheme } from '@/lib';
 
@@ -7,8 +7,9 @@ interface AuthInputProps extends TextInputProps {
 }
 
 export const AuthInput = forwardRef<TextInput, AuthInputProps>(
-  ({ label, ...props }, ref) => {
+  ({ label, onFocus, onBlur, ...props }, ref) => {
     const { tk } = useTheme();
+    const [focused, setFocused] = useState(false);
 
     return (
       <View className="gap-1.5">
@@ -20,10 +21,20 @@ export const AuthInput = forwardRef<TextInput, AuthInputProps>(
           cursorColor={tk.accent}
           selectionColor={tk.accent}
           placeholderTextColor="rgba(20,20,19,0.3)"
-          className="h-[52px] bg-surface border border-border2 rounded-2xl px-4 text-[16px] font-geist text-text"
+          className={`h-[52px] bg-surface rounded-2xl px-4 text-[16px] font-geist text-text border ${focused ? 'border-accent' : 'border-border2'}`}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
           {...props}
         />
       </View>
     );
   },
 );
+
+AuthInput.displayName = 'AuthInput';

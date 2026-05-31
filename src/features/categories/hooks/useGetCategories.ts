@@ -8,6 +8,7 @@ import { Category } from '@/db/schema';
  */
 export function useGetCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
   const lastMutationAt = useAppStore((s) => s.lastMutationAt);
   const authUser = useAppStore((s) => s.authUser);
 
@@ -16,9 +17,15 @@ export function useGetCategories() {
   }, [lastMutationAt, authUser?.uid]);
 
   function refresh() {
-    if (!authUser) return;
-    getCategories(authUser.uid).then(setCategories);
+    if (!authUser) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    getCategories(authUser.uid)
+      .then(setCategories)
+      .finally(() => setLoading(false));
   }
 
-  return { categories, refresh };
+  return { categories, loading, refresh };
 }

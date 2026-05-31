@@ -37,15 +37,25 @@ export default function RootLayout() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(async (user) => {
+      // Reset ready state before async Firestore fetch so index.tsx waits
+      // for the full profile load before making routing decisions.
+      setAuthReady(false);
+      setLocalAuthReady(false);
       setAuthUser(user);
-      if (user) {
-        const profile = await getUser(user.uid);
-        setUser(profile);
-      } else {
+      try {
+        if (user) {
+          const profile = await getUser(user.uid);
+          setUser(profile);
+        } else {
+          setUser(null);
+        }
+      } catch {
+        // Firestore unavailable — app still proceeds, profile stays null
         setUser(null);
+      } finally {
+        setAuthReady(true);
+        setLocalAuthReady(true);
       }
-      setAuthReady(true);
-      setLocalAuthReady(true);
     });
     return unsub;
   }, []);

@@ -7,6 +7,7 @@ import {
   BudgetProgressCard,
   RecentActivityCard,
   TopCategoriesCard,
+  DashboardSkeleton,
 } from '@/features/dashboard/components';
 import { useDashboardData } from '@/features/dashboard/hooks';
 import { useAvatar } from '@/features/profile/hooks';
@@ -14,6 +15,7 @@ import { getGreeting, haptics } from '@/lib';
 
 export default function Dashboard() {
   const {
+    loading,
     name,
     symbol,
     totalBalance,
@@ -46,26 +48,30 @@ export default function Dashboard() {
           }}
         />
 
-        <View className="px-4 gap-4">
-          <BalanceCard
-            balance={totalBalance}
-            income={totalIncome}
-            spent={totalSpent}
-            saved={saved}
-            currencySymbol={symbol}
-          />
+        {loading ? (
+          <DashboardSkeleton />
+        ) : (
+          <View className="px-4 gap-4">
+            <BalanceCard
+              balance={totalBalance}
+              income={totalIncome}
+              spent={totalSpent}
+              saved={saved}
+              currencySymbol={symbol}
+            />
 
-          <BudgetProgressCard
-            budgetRemaining={budgetRemaining}
-            totalBudget={totalBudget}
-            budgetUsed={budgetUsed}
-            symbol={symbol}
-          />
+            <BudgetProgressCard
+              budgetRemaining={budgetRemaining}
+              totalBudget={totalBudget}
+              budgetUsed={budgetUsed}
+              symbol={symbol}
+            />
 
-          <TopCategoriesCard categories={topCategories} symbol={symbol} />
+            <TopCategoriesCard categories={topCategories} symbol={symbol} />
 
-          <RecentActivityCard transactions={recentTxs} />
-        </View>
+            <RecentActivityCard transactions={recentTxs} />
+          </View>
+        )}
       </Screen>
     </View>
   );

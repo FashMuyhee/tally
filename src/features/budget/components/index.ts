@@ -10,3 +10,4 @@ export { BudgetStatsRow } from './BudgetStatsRow';
 export { BudgetSummaryCard } from './BudgetSummaryCard';
 export { CategoryRadioPicker } from './CategoryRadioPicker';
 export { RollOverRow } from './RollOverRow';
+export { BudgetsSkeleton } from './BudgetsSkeleton';

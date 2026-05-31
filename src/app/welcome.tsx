@@ -25,9 +25,9 @@ export default function Welcome() {
           </Pressable>
           <Pressable
             onPress={() => router.push('/onboarding/sign-in')}
-            className="h-[52px] rounded-full border border-border2 items-center justify-center active:opacity-70"
+            className="h-[52px] rounded-full border border-text items-center justify-center active:opacity-70"
           >
-            <Text className="text-[15px] font-geist-medium text-text2">Sign in</Text>
+            <Text className="text-[15px] font-geist-medium text-text">Sign in</Text>
           </Pressable>
         </Animated.View>
       </View>

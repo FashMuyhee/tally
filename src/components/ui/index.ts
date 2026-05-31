@@ -11,3 +11,4 @@ export { SectionHeader } from './SectionHeader';
 export { TxRow } from './TxRow';
 export { UpdateBanner } from './UpdateBanner';
 export { PrivacyBanner } from './PrivacyBanner';
+export { Shimmer, ShimmerPlaceholder, ShimmerCard, ShimmerRow, ShimmerList } from './Shimmer';

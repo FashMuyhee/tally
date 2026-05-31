@@ -6,7 +6,7 @@ import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteCategory, getCategoryTransactionCount, getCategories } from '@/db/queries';
-import { CategoryListItem } from '@/features/categories/components';
+import { CategoryListItem, CategoriesSkeleton } from '@/features/categories/components';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 import { Category } from '@/db/schema';
@@ -17,6 +17,7 @@ export default function CategoriesModal() {
   const authUser = useAppStore((s) => s.authUser);
   const [categories, setCategories] = useState<Category[]>([]);
   const [txCounts, setTxCounts] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(true);
 
   /** Pending delete — holds the category that awaits confirmation. */
   const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
@@ -26,7 +27,11 @@ export default function CategoriesModal() {
   }, [lastMutationAt, authUser?.uid]);
 
   async function loadCategories() {
-    if (!authUser) return;
+    if (!authUser) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     const cats = await getCategories(authUser.uid);
     setCategories(cats);
     const counts: Record<string, number> = {};
@@ -36,6 +41,7 @@ export default function CategoriesModal() {
       }),
     );
     setTxCounts(counts);
+    setLoading(false);
   }
 
   function handleDelete(cat: Category) {
@@ -118,16 +124,22 @@ export default function CategoriesModal() {
           Categories
         </Text>
         <Text className="text-[13px] font-geist text-text3 mb-6">
-          {categories.length} {categories.length === 1 ? 'category' : 'categories'}
+          {loading ? 'Loading...' : `${categories.length} ${categories.length === 1 ? 'category' : 'categories'}`}
         </Text>
 
-        {renderSection('Expenses', expenseCategories)}
-        {renderSection('Income', incomeCategories)}
+        {loading ? (
+          <CategoriesSkeleton />
+        ) : (
+          <>
+            {renderSection('Expenses', expenseCategories)}
+            {renderSection('Income', incomeCategories)}
 
-        {categories.length === 0 && (
-          <View className="items-center pt-16">
-            <Text className="text-[15px] font-geist text-text3">No categories yet</Text>
-          </View>
+            {categories.length === 0 && (
+              <View className="items-center pt-16">
+                <Text className="text-[15px] font-geist text-text3">No categories yet</Text>
+              </View>
+            )}
+          </>
         )}
       </ScrollView>
 

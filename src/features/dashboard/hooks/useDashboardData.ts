@@ -34,15 +34,34 @@ export function useDashboardData() {
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
   const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const currentMonth = format(new Date(), 'yyyy-MM');
 
   useEffect(() => {
-    if (!authUser) return;
-    getTransactions(authUser.uid).then(setTransactions);
-    getBudgets(authUser.uid, currentMonth).then(setBudgets);
-    getCategories(authUser.uid).then(setCategories);
-  }, [lastMutationAt, authUser?.uid]);
+    if (!authUser) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    Promise.all([
+      getTransactions(authUser.uid),
+      getBudgets(authUser.uid, currentMonth),
+      getCategories(authUser.uid),
+    ])
+      .then(([txs, budgets_, cats]) => {
+        setTransactions(txs);
+        setBudgets(budgets_);
+        setCategories(cats);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err?.message ?? 'Failed to load data');
+        setLoading(false);
+      });
+  }, [lastMutationAt, authUser?.uid, currentMonth]);
 
   const symbol = user?.currencySymbol ?? '₦';
 
@@ -105,6 +124,8 @@ export function useDashboardData() {
   const recentTxs = transactions.slice(0, 4);
 
   return {
+    loading,
+    error,
     name,
     avatarSeed: user?.avatarSeed,
     symbol,

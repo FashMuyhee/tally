@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import {
   CategoryBreakdownCard,
@@ -7,6 +7,7 @@ import {
   Period,
   PeriodSelector,
   SpendChartCard,
+  InsightsSkeleton,
 } from '@/features/insights/components';
 import { useInsightsData } from '@/features/insights/hooks';
 
@@ -26,9 +27,7 @@ export default function Insights() {
           <PeriodSelector active={activePeriod} onChange={setActivePeriod} />
 
           {loading ? (
-            <View className="items-center justify-center py-16">
-              <ActivityIndicator />
-            </View>
+            <InsightsSkeleton />
           ) : (
             <>
               <SpendChartCard
