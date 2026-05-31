@@ -77,11 +77,7 @@ export default function EditTransaction() {
           onSelect={handleCategorySelect}
         />
 
-        <Numpad
-          expression={expression || tx.amount.toString()}
-          onExpressionChange={setExpression}
-          onValue={setAmount}
-        />
+        <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
 
         <TransactionFieldsCard
           merchant={merchant}

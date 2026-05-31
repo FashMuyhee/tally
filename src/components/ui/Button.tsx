@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Pressable,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  ActivityIndicator,
-  View,
-} from 'react-native';
+import { Pressable, Text, ViewStyle, TextStyle, ActivityIndicator, View } from 'react-native';
 import { useTheme } from '@/lib';
 
 interface ButtonProps {
@@ -70,7 +62,7 @@ export function Button({
       style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }, style]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? tk.bg : tk.text} size="small" />
+        <ActivityIndicator color={tk.text} size="small" />
       ) : (
         <>
           {icon && <View className="mr-2">{icon}</View>}

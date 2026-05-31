@@ -32,7 +32,9 @@ export function useEditTransaction() {
     getTransaction(authUser.uid, id).then((t) => {
       if (t) {
         setTx(t);
-        setAmount(String(t.amount));
+        const amountStr = String(t.amount);
+        setAmount(amountStr);
+        setExpression(amountStr);
         setSelectedCat(t.categoryId ?? 'cat_food');
         setMerchant(t.merchant ?? '');
         setNote(t.note ?? '');
