@@ -1,5 +1,5 @@
 import { SAMPLE } from '@/lib';
-import { categoriesRef } from './client';
+import { categoriesRef, getDb } from './client';
 import type { CategoryDoc } from './schema';
 
 /** Seeds default categories for a newly registered user. No-ops if categories already exist. */
@@ -9,7 +9,7 @@ export async function seedUserData(uid: string) {
   if (!existing.empty) return;
 
   const now = new Date().toISOString();
-  const batch = ref.firestore.batch();
+  const batch = getDb().batch();
 
   SAMPLE.categories.forEach((cat, i) => {
     const docRef = ref.doc(cat.id);

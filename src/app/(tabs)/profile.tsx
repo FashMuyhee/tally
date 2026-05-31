@@ -17,7 +17,7 @@ import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet } from '@/components/ui';
 import { updateUser } from '@/db/queries';
-import { categoriesRef, transactionsRef, budgetsRef } from '@/db/client';
+import { categoriesRef, transactionsRef, budgetsRef, getDb } from '@/db/client';
 import { seedUserData } from '@/db/seed';
 import { haptics, signOut } from '@/lib';
 import { useAppStore } from '@/stores';
@@ -87,8 +87,7 @@ export default function Profile() {
         categoriesRef(uid).get(),
         budgetsRef(uid).get(),
       ]);
-      const db = transactionsRef(uid).firestore;
-      const batch = db.batch();
+      const batch = getDb().batch();
       txSnap.docs.forEach(d => batch.delete(d.ref));
       catSnap.docs.forEach(d => batch.delete(d.ref));
       budSnap.docs.forEach(d => batch.delete(d.ref));

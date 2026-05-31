@@ -22,9 +22,13 @@ async function joinWithCategory(uid: string, tx: TransactionDoc): Promise<Transa
 export async function getTransactions(uid: string): Promise<TransactionWithCategory[]> {
   const snap = await transactionsRef(uid)
     .orderBy('date', 'desc')
-    .orderBy('time', 'desc')
     .get();
-  const txs = snap.docs.map(d => d.data() as TransactionDoc);
+  const txs = snap.docs
+    .map(d => d.data() as TransactionDoc)
+    .sort((a, b) => {
+      if (a.date !== b.date) return 0;
+      return (b.time ?? '').localeCompare(a.time ?? '');
+    });
   return Promise.all(txs.map(tx => joinWithCategory(uid, tx)));
 }
 

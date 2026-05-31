@@ -9,6 +9,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { ThemeProvider, useShakeToTogglePrivacy, onAuthStateChanged } from '@/lib';
 import { UpdateBanner, PrivacyBanner } from '@/components/ui';
 import { useAppStore } from '@/stores';
+import { getUser } from '@/db/queries';
 import { WalkthroughProvider } from '@/components/walkthrough';
 import { LockProvider } from '@/components/lock';
 import { Toaster } from 'sonner-native';
@@ -20,6 +21,7 @@ export default function RootLayout() {
   useShakeToTogglePrivacy();
   const setAuthUser = useAppStore((s) => s.setAuthUser);
   const setAuthReady = useAppStore((s) => s.setAuthReady);
+  const setUser = useAppStore((s) => s.setUser);
   const [prefsReady, setPrefsReady] = useState(false);
   const [authReady, setLocalAuthReady] = useState(false);
 
@@ -34,8 +36,14 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    const unsub = onAuthStateChanged((user) => {
+    const unsub = onAuthStateChanged(async (user) => {
       setAuthUser(user);
+      if (user) {
+        const profile = await getUser(user.uid);
+        setUser(profile);
+      } else {
+        setUser(null);
+      }
       setAuthReady(true);
       setLocalAuthReady(true);
     });

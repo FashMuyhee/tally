@@ -4,7 +4,9 @@ export async function signUp(name: string, email: string, password: string) {
   const { user } = await auth().createUserWithEmailAndPassword(email, password);
   await user.updateProfile({ displayName: name });
   await user.sendEmailVerification();
-  return user;
+  // Return auth().currentUser so the caller gets the post-updateProfile snapshot
+  // (the `user` ref from createUserWithEmailAndPassword predates the profile update)
+  return auth().currentUser!;
 }
 
 export async function signIn(email: string, password: string) {

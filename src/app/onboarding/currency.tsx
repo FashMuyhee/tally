@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { toast } from 'sonner-native';
 import { CurrencyOption, StepShell } from '@/features/onboarding/components';
 import { createUser, updateUser, getUser } from '@/db/queries';
 import { seedUserData } from '@/db/seed';
-import { haptics } from '@/lib';
+import { haptics, getCurrentUser } from '@/lib';
 import { useAppStore } from '@/stores';
 import { CURRENCIES } from '@/features/profile/constants';
 
@@ -23,8 +24,9 @@ export default function OnboardingCurrency() {
 
       const existing = await getUser(uid);
       if (!existing) {
+        const displayName = getCurrentUser()?.displayName ?? authUser.displayName ?? '';
         await createUser(uid, {
-          name: authUser.displayName ?? '',
+          name: displayName,
           currency: cur.code,
           currencySymbol: cur.symbol,
           budgetResetDay: 1,
@@ -44,14 +46,21 @@ export default function OnboardingCurrency() {
       router.replace('/(tabs)');
     } catch (e: any) {
       haptics.error();
-      Alert.alert('Setup failed', e?.message ?? 'Something went wrong. Please try again.');
+      toast.error(e?.message ?? 'Something went wrong. Please try again.');
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <StepShell step={3} total={3} ctaLabel={saving ? 'Saving…' : 'Finish setup →'} onCta={handleContinue} ctaDisabled={saving} showBack={false}>
+    <StepShell
+      step={3}
+      total={3}
+      ctaLabel={saving ? 'Saving…' : 'Finish setup →'}
+      onCta={handleContinue}
+      ctaDisabled={saving}
+      showBack={false}
+    >
       <Text className="text-[32px] font-geist-bold text-text tracking-[-1px] mb-2">
         Pick your currency.
       </Text>

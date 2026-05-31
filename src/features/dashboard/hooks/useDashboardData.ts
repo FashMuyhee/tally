@@ -8,7 +8,6 @@ import {
 } from '@/db/queries';
 import { CategoryType, TransactionType } from '@/lib';
 import {
-  PRIVACY_NAME,
   PRIVACY_BALANCE,
   PRIVACY_INCOME,
   PRIVACY_SPENT,

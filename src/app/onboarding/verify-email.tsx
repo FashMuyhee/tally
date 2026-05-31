@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Text, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
+import { toast } from 'sonner-native';
 import { StepShell } from '@/features/onboarding/components';
-import { sendVerificationEmail, reloadCurrentUser } from '@/lib';
-import { haptics } from '@/lib';
+import { sendVerificationEmail, reloadCurrentUser, haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 
 export default function VerifyEmail() {
@@ -26,9 +26,7 @@ export default function VerifyEmail() {
 
   // Poll every 5s while the screen is focused
   useEffect(() => {
-    intervalRef.current = setInterval(async () => {
-      await checkVerified();
-    }, 5000);
+    intervalRef.current = setInterval(checkVerified, 5000);
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
@@ -46,7 +44,7 @@ export default function VerifyEmail() {
     setChecking(true);
     const verified = await checkVerified();
     if (!verified) {
-      Alert.alert('Not verified yet', 'Please click the link in the email we sent you.');
+      toast.error('Not verified yet — please click the link in the email.');
     }
     setChecking(false);
   }
@@ -55,9 +53,9 @@ export default function VerifyEmail() {
     setResending(true);
     try {
       await sendVerificationEmail();
-      Alert.alert('Email sent', 'Check your inbox for the new verification link.');
+      toast.success('Verification email sent — check your inbox.');
     } catch {
-      Alert.alert('Error', 'Could not resend email. Please try again.');
+      toast.error('Could not resend email. Please try again.');
     } finally {
       setResending(false);
     }

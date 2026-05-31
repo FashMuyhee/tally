@@ -2,7 +2,7 @@ import { firebase } from '@react-native-firebase/firestore';
 
 // Lazy getter — called at use-time, not at module load, so native Firebase
 // is guaranteed to be initialized before we touch Firestore.
-function getDb() {
+export function getDb() {
   return firebase.app().firestore('tallydb');
 }
 
