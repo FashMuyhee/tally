@@ -31,7 +31,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: 'com.tally.app',
     googleServicesFile: process.env.GOOGLE_SERVICES_PLIST ?? './src/lib/GoogleService-Info.plist',
     infoPlist: {
-      UIViewControllerBasedStatusBarAppearance: true,
+      UIViewControllerBasedStatusBarAppearance: false,
+      UIStatusBarStyle: 'UIStatusBarStyleDefault',
+      UIUserInterfaceStyle: 'Automatic',
       UIFileSharingEnabled: true,
       LSSupportsOpeningDocumentsInPlace: true,
     },

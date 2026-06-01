@@ -94,7 +94,7 @@ export default function RootLayout() {
                       headerShown: false,
                       sheetLargestUndimmedDetentIndex: 0,
                       sheetAllowedDetents: [1],
-                      presentation: Platform.OS == 'android' ? 'modal' : 'formSheet',
+                      presentation: Platform.OS === 'android' ? 'modal' : 'formSheet',
                       animation: 'slide_from_bottom',
                     }}
                   />
