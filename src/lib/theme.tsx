@@ -54,7 +54,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     Appearance.setColorScheme(isDark ? 'dark' : 'light');
-  }, [isDark]);
+  }, [isDark, systemScheme]);
 
   return (
     <ThemeContext.Provider value={{ tk, isDark }}>
