@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 import {
   getBudget,
@@ -19,18 +20,20 @@ export function useBudgetDetail(id: string | undefined) {
       return;
     }
     setLoading(true);
-    Promise.all([
-      getBudget(authUser.uid, id),
-      getTransactions(authUser.uid),
-    ]).then(([b, txs]) => {
+    Promise.all([getBudget(authUser.uid, id), getTransactions(authUser.uid)]).then(([b, txs]) => {
       setBudget(b);
       setTransactions(txs);
       setLoading(false);
     });
   }, [id, authUser?.uid]);
 
-  const catTxs = budget ? transactions.filter((t) => t.categoryId === budget.categoryId) : [];
-  const spent = catTxs.reduce((s, t) => s + t.amount, 0);
+  const currentMonth = format(new Date(), 'yyyy-MM');
+  const catTxs = budget
+    ? transactions.filter(
+        (t) => t.categoryId === budget.categoryId && t.date?.startsWith(currentMonth),
+      )
+    : [];
+  const spent = catTxs.reduce((s, t) => s + (t.amount ?? 0), 0);
   const remaining = budget ? budget.amount - spent : 0;
   const pct = budget ? Math.min(spent / budget.amount, 1) : 0;
   const daysLeft = 3;
