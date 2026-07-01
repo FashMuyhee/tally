@@ -1,12 +1,7 @@
 import { format } from 'date-fns';
-import { useEffect, useMemo, useState } from 'react';
-import {
-  getBudgets,
-  getTransactions,
-  BudgetWithCategory,
-  TransactionWithCategory,
-} from '@/db/queries';
-import { useAppStore } from '@/stores';
+import { useMemo } from 'react';
+import { useDataStore, useJoinedBudgets, useJoinedTransactions } from '@/stores/useDataStore';
+import type { BudgetWithCategory } from '@/db/queries';
 
 /** Shape of a budget enriched with live spending data. */
 export type BudgetWithSpend = BudgetWithCategory & {
@@ -18,23 +13,16 @@ export type BudgetWithSpend = BudgetWithCategory & {
 };
 
 export function useBudgetList() {
-  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
-  const authUser = useAppStore((s) => s.authUser);
-  const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
-  const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
-  const [loading, setLoading] = useState(true);
+  const allBudgets = useJoinedBudgets();
+  const transactions = useJoinedTransactions();
+  const isLoaded = useDataStore((s) => s.isLoaded);
 
   const currentMonth = format(new Date(), 'yyyy-MM');
 
-  useEffect(() => {
-    if (!authUser) return;
-    setLoading(true);
-    Promise.all([getBudgets(authUser.uid, currentMonth), getTransactions(authUser.uid)]).then(([b, t]) => {
-      setBudgets(b);
-      setTransactions(t);
-      setLoading(false);
-    });
-  }, [lastMutationAt, authUser?.uid]);
+  // Filter budgets to only those matching current month
+  const budgets = useMemo(() => {
+    return allBudgets.filter(b => b.month === currentMonth);
+  }, [allBudgets, currentMonth]);
 
   const budgetsWithSpend = useMemo(
     () =>
@@ -48,11 +36,11 @@ export function useBudgetList() {
         const isWarning = !isOverBudget && pct >= (b.alertThreshold ?? 0.8);
         return { ...b, spent, pct, remaining, isOverBudget, isWarning };
       }),
-    [budgets, transactions],
+    [budgets, transactions, currentMonth],
   );
 
   const totalBudget = budgets.reduce((s, b) => s + b.amount, 0);
   const totalSpent = budgetsWithSpend.reduce((s, b) => s + b.spent, 0);
 
-  return { budgetsWithSpend, totalBudget, totalSpent, loading, currentMonth };
+  return { budgetsWithSpend, totalBudget, totalSpent, loading: !isLoaded, currentMonth };
 }

@@ -1,6 +1,7 @@
-import { useState, useEffect, useMemo } from 'react';
-import { getTransactions, TransactionWithCategory } from '@/db/queries';
+import { useMemo } from 'react';
+import type { TransactionWithCategory } from '@/db/queries';
 import { useAppStore } from '@/stores';
+import { useDataStore, useJoinedTransactions } from '@/stores/useDataStore';
 import { PRIVACY_TRANSACTIONS } from '@/lib/privacy-data';
 
 /**
@@ -8,23 +9,14 @@ import { PRIVACY_TRANSACTIONS } from '@/lib/privacy-data';
  * Returns fake data when Privacy Mode is active.
  */
 export function useTransactions() {
-  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
   const privacyMode = useAppStore((s) => s.privacyMode);
-  const authUser = useAppStore((s) => s.authUser);
-  const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
-  const [loading, setLoading] = useState(true);
+  
+  const transactions = useJoinedTransactions();
+  const isLoaded = useDataStore((s) => s.isLoaded);
 
   const refresh = async () => {
-    if (!authUser) return;
-    setLoading(true);
-    const txs = await getTransactions(authUser.uid);
-    setTransactions(txs);
-    setLoading(false);
+    // Refresh is handled by Firestore onSnapshot globally
   };
-
-  useEffect(() => {
-    refresh();
-  }, [lastMutationAt, authUser?.uid]);
 
   const activeTransactions = privacyMode
     ? (PRIVACY_TRANSACTIONS as unknown as TransactionWithCategory[])
@@ -43,7 +35,7 @@ export function useTransactions() {
   return {
     transactions: activeTransactions,
     groupedByDate,
-    loading: privacyMode ? false : loading,
+    loading: privacyMode ? false : !isLoaded,
     refresh,
   };
 }

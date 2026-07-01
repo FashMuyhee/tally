@@ -1,10 +1,7 @@
 import { subMonths, format } from 'date-fns';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { getCategory, getTransactions } from '@/db/queries';
-import { TransactionWithCategory } from '@/db/queries/transactions';
-import { useAppStore } from '@/stores';
-import { Category } from '@/db/schema';
+import { useMemo } from 'react';
+import { useDataStore, useJoinedTransactions } from '@/stores/useDataStore';
 import { useTransactionFilter } from '@/features/shared/hooks';
 
 /**
@@ -14,23 +11,13 @@ import { useTransactionFilter } from '@/features/shared/hooks';
  */
 export function useCategoryDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
-  const authUser = useAppStore((s) => s.authUser);
 
-  const [category, setCategory] = useState<Category | null>(null);
-  const [allTxs, setAllTxs] = useState<TransactionWithCategory[]>([]);
-  const [loading, setLoading] = useState(true);
+  const allCategories = useDataStore((s) => s.categories);
+  const transactions = useJoinedTransactions();
+  const isLoaded = useDataStore((s) => s.isLoaded);
 
-  useEffect(() => {
-    if (!id || !authUser) return;
-    setLoading(true);
-    Promise.all([getCategory(authUser.uid, id), getTransactions(authUser.uid)]).then(([cat, txs]) => {
-      setCategory(cat);
-      // Keep only transactions belonging to this category.
-      setAllTxs(txs.filter((t) => t.categoryId === id));
-      setLoading(false);
-    });
-  }, [id, lastMutationAt, authUser?.uid]);
+  const category = useMemo(() => allCategories.find(c => c.id === id) || null, [allCategories, id]);
+  const allTxs = useMemo(() => transactions.filter(t => t.categoryId === id), [transactions, id]);
 
   const { filter, setFilter, filtered, groupedByDate } = useTransactionFilter(allTxs);
 
@@ -57,7 +44,7 @@ export function useCategoryDetail() {
 
   return {
     category,
-    loading,
+    loading: !isLoaded,
     totalSpent,
     avgMonthly,
     txCount: allTxs.length,

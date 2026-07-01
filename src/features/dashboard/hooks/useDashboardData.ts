@@ -1,11 +1,4 @@
-import { useEffect, useState } from 'react';
-import {
-  getBudgets,
-  BudgetWithCategory,
-  getTransactions,
-  TransactionWithCategory,
-  getCategories,
-} from '@/db/queries';
+import { useMemo } from 'react';
 import { CategoryType, TransactionType } from '@/lib';
 import {
   PRIVACY_BALANCE,
@@ -19,7 +12,7 @@ import {
   PRIVACY_TRANSACTIONS,
 } from '@/lib/privacy-data';
 import { useAppStore } from '@/stores';
-import { Category } from '@/db/schema';
+import { useDataStore, useJoinedTransactions } from '@/stores/useDataStore';
 import { format } from 'date-fns';
 
 /** The well-known ID for the default Savings expense category. */
@@ -28,43 +21,15 @@ const SAVINGS_CATEGORY_ID = 'cat_savings';
 export function useDashboardData() {
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
-  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
-  const authUser = useAppStore((s) => s.authUser);
-
-  const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
-  const [budgets, setBudgets] = useState<BudgetWithCategory[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  
+  const categories = useDataStore((s) => s.categories);
+  const allBudgets = useDataStore((s) => s.budgets);
+  const isLoaded = useDataStore((s) => s.isLoaded);
+  const transactions = useJoinedTransactions();
 
   const currentMonth = format(new Date(), 'yyyy-MM');
 
-  useEffect(() => {
-    if (!authUser) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    Promise.all([
-      getTransactions(authUser.uid),
-      getBudgets(authUser.uid, currentMonth),
-      getCategories(authUser.uid),
-    ])
-      .then(([txs, budgets_, cats]) => {
-        setTransactions(txs);
-        setBudgets(budgets_);
-        setCategories(cats);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err?.message ?? 'Failed to load data');
-        setLoading(false);
-      });
-  }, [lastMutationAt, authUser?.uid, currentMonth]);
-
   const symbol = user?.currencySymbol ?? '₦';
-
   const name = user?.name ?? 'there';
 
   if (privacyMode) {
@@ -82,27 +47,34 @@ export function useDashboardData() {
       topCategories: PRIVACY_TOP_CATEGORIES as any,
       recentTxs: PRIVACY_TRANSACTIONS.slice(0, 4) as any,
       budgets: [],
+      loading: !isLoaded,
+      error: null,
     };
   }
 
-  const totalIncome = transactions
+  // Filter transactions and budgets by current month for dashboard totals
+  const currentMonthTxs = transactions.filter((t) => t.date.startsWith(currentMonth));
+  const currentMonthBudgets = allBudgets.filter((b) => b.month === currentMonth);
+
+  const totalIncome = currentMonthTxs
     .filter((t) => t.type === TransactionType.Income)
     .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-  const totalSpent = transactions
+  const totalSpent = currentMonthTxs
     .filter((t) => t.type === TransactionType.Expense)
     .reduce((sum, t) => sum + (t.amount ?? 0), 0);
 
   const totalBalance = totalIncome - totalSpent;
 
-  const totalBudget = budgets.reduce((sum, b) => sum + (b.amount ?? 0), 0);
-  const saved = transactions
+  const totalBudget = currentMonthBudgets.reduce((sum, b) => sum + (b.amount ?? 0), 0);
+  
+  const saved = currentMonthTxs
     .filter((t) => t.categoryId === SAVINGS_CATEGORY_ID)
     .reduce((sum, t) => sum + (t.amount ?? 0), 0);
 
   const budgetUsed = totalBudget > 0 ? totalSpent / totalBudget : 0;
   const budgetRemaining = totalBudget - totalSpent;
 
-  const spendingMap = transactions.reduce(
+  const spendingMap = currentMonthTxs.reduce(
     (acc, t) => {
       if (!t.categoryId) return acc;
       acc[t.categoryId] = (acc[t.categoryId] || 0) + (t.amount ?? 0);
@@ -115,6 +87,9 @@ export function useDashboardData() {
     .filter((c) => c.type === CategoryType.Expense)
     .map((cat) => {
       const spent = spendingMap[cat.id] ?? 0;
+      // If we don't have a category specific budget, we just check against spending. 
+      // A more robust check might match with actual budget items if required, 
+      // but keeping it simple based on cat.budgetAmount for now.
       const budget = cat.budgetAmount ?? 1;
       return { ...cat, spent, pct: Math.min(spent / budget, 1) };
     })
@@ -124,8 +99,8 @@ export function useDashboardData() {
   const recentTxs = transactions.slice(0, 4);
 
   return {
-    loading,
-    error,
+    loading: !isLoaded,
+    error: null,
     name,
     avatarSeed: user?.avatarSeed,
     symbol,
@@ -138,6 +113,6 @@ export function useDashboardData() {
     budgetRemaining,
     topCategories,
     recentTxs,
-    budgets,
+    budgets: currentMonthBudgets,
   };
 }

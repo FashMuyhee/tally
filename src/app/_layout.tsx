@@ -14,6 +14,7 @@ import { WalkthroughProvider } from '@/components/walkthrough';
 import { LockProvider } from '@/components/lock';
 import { Toaster } from 'sonner-native';
 import { Platform } from 'react-native';
+import { DataSyncProvider } from '@/components/sync';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -81,25 +82,27 @@ export default function RootLayout() {
           <ThemeProvider>
             <LockProvider>
               <WalkthroughProvider>
-                <UpdateBanner />
-                <PrivacyBanner />
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="index" />
-                  <Stack.Screen name="welcome" />
-                  <Stack.Screen name="onboarding" />
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen
-                    name="(modals)"
-                    options={{
-                      headerShown: false,
-                      sheetLargestUndimmedDetentIndex: 0,
-                      sheetAllowedDetents: [1],
-                      presentation: Platform.OS === 'android' ? 'modal' : 'formSheet',
-                      animation: 'slide_from_bottom',
-                    }}
-                  />
-                </Stack>
-                <Toaster />
+                <DataSyncProvider>
+                  <UpdateBanner />
+                  <PrivacyBanner />
+                  <Stack screenOptions={{ headerShown: false }}>
+                    <Stack.Screen name="index" />
+                    <Stack.Screen name="welcome" />
+                    <Stack.Screen name="onboarding" />
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen
+                      name="(modals)"
+                      options={{
+                        headerShown: false,
+                        sheetLargestUndimmedDetentIndex: 0,
+                        sheetAllowedDetents: [1],
+                        presentation: Platform.OS === 'android' ? 'modal' : 'formSheet',
+                        animation: 'slide_from_bottom',
+                      }}
+                    />
+                  </Stack>
+                  <Toaster />
+                </DataSyncProvider>
               </WalkthroughProvider>
             </LockProvider>
           </ThemeProvider>

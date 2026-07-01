@@ -3,10 +3,11 @@ import { SearchIcon as Search, XIcon as X } from 'lucide-nativewind';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Card, FilterChip, SectionHeader, TxRow } from '@/components/ui';
-import { getTransactions, TransactionWithCategory } from '@/db/queries';
+import { TransactionWithCategory } from '@/db/queries';
 import { useTheme, TransactionType } from '@/lib';
 import { StyledSafeAreaView } from '@/components';
 import { useAppStore } from '@/stores';
+import { useJoinedTransactions } from '@/stores/useDataStore';
 
 const RECENT_SEARCHES = ['Bolt', 'Netflix', 'Shoprite', 'IKEDC', 'Uber'];
 const PERIODS = ['7d', '30d', 'All'] as const;
@@ -16,12 +17,7 @@ export default function SearchModal() {
   const authUser = useAppStore((s) => s.authUser);
   const [query, setQuery] = useState('');
   const [period, setPeriod] = useState<'7d' | '30d' | 'All'>('30d');
-  const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
-
-  useEffect(() => {
-    if (!authUser) return;
-    getTransactions(authUser.uid).then(setTransactions);
-  }, [authUser?.uid]);
+  const transactions = useJoinedTransactions();
 
   const results = useMemo(() => {
     if (!query.trim()) return [];

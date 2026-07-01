@@ -12,9 +12,10 @@ import {
   parseISO,
   isWithinInterval,
 } from 'date-fns';
-import { getTransactions, TransactionWithCategory } from '@/db/queries';
+import type { TransactionWithCategory } from '@/db/queries';
 import { TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
+import { useDataStore, useJoinedTransactions } from '@/stores/useDataStore';
 import { Period } from '../components';
 import {
   PRIVACY_SPENT,
@@ -197,20 +198,9 @@ function generateInsight(
 export function useInsightsData(period: Period): InsightsData {
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
-  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
-  const authUser = useAppStore((s) => s.authUser);
-
-  const [transactions, setTransactions] = useState<TransactionWithCategory[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!authUser) return;
-    setLoading(true);
-    getTransactions(authUser.uid).then((txs) => {
-      setTransactions(txs);
-      setLoading(false);
-    });
-  }, [lastMutationAt, authUser?.uid]);
+  
+  const transactions = useJoinedTransactions();
+  const isLoaded = useDataStore((s) => s.isLoaded);
 
   const symbol = user?.currencySymbol ?? '₦';
 
@@ -262,5 +252,5 @@ export function useInsightsData(period: Period): InsightsData {
   const barData = buildBarData(period, transactions);
   const insightText = generateInsight(period, spent, lastPeriodSpent, catSegments);
 
-  return { symbol, spent, lastPeriodSpent, barData, catSegments, insightText, loading };
+  return { symbol, spent, lastPeriodSpent, barData, catSegments, insightText, loading: !isLoaded };
 }
