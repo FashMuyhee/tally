@@ -38,6 +38,7 @@ export function RecentActivityCard({ transactions }: Props) {
               categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
               amount={tx.amount}
               type={tx.type}
+              date={tx.date}
               time={tx.time}
               isRecurring={tx.isRecurring}
               showBorder={i < transactions.length - 1}

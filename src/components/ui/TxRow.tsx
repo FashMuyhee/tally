@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { cn, formatAmount, formatTime, haptics, TransactionType } from '@/lib';
+import { cn, formatAmount, formatTime, formatDate, haptics, TransactionType } from '@/lib';
 import { CatChip } from './CatChip';
 
 interface TxRowProps {
@@ -13,6 +13,7 @@ interface TxRowProps {
   categorySoftColor: string;
   amount: number;
   type: string;
+  date?: string | null;
   time?: string | null;
   isRecurring?: boolean | null;
   showBorder?: boolean;
@@ -31,6 +32,7 @@ export function TxRow({
   categorySoftColor,
   amount,
   type,
+  date,
   time,
   isRecurring,
   showBorder = true,
@@ -61,6 +63,7 @@ export function TxRow({
         </Text>
         <Text className="text-[12px] font-geist text-text3 mt-[px]">
           {categoryName}
+          {date ? ` · ${formatDate(date)}` : ''}
           {time ? ` · ${formatTime(time)}` : ''}
           {isRecurring ? ' · Recurring' : ''}
         </Text>
