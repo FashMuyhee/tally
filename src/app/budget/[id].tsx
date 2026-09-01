@@ -16,8 +16,18 @@ import { AddTrxnFab } from '@/features/transaction/components';
 
 export default function BudgetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { budget, catTxs, spent, remaining, pct, daysLeft, dailyAvg, forecast, loading } =
-    useBudgetDetail(id);
+  const {
+    budget,
+    catTxs,
+    spent,
+    remaining,
+    pct,
+    daysLeft,
+    dailyAvg,
+    forecast,
+    monthLabel,
+    loading,
+  } = useBudgetDetail(id);
 
   if (loading || !budget)
     return (
@@ -34,6 +44,7 @@ export default function BudgetDetail() {
       <ModalHeader
         right={{
           icon: Pencil,
+          accessibilityLabel: 'Edit budget',
           onPress: () => {
             haptics.tap();
             router.push(`/budget/${id}/edit` as never);
@@ -47,6 +58,7 @@ export default function BudgetDetail() {
           color={color}
           name={budget.categoryName ?? ''}
           daysLeft={daysLeft}
+          monthLabel={monthLabel}
         />
 
         <BudgetRing pct={pct} spent={spent} total={budget.amount} color={color} />
