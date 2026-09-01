@@ -70,12 +70,12 @@ export function SpendChartCard({ spent, lastPeriodSpent, symbol, data, period }:
           )}
         </View>
         {showComparison && (
-          <Text className="text-[12px] font-geist text-text3 mb-5">
+          <Text className="text-[12px] font-geist text-text3">
             vs {hideBalances ? MASK : formatAmountShort(lastPeriodSpent, symbol)}{' '}
             {PREV_PERIOD_LABELS[period]}
           </Text>
         )}
-        {!showComparison && <View className="mb-5" />}
+        {/* BarChart reserves its own space for the tooltip bubble, so no margin here. */}
         <BarChart data={data} height={100} symbol={symbol} />
       </Card>
     </Animated.View>

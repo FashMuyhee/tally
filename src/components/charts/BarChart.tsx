@@ -91,6 +91,13 @@ interface TooltipProps {
   chartWidth: number;
 }
 
+/**
+ * Vertical space the tooltip bubble occupies above the bars. The bubble is
+ * absolutely positioned, so the chart reserves this much margin — otherwise it
+ * paints over whatever sits above it (it covered the "vs last month" line).
+ */
+const TOOLTIP_CLEARANCE = 48;
+
 function Tooltip({ label, value, symbol, x, chartWidth }: TooltipProps) {
   const BUBBLE_W = 90;
   // Clamp so the bubble never bleeds off either edge
@@ -100,8 +107,8 @@ function Tooltip({ label, value, symbol, x, chartWidth }: TooltipProps) {
     <Animated.View
       entering={FadeIn.duration(150)}
       exiting={FadeOut.duration(120)}
-      className="absolute top-[-48px] bg-text rounded-[10px] px-3 py-[6px]"
-      style={{ left, width: BUBBLE_W }}
+      className="absolute bg-text rounded-[10px] px-3 py-[6px]"
+      style={{ left, width: BUBBLE_W, top: -TOOLTIP_CLEARANCE }}
     >
       <Text className="text-[10px] font-geist text-bg text-center" numberOfLines={1}>
         {label}
@@ -157,7 +164,7 @@ export function BarChart({ data, height = 120, symbol = '₦', color, trackColor
   const selected = selectedIndex !== null ? data[selectedIndex] : null;
 
   return (
-    <View>
+    <View style={{ marginTop: TOOLTIP_CLEARANCE }}>
       <View className="relative" onLayout={handleLayout}>
         {/* Tooltip */}
         {selected !== null && selectedIndex !== null && chartWidth > 0 && (
