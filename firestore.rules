@@ -1,8 +1,29 @@
 rules_version = '2';
+
+// Tally stores everything under users/{uid}, so every rule below is scoped to
+// the owning account. There is no shared or cross-user data in this app.
+//
+// Anything not matched here is denied by default — Firestore grants access only
+// where a rule explicitly allows it, so no catch-all deny rule is needed.
+//
+// Note: verification is deliberately NOT required. The app lets users skip email
+// verification (see shouldPromptVerification in src/lib/auth.ts), so gating on
+// request.auth.token.email_verified would lock those users out of their own data.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // The user profile document.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      // categories, transactions, budgets — and anything nested under them later.
+      match /{document=**} {
+        allow read, write: if isOwner(uid);
+      }
     }
   }
 }
