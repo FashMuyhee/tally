@@ -142,6 +142,17 @@ export function BarChart({ data, height = 120, symbol = '₦', color, trackColor
   });
   const [chartWidth, setChartWidth] = useState(0);
 
+  // Re-seed the selection whenever the dataset itself changes (e.g. switching
+  // period on Insights). A useState initialiser only runs on mount, so the
+  // selection used to go stale — showing "Apr" while "Sep" was the active bar.
+  // Keyed on the labels + active index so a manual tap survives re-renders that
+  // pass an equivalent dataset.
+  const activeIndex = data.findIndex((d) => d.active);
+  const dataKey = data.map((d) => d.label).join('|');
+  useEffect(() => {
+    setSelectedIndex(activeIndex >= 0 ? activeIndex : null);
+  }, [dataKey, activeIndex]);
+
   const barColor = color || tk.accent;
   const barTrackColor = trackColor || tk.surface2;
   const maxValue = Math.max(...data.map((d) => d.value), 1);
@@ -181,7 +192,9 @@ export function BarChart({ data, height = 120, symbol = '₦', color, trackColor
         {/* Bars */}
         <View className="flex-row justify-between items-end">
           {data.map((item, i) => (
-            <View key={item.label} className="items-center gap-[6px]">
+            // Keyed by index: a custom range spanning more than a year produces
+            // repeated month labels, which would collide as keys.
+            <View key={`${item.label}-${i}`} className="items-center gap-[6px]">
               <Bar
                 value={item.value}
                 maxValue={maxValue}
