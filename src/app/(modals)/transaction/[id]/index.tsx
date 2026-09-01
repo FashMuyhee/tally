@@ -48,7 +48,7 @@ export default function TransactionDetail() {
 
   return (
     <Screen scroll padBottom={40}>
-      <ModalHeader dismissVariant="close" title="" right={{ icon: Pencil, onPress: handleEdit }} />
+      <ModalHeader dismissVariant="close" title="" right={{ icon: Pencil, onPress: handleEdit, accessibilityLabel: 'Edit transaction' }} />
 
       <View className="px-5">
         <TransactionHero

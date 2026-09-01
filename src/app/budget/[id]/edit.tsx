@@ -55,6 +55,7 @@ export default function EditBudget() {
         title="Edit budget"
         right={{
           icon: Trash2,
+          accessibilityLabel: 'Delete budget',
           onPress: handleDelete,
           loading: deleting,
           destructive: true,

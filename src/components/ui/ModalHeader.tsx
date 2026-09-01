@@ -14,6 +14,8 @@ interface HeaderAction {
   loading?: boolean;
   destructive?: boolean;
   disabled?: boolean;
+  /** Required for icon-only actions, which otherwise expose no accessible name. */
+  accessibilityLabel?: string;
 }
 
 interface ModalHeaderProps {
@@ -46,6 +48,8 @@ export function ModalHeader({
           haptics.tap();
           router.back();
         }}
+        accessibilityRole="button"
+        accessibilityLabel={dismissVariant === 'close' ? 'Close' : 'Go back'}
         className={`${dismissShape} items-center justify-center`}
       >
         <DismissIcon size={dismissSize} className="text-text" strokeWidth={2} />
@@ -63,6 +67,12 @@ export function ModalHeader({
         <Pressable
           onPress={right.onPress}
           disabled={right.disabled || right.loading}
+          accessibilityRole="button"
+          accessibilityLabel={right.accessibilityLabel ?? right.label}
+          accessibilityState={{
+            disabled: !!(right.disabled || right.loading),
+            busy: !!right.loading,
+          }}
           className={`items-center justify-center ${
             right.label
               ? 'flex-row gap-[6px] px-[14px] py-[7px] bg-surface2 rounded-[10px]'

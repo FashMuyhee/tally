@@ -41,6 +41,7 @@ export default function CategoryDetail() {
       <ModalHeader
         right={{
           icon: Pencil,
+          accessibilityLabel: 'Edit category',
           onPress: () => router.push(`/(modals)/categories/${category.id}/edit` as never),
         }}
       />
