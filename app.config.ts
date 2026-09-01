@@ -68,6 +68,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         ios: {
           useFrameworks: 'static',
           deploymentTarget: '16.0',
+          // Opt-in escape hatch for slow networks: RN 0.83 downloads ~40MB of
+          // prebuilt artifacts from Maven during pod install, which stalls on a
+          // poor connection. Set RN_FROM_SOURCE=1 to compile RN from node_modules
+          // instead — trades network for local CPU.
+          //   RN_FROM_SOURCE=1 npx expo prebuild -p ios
+          // Left off by default so EAS/CI keep using the fast prebuilt artifacts.
+          buildReactNativeFromSource: process.env.RN_FROM_SOURCE === '1',
         },
         android: {
           enableProguardInReleaseBuilds: true,
