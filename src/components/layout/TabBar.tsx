@@ -78,6 +78,9 @@ export function TabBar() {
       <Animated.View style={fabStyle}>
         <Pressable
           onPress={handleFabPress}
+          accessibilityRole="button"
+          accessibilityLabel="Add transaction"
+          accessibilityHint="Opens the new expense or income form"
           className="w-14 h-14 rounded-full bg-accent items-center justify-center"
         >
           <Plus size={24} className="text-accent-text" strokeWidth={2.5} />
