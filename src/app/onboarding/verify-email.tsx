@@ -9,6 +9,7 @@ import { useAppStore } from '@/stores';
 export default function VerifyEmail() {
   const authUser = useAppStore((s) => s.authUser);
   const setAuthUser = useAppStore((s) => s.setAuthUser);
+  const setVerificationSkippedAt = useAppStore((s) => s.setVerificationSkippedAt);
   const [checking, setChecking] = useState(false);
   const [resending, setResending] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -17,11 +18,20 @@ export default function VerifyEmail() {
     const user = await reloadCurrentUser();
     if (user?.emailVerified) {
       setAuthUser(user);
+      // A completed verification retires any earlier skip.
+      setVerificationSkippedAt(null);
       haptics.tap();
-      router.replace('/onboarding/currency');
+      // Route through the root guard rather than hardcoding a step, so an
+      // already-onboarded user lands on the tabs instead of redoing onboarding.
+      router.replace('/');
       return true;
     }
     return false;
+  }
+
+  function handleSkip() {
+    setVerificationSkippedAt(Date.now());
+    router.replace('/');
   }
 
   // Poll every 5s while the screen is focused
@@ -43,10 +53,11 @@ export default function VerifyEmail() {
   async function handleCheckNow() {
     setChecking(true);
     const verified = await checkVerified();
+    // On success checkVerified navigates away, so only reset state when we stay.
     if (!verified) {
       toast.error('Not verified yet — please click the link in the email.');
+      setChecking(false);
     }
-    setChecking(false);
   }
 
   async function handleResend() {
@@ -70,6 +81,8 @@ export default function VerifyEmail() {
       ctaDisabled={checking}
       secondaryLabel={resending ? 'Sending…' : 'Resend email'}
       onSecondary={handleResend}
+      skipLabel="Skip for now"
+      onSkip={handleSkip}
       showBack={false}
     >
       <View className="items-center mb-8 mt-4">

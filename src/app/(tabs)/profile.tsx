@@ -41,6 +41,7 @@ export default function Profile() {
   const setUser = useAppStore((s) => s.setUser);
   const authUser = useAppStore((s) => s.authUser);
   const setAuthUser = useAppStore((s) => s.setAuthUser);
+  const emailVerified = useAppStore((s) => s.emailVerified);
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const bumpMutation = useAppStore((s) => s.bumpMutation);
@@ -128,7 +129,7 @@ export default function Profile() {
           <UserCard
             name={name}
             email={authUser?.email ?? ''}
-            emailVerified={authUser?.emailVerified ?? false}
+            emailVerified={emailVerified}
             avatarSeed={user?.avatarSeed}
             onPressAvatar={() => setAvatarSheetOpen(true)}
           />

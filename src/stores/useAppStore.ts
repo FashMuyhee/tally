@@ -20,6 +20,21 @@ interface AppStore {
   authUser: FirebaseAuthTypes.User | null;
   setAuthUser: (user: FirebaseAuthTypes.User | null) => void;
 
+  /**
+   * Mirrors authUser.emailVerified as a primitive.
+   * Firebase mutates the user object in place on reload(), so `authUser` keeps the
+   * same reference and Zustand's Object.is check skips notifying subscribers.
+   * Selecting this primitive instead makes verification changes actually re-render.
+   */
+  emailVerified: boolean;
+
+  /**
+   * When the user last chose to skip email verification (epoch ms), or null if
+   * they never have. Persisted, and re-prompted after VERIFICATION_REPROMPT_MS.
+   */
+  verificationSkippedAt: number | null;
+  setVerificationSkippedAt: (at: number | null) => void;
+
   // True once onAuthStateChanged fires at least once
   authReady: boolean;
   setAuthReady: (ready: boolean) => void;
@@ -61,7 +76,12 @@ export const useAppStore = create<AppStore>()(
   persist(
     (set) => ({
       authUser: null,
-      setAuthUser: (authUser) => set({ authUser }),
+      setAuthUser: (authUser) => set({ authUser, emailVerified: authUser?.emailVerified ?? false }),
+
+      emailVerified: false,
+
+      verificationSkippedAt: null,
+      setVerificationSkippedAt: (verificationSkippedAt) => set({ verificationSkippedAt }),
 
       authReady: false,
       setAuthReady: (authReady) => set({ authReady }),
@@ -105,6 +125,7 @@ export const useAppStore = create<AppStore>()(
         hideBalances: state.hideBalances,
         walkthroughSeen: state.walkthroughSeen,
         appLockEnabled: state.appLockEnabled,
+        verificationSkippedAt: state.verificationSkippedAt,
       }),
     },
   ),

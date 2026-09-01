@@ -15,6 +15,9 @@ interface StepShellProps {
   ctaDisabled?: boolean;
   secondaryLabel?: string;
   onSecondary?: () => void;
+  /** Quiet text-only action rendered below the CTAs (e.g. "Skip for now"). */
+  skipLabel?: string;
+  onSkip?: () => void;
   showBack?: boolean;
 }
 
@@ -28,6 +31,8 @@ export function StepShell({
   ctaDisabled = false,
   secondaryLabel,
   onSecondary,
+  skipLabel,
+  onSkip,
   showBack = true,
 }: StepShellProps) {
   return (
@@ -106,6 +111,18 @@ export function StepShell({
               {ctaLabel}
             </Text>
           </Pressable>
+          {skipLabel && (
+            <Pressable
+              onPress={() => {
+                haptics.tap();
+                onSkip?.();
+              }}
+              hitSlop={8}
+              className="h-10 items-center justify-center active:opacity-70"
+            >
+              <Text className="text-[14px] font-geist-medium text-text3">{skipLabel}</Text>
+            </Pressable>
+          )}
         </View>
       </KeyboardAvoidingView>
     </StyledSafeAreaView>

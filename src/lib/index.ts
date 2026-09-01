@@ -13,6 +13,8 @@ export {
   getCurrentUser,
   onAuthStateChanged,
   reloadCurrentUser,
+  shouldPromptVerification,
+  VERIFICATION_REPROMPT_MS,
 } from './auth';
 export { useAppUpdates } from './updates';
 export { useShakeToTogglePrivacy } from './shake';

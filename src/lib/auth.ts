@@ -50,3 +50,17 @@ export async function reloadCurrentUser() {
   await getAuthInstance().currentUser?.reload();
   return getAuthInstance().currentUser;
 }
+
+/** How long a "skip for now" choice is honoured before verification is prompted again. */
+export const VERIFICATION_REPROMPT_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
+
+/**
+ * Whether an unverified user should be sent to the verification screen.
+ * True if they have never skipped, or if their last skip has aged out.
+ * A clock moved backwards yields a negative elapsed value, which correctly
+ * keeps the skip active rather than prompting early.
+ */
+export function shouldPromptVerification(skippedAt: number | null): boolean {
+  if (skippedAt === null) return true;
+  return Date.now() - skippedAt >= VERIFICATION_REPROMPT_MS;
+}
