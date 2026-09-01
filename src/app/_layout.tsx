@@ -1,5 +1,4 @@
 import '../../global.css';
-import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useState } from 'react';
@@ -26,54 +25,62 @@ export default function RootLayout() {
   const [prefsReady, setPrefsReady] = useState(false);
   const [authReady, setLocalAuthReady] = useState(false);
 
-  const [fontsLoaded] = useFonts({
-    'Geist-Regular': require('../../assets/fonts/Geist-Regular.ttf'),
-    'Geist-Medium': require('../../assets/fonts/Geist-Medium.ttf'),
-    'Geist-SemiBold': require('../../assets/fonts/Geist-SemiBold.ttf'),
-    'Geist-Bold': require('../../assets/fonts/Geist-Bold.ttf'),
-    'GeistMono-Regular': require('../../assets/fonts/GeistMono-Regular.ttf'),
-    'GeistMono-SemiBold': require('../../assets/fonts/GeistMono-SemiBold.ttf'),
-    'GeistMono-Bold': require('../../assets/fonts/GeistMono-Bold.ttf'),
-  });
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(async (user) => {
-      // Reset ready state before async Firestore fetch so index.tsx waits
-      // for the full profile load before making routing decisions.
-      setAuthReady(false);
-      setLocalAuthReady(false);
-      setAuthUser(user);
-      try {
-        if (user) {
-          const profile = await getUser(user.uid);
-          setUser(profile);
-        } else {
-          setUser(null);
-        }
-      } catch {
-        // Firestore unavailable — app still proceeds, profile stays null
-        setUser(null);
-      } finally {
-        setAuthReady(true);
-        setLocalAuthReady(true);
-      }
-    });
-    return unsub;
-  }, []);
-
   useEffect(() => {
     const unsub = useAppStore.persist.onFinishHydration(() => setPrefsReady(true));
     if (useAppStore.persist.hasHydrated()) setPrefsReady(true);
     return unsub;
   }, []);
 
+  // Subscribing only once prefs have hydrated means the persisted profile is
+  // already in the store when the first auth callback runs, so a returning
+  // user never waits on Firestore before the splash can go.
   useEffect(() => {
-    if (fontsLoaded && authReady && prefsReady) {
+    if (!prefsReady) return;
+
+    const unsub = onAuthStateChanged(async (user) => {
+      setAuthUser(user);
+
+      if (!user) {
+        setUser(null);
+        setAuthReady(true);
+        setLocalAuthReady(true);
+        return;
+      }
+
+      // A persisted profile for this same account is enough for index.tsx to
+      // route; the server copy below refreshes it without holding the splash.
+      const cached = useAppStore.getState().user;
+      const hasCachedProfile = cached?.uid === user.uid;
+      if (hasCachedProfile) {
+        setAuthReady(true);
+        setLocalAuthReady(true);
+      } else {
+        setAuthReady(false);
+        setLocalAuthReady(false);
+        setUser(null);
+      }
+
+      try {
+        setUser(await getUser(user.uid));
+      } catch {
+        // Firestore unavailable — keep the persisted profile if we have one,
+        // otherwise proceed with none rather than blocking on the network.
+        if (!hasCachedProfile) setUser(null);
+      } finally {
+        setAuthReady(true);
+        setLocalAuthReady(true);
+      }
+    });
+    return unsub;
+  }, [prefsReady]);
+
+  useEffect(() => {
+    if (authReady && prefsReady) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, authReady, prefsReady]);
+  }, [authReady, prefsReady]);
 
-  if (!fontsLoaded || !authReady || !prefsReady) return null;
+  if (!authReady || !prefsReady) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

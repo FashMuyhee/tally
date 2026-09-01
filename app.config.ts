@@ -59,7 +59,24 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-updates',
-    'expo-font',
+    [
+      // Embedded into the native binary so the faces are registered before JS
+      // runs — no runtime loadAsync, and no font assets fetched at launch.
+      // PostScript names match these filenames, so the `Geist-*` / `GeistMono-*`
+      // fontFamily values resolve on both platforms.
+      'expo-font',
+      {
+        fonts: [
+          './assets/fonts/Geist-Regular.ttf',
+          './assets/fonts/Geist-Medium.ttf',
+          './assets/fonts/Geist-SemiBold.ttf',
+          './assets/fonts/Geist-Bold.ttf',
+          './assets/fonts/GeistMono-Regular.ttf',
+          './assets/fonts/GeistMono-SemiBold.ttf',
+          './assets/fonts/GeistMono-Bold.ttf',
+        ],
+      },
+    ],
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     [

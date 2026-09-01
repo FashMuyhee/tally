@@ -7,7 +7,6 @@ import { TransactionType } from '../lib/enums';
 
 type Theme = 'light' | 'dark' | 'system';
 type TransactionFilter = 'all' | TransactionType.Expense | TransactionType.Income;
-type InsightsPeriod = 'week' | 'month' | 'year' | 'all';
 
 const secureStorage = createJSONStorage(() => ({
   getItem: (key: string) => SecureStore.getItemAsync(key),
@@ -39,7 +38,11 @@ interface AppStore {
   authReady: boolean;
   setAuthReady: (ready: boolean) => void;
 
-  // Firestore user profile — loaded after auth
+  /**
+   * Firestore user profile. Persisted so a returning user's routing decision
+   * (onboarded or not) and their currency are available the moment prefs
+   * hydrate — the fresh copy is refetched in the background at launch.
+   */
   user: User | null;
   setUser: (user: User | null) => void;
 
@@ -54,9 +57,6 @@ interface AppStore {
 
   transactionFilter: TransactionFilter;
   setTransactionFilter: (f: TransactionFilter) => void;
-
-  insightsPeriod: InsightsPeriod;
-  setInsightsPeriod: (p: InsightsPeriod) => void;
 
   lastMutationAt: number;
   bumpMutation: () => void;
@@ -101,9 +101,6 @@ export const useAppStore = create<AppStore>()(
       transactionFilter: 'all',
       setTransactionFilter: (transactionFilter) => set({ transactionFilter }),
 
-      insightsPeriod: 'month',
-      setInsightsPeriod: (insightsPeriod) => set({ insightsPeriod }),
-
       lastMutationAt: 0,
       bumpMutation: () => set({ lastMutationAt: Date.now() }),
 
@@ -120,6 +117,7 @@ export const useAppStore = create<AppStore>()(
       name: 'tally_preferences',
       storage: secureStorage,
       partialize: (state) => ({
+        user: state.user,
         theme: state.theme,
         hapticsEnabled: state.hapticsEnabled,
         hideBalances: state.hideBalances,
