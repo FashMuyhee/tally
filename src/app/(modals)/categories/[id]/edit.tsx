@@ -43,11 +43,13 @@ export default function EditCategory() {
       <ModalHeader
         dismissVariant="close"
         title="Edit category"
-        right={
-          !isDefault
-            ? { icon: Trash2, onPress: handleDelete, loading: deleting, destructive: true }
-            : undefined
-        }
+        right={{
+          icon: Trash2,
+          accessibilityLabel: 'Delete category',
+          onPress: handleDelete,
+          loading: deleting,
+          destructive: true,
+        }}
       />
 
       <KeyboardAwareScrollView

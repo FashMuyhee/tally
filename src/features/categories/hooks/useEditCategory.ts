@@ -106,12 +106,8 @@ export function useEditCategory() {
   }
 
   async function handleDelete() {
-    if (isDefault) {
-      haptics.error();
-      toast.error("This is a built-in category and can't be removed");
-      return;
-    }
-
+    // Defaults are deletable when unused; the transaction check below is the
+    // only thing that blocks removal.
     const txCount = await getCategoryTransactionCount(authUser!.uid, id!);
     if (txCount > 0) {
       haptics.error();

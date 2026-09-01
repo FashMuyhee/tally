@@ -45,12 +45,9 @@ export default function CategoriesModal() {
   }
 
   function handleDelete(cat: Category) {
-    if (cat.isDefault) {
-      haptics.error();
-      toast.error("This is a built-in category and can't be removed");
-      return;
-    }
-
+    // Built-in categories used to be undeletable outright, which left users
+    // stuck with the duplicate seeded "Subscriptions". Deleting is allowed as
+    // long as no transactions reference the category.
     const txCount = txCounts[cat.id] ?? 0;
     if (txCount > 0) {
       haptics.error();

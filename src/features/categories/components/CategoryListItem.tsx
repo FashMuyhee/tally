@@ -62,17 +62,19 @@ export function CategoryListItem({
           </Text>
         </View>
         <View className="flex-row gap-2">
-          {!isDefault && (
-            <Pressable
-              onPress={() => {
-                haptics.tap();
-                onDelete?.();
-              }}
-              className="w-[30px] h-[30px] rounded-lg bg-neg-soft items-center justify-center"
-            >
-              <Trash2 size={13} className="text-neg" strokeWidth={2} />
-            </Pressable>
-          )}
+          {/* Defaults are deletable too, as long as nothing references them —
+              the transaction-count guard in the caller enforces that. */}
+          <Pressable
+            onPress={() => {
+              haptics.tap();
+              onDelete?.();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${name} category`}
+            className="w-[30px] h-[30px] rounded-lg bg-neg-soft items-center justify-center"
+          >
+            <Trash2 size={13} className="text-neg" strokeWidth={2} />
+          </Pressable>
           <Pressable
             onPress={() => {
               haptics.tap();

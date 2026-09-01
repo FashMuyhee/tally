@@ -144,7 +144,7 @@ export const SAMPLE = {
 
     {
       id: 'cat_bills',
-      name: 'Bills & Utilities',
+      name: 'Subscriptions',
       icon: 'CreditCard',
       color: CAT_COLORS.catBills,
       softColor: CAT_SOFT_COLORS.catBills,
@@ -184,15 +184,6 @@ export const SAMPLE = {
       icon: 'Gift',
       color: CAT_COLORS.catGift,
       softColor: CAT_SOFT_COLORS.catGift,
-      type: 'expense',
-      budget: 0,
-    },
-    {
-      id: 'cat_subs',
-      name: 'Subscriptions',
-      icon: 'Podcast',
-      color: CAT_COLORS.catSubs,
-      softColor: CAT_SOFT_COLORS.catSubs,
       type: 'expense',
       budget: 0,
     },
