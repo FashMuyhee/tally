@@ -6,12 +6,19 @@ import {
   endOfMonth,
   startOfYear,
   endOfYear,
+  startOfDay,
+  endOfDay,
   subWeeks,
   subMonths,
   format,
   parseISO,
   isWithinInterval,
+  differenceInCalendarDays,
+  eachDayOfInterval,
+  eachWeekOfInterval,
+  eachMonthOfInterval,
 } from 'date-fns';
+import type { CustomDateRange } from '@/features/shared/hooks/useTransactionFilter';
 import type { TransactionWithCategory } from '@/db/queries';
 import { TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
@@ -27,6 +34,36 @@ import {
 type BarDatum = { label: string; value: number; active?: boolean };
 type CatSegment = { name: string; value: number; color: string };
 
+/** Noun used when a period is referred to inside a sentence ("this month"). */
+const PERIOD_NOUN: Record<Period, string> = {
+  Week: 'week',
+  Month: 'month',
+  Year: 'year',
+  Custom: 'period',
+};
+
+/** How the preceding comparison window is named ("vs last month"). */
+const PREV_PERIOD_LABEL: Record<Period, string> = {
+  Week: 'last week',
+  Month: 'last month',
+  Year: 'last year',
+  Custom: 'the previous period',
+};
+
+const HEADING_LABEL: Record<Exclude<Period, 'Custom'>, string> = {
+  Week: 'This Week',
+  Month: 'This Month',
+  Year: 'This Year',
+};
+
+/** Heading for the spend card — a date range when the period is custom. */
+function headingLabel(period: Period, range: { start: Date; end: Date }): string {
+  if (period !== 'Custom') return HEADING_LABEL[period];
+  const sameYear = range.start.getFullYear() === range.end.getFullYear();
+  const startFmt = sameYear ? 'd MMM' : 'd MMM yyyy';
+  return `${format(range.start, startFmt)} – ${format(range.end, 'd MMM yyyy')}`;
+}
+
 export interface InsightsData {
   symbol: string;
   spent: number;
@@ -34,10 +71,14 @@ export interface InsightsData {
   barData: BarDatum[];
   catSegments: CatSegment[];
   insightText: string;
+  /** Heading label, e.g. "This Month" or "1 – 15 Sep". */
+  periodLabel: string;
+  /** Comparison label, e.g. "last month" or "the previous period". */
+  prevPeriodLabel: string;
   loading: boolean;
 }
 
-function getDateRange(period: Period): { start: Date; end: Date } {
+function getDateRange(period: Period, customRange?: CustomDateRange): { start: Date; end: Date } {
   const now = new Date();
   switch (period) {
     case 'Week':
@@ -49,12 +90,17 @@ function getDateRange(period: Period): { start: Date; end: Date } {
       return { start: startOfMonth(now), end: endOfMonth(now) };
     case 'Year':
       return { start: startOfYear(now), end: endOfYear(now) };
-    case 'All':
-      return { start: new Date(0), end: now };
+    case 'Custom':
+      // Until a range is picked, fall back to the current month so the screen
+      // still shows something meaningful rather than an empty chart.
+      return customRange ?? { start: startOfMonth(now), end: endOfMonth(now) };
   }
 }
 
-function getPrevDateRange(period: Period): { start: Date; end: Date } {
+function getPrevDateRange(
+  period: Period,
+  customRange?: CustomDateRange,
+): { start: Date; end: Date } {
   const now = new Date();
   switch (period) {
     case 'Week': {
@@ -72,8 +118,13 @@ function getPrevDateRange(period: Period): { start: Date; end: Date } {
       const prev = new Date(now.getFullYear() - 1, 0, 1);
       return { start: startOfYear(prev), end: endOfYear(prev) };
     }
-    case 'All':
-      return { start: new Date(0), end: new Date(0) };
+    case 'Custom': {
+      if (!customRange) return { start: new Date(0), end: new Date(0) };
+      // The equally-sized window immediately preceding the selected range.
+      const span = customRange.end.getTime() - customRange.start.getTime();
+      const prevEnd = new Date(customRange.start.getTime() - 1);
+      return { start: new Date(prevEnd.getTime() - span), end: prevEnd };
+    }
   }
 }
 
@@ -85,7 +136,11 @@ function filterExpenses(txs: TransactionWithCategory[], start: Date, end: Date) 
   });
 }
 
-function buildBarData(period: Period, txs: TransactionWithCategory[]): BarDatum[] {
+function buildBarData(
+  period: Period,
+  txs: TransactionWithCategory[],
+  range: { start: Date; end: Date },
+): BarDatum[] {
   const now = new Date();
 
   if (period === 'Week') {
@@ -156,14 +211,47 @@ function buildBarData(period: Period, txs: TransactionWithCategory[]): BarDatum[
     });
   }
 
-  // All: last 6 months
-  return Array.from({ length: 6 }, (_, i) => {
-    const d = subMonths(now, 5 - i);
-    const monthStr = format(d, 'yyyy-MM');
-    const value = txs
-      .filter((t) => t.type === TransactionType.Expense && t.date.startsWith(monthStr))
+  return buildCustomBarData(txs, range.start, range.end);
+}
+
+/**
+ * Buckets a custom range into readable bars: days for a short window, weeks for
+ * up to a quarter, months beyond that — so a two-year range does not render
+ * hundreds of unreadable bars.
+ */
+function buildCustomBarData(txs: TransactionWithCategory[], start: Date, end: Date): BarDatum[] {
+  const sumBetween = (from: Date, to: Date) =>
+    txs
+      .filter((t) => {
+        if (t.type !== TransactionType.Expense) return false;
+        return isWithinInterval(parseISO(t.date), { start: from, end: to });
+      })
       .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-    return { label: format(d, 'MMM'), value, ...(i === 5 && { active: true }) };
+
+  const spanDays = differenceInCalendarDays(end, start) + 1;
+
+  if (spanDays <= 14) {
+    return eachDayOfInterval({ start, end }).map((day) => ({
+      label: format(day, 'd MMM'),
+      value: sumBetween(startOfDay(day), endOfDay(day)),
+    }));
+  }
+
+  if (spanDays <= 92) {
+    return eachWeekOfInterval({ start, end }, { weekStartsOn: 1 }).map((weekStart) => {
+      // Clamp partial buckets to the selected range's edges.
+      const from = weekStart < start ? start : weekStart;
+      const rawEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
+      const to = rawEnd > end ? end : rawEnd;
+      return { label: format(from, 'd MMM'), value: sumBetween(from, to) };
+    });
+  }
+
+  return eachMonthOfInterval({ start, end }).map((monthStart) => {
+    const from = monthStart < start ? start : monthStart;
+    const rawEnd = endOfMonth(monthStart);
+    const to = rawEnd > end ? end : rawEnd;
+    return { label: format(monthStart, 'MMM'), value: sumBetween(from, to) };
   });
 }
 
@@ -180,25 +268,28 @@ function generateInsight(
   const topCat = catSegments[0];
   const total = catSegments.reduce((s, c) => s + c.value, 0);
   const topPct = total > 0 ? Math.round((topCat.value / total) * 100) : 0;
-  const periodLabel = period.toLowerCase();
+  // Reading the period name directly produced "this all" (and would now produce
+  // "this custom"), so each period maps to a noun that reads as a sentence.
+  const noun = PERIOD_NOUN[period];
+  const prev = PREV_PERIOD_LABEL[period];
 
-  if (period !== 'All' && lastPeriodSpent > 0) {
+  if (lastPeriodSpent > 0) {
     const pctChange = (((spent - lastPeriodSpent) / lastPeriodSpent) * 100).toFixed(0);
     if (Number(pctChange) < -5) {
-      return `You spent ${Math.abs(Number(pctChange))}% less this ${periodLabel} vs last ${periodLabel}. ${topCat.name} is your top category at ${topPct}% of spend.`;
+      return `You spent ${Math.abs(Number(pctChange))}% less this ${noun} vs ${prev}. ${topCat.name} is your top category at ${topPct}% of spend.`;
     }
     if (Number(pctChange) > 5) {
-      return `Spending is up ${pctChange}% this ${periodLabel}. ${topCat.name} is your biggest category at ${topPct}% of spend.`;
+      return `Spending is up ${pctChange}% this ${noun}. ${topCat.name} is your biggest category at ${topPct}% of spend.`;
     }
   }
 
-  return `${topCat.name} is your top spending category at ${topPct}% of spend this ${periodLabel}.`;
+  return `${topCat.name} is your top spending category at ${topPct}% of spend this ${noun}.`;
 }
 
-export function useInsightsData(period: Period): InsightsData {
+export function useInsightsData(period: Period, customRange?: CustomDateRange): InsightsData {
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
-  
+
   const transactions = useJoinedTransactions();
   const isLoaded = useDataStore((s) => s.isLoaded);
 
@@ -212,23 +303,23 @@ export function useInsightsData(period: Period): InsightsData {
       barData: PRIVACY_BAR_DATA as any,
       catSegments: PRIVACY_CAT_SEGMENTS,
       insightText: PRIVACY_INSIGHT_TEXT,
+      periodLabel: 'This Month',
+      prevPeriodLabel: PREV_PERIOD_LABEL.Month,
       loading: false,
     };
   }
 
-  const { start, end } = getDateRange(period);
-  const { start: prevStart, end: prevEnd } = getPrevDateRange(period);
+  const range = getDateRange(period, customRange);
+  const { start, end } = range;
+  const { start: prevStart, end: prevEnd } = getPrevDateRange(period, customRange);
 
   const periodExpenses = filterExpenses(transactions, start, end);
   const spent = periodExpenses.reduce((sum, t) => sum + (t.amount ?? 0), 0);
 
-  const lastPeriodSpent =
-    period === 'All'
-      ? 0
-      : filterExpenses(transactions, prevStart, prevEnd).reduce(
-          (sum, t) => sum + (t.amount ?? 0),
-          0,
-        );
+  const lastPeriodSpent = filterExpenses(transactions, prevStart, prevEnd).reduce(
+    (sum, t) => sum + (t.amount ?? 0),
+    0,
+  );
 
   const catMap = new Map<string, { name: string; color: string; value: number }>();
   periodExpenses.forEach((t) => {
@@ -249,8 +340,18 @@ export function useInsightsData(period: Period): InsightsData {
     .sort((a, b) => b.value - a.value)
     .slice(0, 5);
 
-  const barData = buildBarData(period, transactions);
+  const barData = buildBarData(period, transactions, range);
   const insightText = generateInsight(period, spent, lastPeriodSpent, catSegments);
 
-  return { symbol, spent, lastPeriodSpent, barData, catSegments, insightText, loading: !isLoaded };
+  return {
+    symbol,
+    spent,
+    lastPeriodSpent,
+    barData,
+    catSegments,
+    insightText,
+    periodLabel: headingLabel(period, range),
+    prevPeriodLabel: PREV_PERIOD_LABEL[period],
+    loading: !isLoaded,
+  };
 }

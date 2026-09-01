@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { cn, haptics } from '@/lib';
 
-export const PERIODS = ['Week', 'Month', 'Year', 'All'] as const;
+export const PERIODS = ['Week', 'Month', 'Year', 'Custom'] as const;
 export type Period = (typeof PERIODS)[number];
 
 type Props = {

@@ -10,11 +10,40 @@ import {
   InsightsSkeleton,
 } from '@/features/insights/components';
 import { useInsightsData } from '@/features/insights/hooks';
+import { DateRangeSheet } from '@/features/shared/components';
+import type { CustomDateRange } from '@/features/shared/hooks/useTransactionFilter';
 
 export default function Insights() {
   const [activePeriod, setActivePeriod] = useState<Period>('Month');
-  const { symbol, spent, lastPeriodSpent, barData, catSegments, insightText, loading } =
-    useInsightsData(activePeriod);
+  const [customRange, setCustomRange] = useState<CustomDateRange | undefined>();
+  const [rangeSheetOpen, setRangeSheetOpen] = useState(false);
+
+  const {
+    symbol,
+    spent,
+    lastPeriodSpent,
+    barData,
+    catSegments,
+    insightText,
+    periodLabel,
+    prevPeriodLabel,
+    loading,
+  } = useInsightsData(activePeriod, customRange);
+
+  /** Custom always re-opens the picker so the range can be changed. */
+  function handlePeriodChange(period: Period) {
+    if (period === 'Custom') {
+      setRangeSheetOpen(true);
+      return;
+    }
+    setActivePeriod(period);
+  }
+
+  function handleRangeApply(range: CustomDateRange) {
+    setCustomRange(range);
+    setActivePeriod('Custom');
+    setRangeSheetOpen(false);
+  }
 
   return (
     <View className="flex-1 bg-bg">
@@ -24,7 +53,7 @@ export default function Insights() {
         </View>
 
         <View className="px-4 gap-4">
-          <PeriodSelector active={activePeriod} onChange={setActivePeriod} />
+          <PeriodSelector active={activePeriod} onChange={handlePeriodChange} />
 
           {loading ? (
             <InsightsSkeleton />
@@ -35,7 +64,8 @@ export default function Insights() {
                 lastPeriodSpent={lastPeriodSpent}
                 symbol={symbol}
                 data={barData}
-                period={activePeriod}
+                periodLabel={periodLabel}
+                prevPeriodLabel={prevPeriodLabel}
               />
 
               {catSegments.length > 0 && <CategoryBreakdownCard segments={catSegments} />}
@@ -45,6 +75,13 @@ export default function Insights() {
           )}
         </View>
       </Screen>
+
+      <DateRangeSheet
+        visible={rangeSheetOpen}
+        initial={customRange}
+        onApply={handleRangeApply}
+        onClose={() => setRangeSheetOpen(false)}
+      />
     </View>
   );
 }
