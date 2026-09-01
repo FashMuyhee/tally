@@ -23,19 +23,31 @@ const ROWS: CalcKey[][] = [
 // Operators that can replace the last character when re-pressed
 const OPS = new Set(['÷', '×', '-', '+']);
 
+/**
+ * Evaluates the display expression down to a plain numeric string.
+ *
+ * Always returns a number — never the raw expression. Callers feed this straight
+ * into the saved amount via parseFloat, so leaking "120+300" through would have
+ * parsed as 120 and silently stored the wrong figure.
+ *
+ * A trailing operator is dropped so the running total stays valid mid-typing
+ * ("1200+" evaluates as "1200").
+ */
 function evaluate(expr: string): string {
+  const cleaned = expr.replace(/[+\-×÷]+$/, '');
+  if (!cleaned) return '0';
   try {
     // Replace display operators with JS operators for eval
-    const jsExpr = expr.replace(/÷/g, '/').replace(/×/g, '*');
+    const jsExpr = cleaned.replace(/÷/g, '/').replace(/×/g, '*');
     // Only allow safe numeric expressions
-    if (!/^[\d+\-*/.()\s]+$/.test(jsExpr)) return expr;
+    if (!/^[\d+\-*/.()\s]+$/.test(jsExpr)) return '0';
     // eslint-disable-next-line no-eval
     const result = Function(`"use strict"; return (${jsExpr})`)() as number;
     if (!isFinite(result)) return '0';
     // Return up to 2 decimal places, stripped of trailing zeros
     return parseFloat(result.toFixed(2)).toString();
   } catch {
-    return expr;
+    return '0';
   }
 }
 
@@ -52,7 +64,7 @@ export function Numpad({ onValue, expression, onExpressionChange }: NumpadProps)
     if (key === '⌫') {
       const next = expression.slice(0, -1);
       onExpressionChange(next);
-      onValue(next || '0');
+      onValue(evaluate(next));
       return;
     }
 
@@ -70,6 +82,9 @@ export function Numpad({ onValue, expression, onExpressionChange }: NumpadProps)
       const base = OPS.has(last) ? expression.slice(0, -1) : expression;
       const next = base + key;
       onExpressionChange(next);
+      // Keep the numeric value in sync with the running total, so saving without
+      // pressing "=" still stores what the amount display shows.
+      onValue(evaluate(next));
       return;
     }
 
@@ -83,7 +98,7 @@ export function Numpad({ onValue, expression, onExpressionChange }: NumpadProps)
 
     const next = expression + key;
     onExpressionChange(next);
-    onValue(next);
+    onValue(evaluate(next));
   }
 
   return (
