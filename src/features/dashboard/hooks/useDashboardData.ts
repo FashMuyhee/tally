@@ -83,15 +83,21 @@ export function useDashboardData() {
     {} as Record<string, number>,
   );
 
+  // cat.budgetAmount is a denormalised copy that only the category editor writes;
+  // budgets created from the budget screen never update it. Prefer this month's
+  // actual budget document and fall back to the category field.
+  const budgetByCategory = new Map(currentMonthBudgets.map((b) => [b.categoryId, b.amount]));
+
   const topCategories = categories
     .filter((c) => c.type === CategoryType.Expense)
     .map((cat) => {
       const spent = spendingMap[cat.id] ?? 0;
-      // If we don't have a category specific budget, we just check against spending. 
-      // A more robust check might match with actual budget items if required, 
-      // but keeping it simple based on cat.budgetAmount for now.
-      const budget = cat.budgetAmount ?? 1;
-      return { ...cat, spent, pct: Math.min(spent / budget, 1) };
+      const budget = budgetByCategory.get(cat.id) ?? cat.budgetAmount ?? 0;
+      // A category with no budget has nothing to measure against, so the bar stays
+      // empty. Dividing by a 0 budget yielded NaN, which rendered as width "NaN%"
+      // and painted a full bar — every seeded category looked maxed out at zero spend.
+      const pct = budget > 0 ? Math.min(spent / budget, 1) : 0;
+      return { ...cat, spent, pct };
     })
     .sort((a, b) => b.spent - a.spent)
     .slice(0, 3);

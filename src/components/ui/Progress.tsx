@@ -14,15 +14,18 @@ interface ProgressProps {
 export function Progress({ value, color, height = 8, radius = 4, animate = true }: ProgressProps) {
   const { tk } = useTheme();
   const fillColor = color ?? tk.accent;
-  const widthPct = useSharedValue(animate ? 0 : Math.min(value, 1));
+  // A NaN/Infinity value (e.g. a spent/budget ratio where budget is 0) would reach
+  // the width string as "NaN%" and paint a full bar. Clamp it to a valid 0–1 range.
+  const safeValue = Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : 0;
+  const widthPct = useSharedValue(animate ? 0 : safeValue);
 
   useEffect(() => {
     if (animate) {
-      widthPct.value = withTiming(Math.min(value, 1), { duration: 500 });
+      widthPct.value = withTiming(safeValue, { duration: 500 });
     } else {
-      widthPct.value = Math.min(value, 1);
+      widthPct.value = safeValue;
     }
-  }, [value]);
+  }, [safeValue]);
 
   const fillStyle = useAnimatedStyle(() => ({
     width: `${widthPct.value * 100}%`,

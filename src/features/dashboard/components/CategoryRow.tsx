@@ -26,6 +26,10 @@ export function CategoryRow({
   symbol,
   showBorder,
 }: Props) {
+  // Guard against NaN/Infinity reaching the width string: `${NaN}%` is invalid
+  // CSS and renders as a full-width bar rather than an empty one.
+  const fill = Number.isFinite(pct) ? Math.min(Math.max(pct, 0), 1) : 0;
+
   return (
     <Pressable
       onPress={onPress}
@@ -38,7 +42,7 @@ export function CategoryRow({
           {/* Width driven by DB value — must be inline style */}
           <View
             className="h-1 rounded-[2px]"
-            style={{ width: `${Math.round(pct * 100)}%`, backgroundColor: color }}
+            style={{ width: `${Math.round(fill * 100)}%`, backgroundColor: color }}
           />
         </View>
       </View>
