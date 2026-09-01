@@ -94,6 +94,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
           onValueChange={onTimeChange}
           maximumDate={new Date()}
           accentColor={tk.accent}
+          is24Hour={false}
         />
       </View>
     );
@@ -116,6 +117,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
             maximumDate={new Date()}
             accentColor={tk.accent}
             onDismiss={() => setShowDatePicker(false)}
+            is24Hour={false}
           />
         )}
         {showDatePicker && (

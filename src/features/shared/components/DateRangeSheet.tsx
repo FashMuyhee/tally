@@ -202,6 +202,7 @@ function DatePickerRow({
             <DateTimePicker
               value={date}
               mode="date"
+              is24Hour={false}
               display="calendar"
               onValueChange={(e, d) => {
                 setShowAndroid(false);
