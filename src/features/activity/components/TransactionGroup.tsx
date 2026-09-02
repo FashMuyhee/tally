@@ -14,11 +14,7 @@ interface TransactionGroupProps {
  * Renders a group of transactions for a specific date.
  * Includes a header with the date and total daily expenditure.
  */
-export function TransactionGroup({
-  date,
-  transactions,
-  currencySymbol = '₦',
-}: TransactionGroupProps) {
+function TransactionGroupBase({ date, transactions, currencySymbol = '₦' }: TransactionGroupProps) {
   useTheme();
 
   const dayTotal = transactions
@@ -58,3 +54,6 @@ export function TransactionGroup({
     </View>
   );
 }
+
+/** Memoised so unrelated screen state does not rebuild every day's card. */
+export const TransactionGroup = React.memo(TransactionGroupBase);

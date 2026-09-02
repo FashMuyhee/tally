@@ -223,7 +223,7 @@ function CategorySheet({
 // ---------------------------------------------------------------------------
 
 /** Shows the first 8 categories inline; a "N more" chip opens a bottom sheet for the rest. */
-export function CategoryGrid({ categories, selectedId, onSelect }: CategoryGridProps) {
+function CategoryGridBase({ categories, selectedId, onSelect }: CategoryGridProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const inline = categories.slice(0, VISIBLE_COUNT);
@@ -281,3 +281,10 @@ export function CategoryGrid({ categories, selectedId, onSelect }: CategoryGridP
     </>
   );
 }
+
+/**
+ * Memoised for the same reason as `Numpad` — it carries a chip grid and a
+ * modal subtree that must not rebuild while the user types elsewhere.
+ * Requires callers to pass a stable `categories` array.
+ */
+export const CategoryGrid = React.memo(CategoryGridBase);

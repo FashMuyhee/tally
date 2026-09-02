@@ -86,7 +86,7 @@ interface CatChipProps {
   radius?: number;
 }
 
-export function CatChip({ icon, color, softColor, size = 40, radius = 12 }: CatChipProps) {
+function CatChipBase({ icon, color, softColor, size = 40, radius = 12 }: CatChipProps) {
   const IconComp = ICON_MAP[icon] ?? MoreHorizontal;
   const iconSize = Math.round(size * 0.48);
 
@@ -104,3 +104,6 @@ export function CatChip({ icon, color, softColor, size = 40, radius = 12 }: CatC
     </View>
   );
 }
+
+/** Memoised: rendered once per row/chip, and its props are all primitives. */
+export const CatChip = React.memo(CatChipBase);

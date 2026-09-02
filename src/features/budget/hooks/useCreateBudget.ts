@@ -11,7 +11,6 @@ import { useAppStore, useDataStore } from '@/stores';
  * Filters out categories that already have a budget for the current month.
  */
 export function useCreateBudget() {
-  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
   const categories = useDataStore((s) => s.categories);
   const budgets = useDataStore((s) => s.budgets);
@@ -65,7 +64,6 @@ export function useCreateBudget() {
         rollOver,
       });
       haptics.success();
-      bumpMutation();
       toast.success('Budget created — spending will now be tracked');
       router.back();
     } catch {

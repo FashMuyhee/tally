@@ -13,7 +13,6 @@ type ActiveType = TransactionType.Expense | TransactionType.Income;
  * Validates amount and merchant before inserting into the DB.
  */
 export function useAddTransaction() {
-  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
   const categories = useDataStore((s) => s.categories);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
@@ -102,7 +101,6 @@ export function useAddTransaction() {
         isRecurring: recurring,
       });
       haptics.success();
-      bumpMutation();
       toast.success(
         transactionType === TransactionType.Income ? 'Income recorded' : 'Expense saved',
       );
@@ -119,6 +117,8 @@ export function useAddTransaction() {
     scrollRef,
     transactionType,
     handleTypeChange,
+    /** Categories for the active type — stable identity, so `CategoryGrid` can memoise. */
+    typeCategories,
     expression,
     setExpression,
     amount,

@@ -189,6 +189,11 @@ budgets       — id, categoryId, month ("2026-09"), amount, alertThreshold,
                 rollOver, createdAt
 ```
 
+`src/db/queries/` holds **writes only**. Every read path goes through the
+snapshot listeners into `useDataStore` — a screen that needs one transaction,
+category or budget looks it up in the store rather than fetching it, so opening
+and editing a record costs no network round trip.
+
 `src/db/client.ts` exposes the Firestore handle and the per-user collection
 refs. `src/components/sync/DataSyncProvider.tsx` opens `onSnapshot` listeners
 for all three collections and pushes results into `useDataStore`; screens read
@@ -247,7 +252,7 @@ persisted shape):
 - `user` (Firestore profile), `theme`, `hapticsEnabled`, `hideBalances`
 - `appLockEnabled`, `verificationSkippedAt`, `walkthroughSeenUids`
 - `recentSearches` + `addRecentSearch` / `clearRecentSearches`
-- `transactionFilter`, `lastMutationAt` / `bumpMutation`, `privacyMode`
+- `transactionFilter`, `privacyMode`
 
 `src/stores/useDataStore.ts` — transactions, categories and budgets mirrored
 from Firestore by `DataSyncProvider`, plus memoised joined selectors

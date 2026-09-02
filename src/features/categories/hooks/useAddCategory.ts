@@ -2,12 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { toast } from 'sonner-native';
 import { format } from 'date-fns';
-import {
-  getBudgetByCategoryAndMonth,
-  insertBudget,
-  insertCategory,
-  updateBudget,
-} from '@/db/queries';
+import { insertBudget, insertCategory } from '@/db/queries';
 import { CategoryType, haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 import { COLOR_OPTIONS } from '../components/CategoryColorPicker';
@@ -20,7 +15,6 @@ const DEFAULT_COLOR = COLOR_OPTIONS[0];
  * Validates that a name is provided before inserting into the DB.
  */
 export function useAddCategory() {
-  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
 
   const [name, setName] = useState('');
@@ -60,23 +54,19 @@ export function useAddCategory() {
         budgetAmount: parsedBudget,
       });
 
+      // `catId` is minted a few lines up, so no budget can already point at it —
+      // the old read-then-branch here was a guaranteed-empty round trip in the
+      // middle of the save.
       if (parsedBudget) {
-        const currentMonth = format(new Date(), 'yyyy-MM');
-        const existing = await getBudgetByCategoryAndMonth(uid, catId, currentMonth);
-        if (existing) {
-          await updateBudget(uid, existing.id, { amount: parsedBudget });
-        } else {
-          await insertBudget(uid, {
-            id: `bud_${Date.now()}`,
-            categoryId: catId,
-            month: currentMonth,
-            amount: parsedBudget,
-          });
-        }
+        await insertBudget(uid, {
+          id: `bud_${Date.now()}`,
+          categoryId: catId,
+          month: format(new Date(), 'yyyy-MM'),
+          amount: parsedBudget,
+        });
       }
 
       haptics.success();
-      bumpMutation();
       toast.success('Category added successfully');
       router.back();
     } catch {

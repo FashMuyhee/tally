@@ -61,9 +61,6 @@ interface AppStore {
   transactionFilter: TransactionFilter;
   setTransactionFilter: (f: TransactionFilter) => void;
 
-  lastMutationAt: number;
-  bumpMutation: () => void;
-
   /**
    * UIDs that have finished (or skipped) the walkthrough. Keyed per account so a
    * second account created on the same device still gets the tour, and so signing
@@ -121,9 +118,6 @@ export const useAppStore = create<AppStore>()(
 
       transactionFilter: 'all',
       setTransactionFilter: (transactionFilter) => set({ transactionFilter }),
-
-      lastMutationAt: 0,
-      bumpMutation: () => set({ lastMutationAt: Date.now() }),
 
       walkthroughSeenUids: [],
       markWalkthroughSeen: (uid) =>

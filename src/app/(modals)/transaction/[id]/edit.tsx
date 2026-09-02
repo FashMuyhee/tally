@@ -9,12 +9,12 @@ import {
   TransactionFieldsCard,
 } from '@/features/transaction/components';
 import { useEditTransaction } from '@/features/transaction/hooks';
-import { useGetCategories } from '@/features/categories/hooks';
 import { TransactionType, useTheme } from '@/lib';
 
 export default function EditTransaction() {
   const {
     tx,
+    typeCategories,
     loading,
     saving,
     scrollRef,
@@ -35,7 +35,6 @@ export default function EditTransaction() {
     handleSave,
   } = useEditTransaction();
 
-  const { categories } = useGetCategories();
   const { tk } = useTheme();
 
   if (loading || !tx) {
@@ -49,7 +48,6 @@ export default function EditTransaction() {
   }
 
   const txType = tx.type as TransactionType;
-  const relevantCats = categories?.filter((c) => c.type === txType) ?? categories ?? [];
 
   return (
     <StyledSafeAreaView>
@@ -72,7 +70,7 @@ export default function EditTransaction() {
         />
 
         <CategoryGrid
-          categories={relevantCats}
+          categories={typeCategories}
           selectedId={selectedCat}
           onSelect={handleCategorySelect}
         />

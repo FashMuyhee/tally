@@ -1,16 +1,6 @@
-import {
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  query,
-  setDoc,
-  updateDoc,
-  where,
-} from '@react-native-firebase/firestore';
-import { budgetsRef, categoriesRef } from '../client';
-import type { BudgetDoc, CategoryDoc } from '../schema';
+import { deleteDoc, doc, setDoc, updateDoc } from '@react-native-firebase/firestore';
+import { budgetsRef } from '../client';
+import type { BudgetDoc } from '../schema';
 
 export interface BudgetWithCategory extends BudgetDoc {
   categoryName: string | null;
@@ -19,48 +9,10 @@ export interface BudgetWithCategory extends BudgetDoc {
   categorySoftColor: string | null;
 }
 
-const NO_CATEGORY = {
-  categoryName: null,
-  categoryIcon: null,
-  categoryColor: null,
-  categorySoftColor: null,
-} as const;
-
-function withCategory(budget: BudgetDoc, cat: CategoryDoc | undefined): BudgetWithCategory {
-  if (!cat) return { ...budget, ...NO_CATEGORY };
-  return {
-    ...budget,
-    categoryName: cat.name,
-    categoryIcon: cat.icon,
-    categoryColor: cat.color,
-    categorySoftColor: cat.softColor,
-  };
-}
-
-async function fetchCategory(uid: string, id: string | null): Promise<CategoryDoc | undefined> {
-  if (!id) return undefined;
-  const snap = await getDoc(doc(categoriesRef(uid), id));
-  return snap.exists() ? (snap.data() as CategoryDoc) : undefined;
-}
-
-export async function getBudgets(uid: string, month: string): Promise<BudgetWithCategory[]> {
-  // One read for every category, instead of one read per budget.
-  const [snap, catSnap] = await Promise.all([
-    getDocs(query(budgetsRef(uid), where('month', '==', month))),
-    getDocs(categoriesRef(uid)),
-  ]);
-  const cats = new Map(catSnap.docs.map((d) => [d.id, d.data() as CategoryDoc]));
-  return snap.docs
-    .map((d) => d.data() as BudgetDoc)
-    .map((b) => withCategory(b, b.categoryId ? cats.get(b.categoryId) : undefined));
-}
-
-export async function getBudget(uid: string, id: string): Promise<BudgetWithCategory | null> {
-  const snap = await getDoc(doc(budgetsRef(uid), id));
-  if (!snap.exists()) return null;
-  const budget = snap.data() as BudgetDoc;
-  return withCategory(budget, await fetchCategory(uid, budget.categoryId));
-}
+/**
+ * Writes only — see the note in `transactions.ts`. `BudgetWithCategory` stays
+ * here because it names the shape `useJoinedBudgets` produces from the store.
+ */
 
 export async function insertBudget(
   uid: string,
@@ -99,22 +51,4 @@ export async function updateBudget(
 
 export async function deleteBudget(uid: string, id: string) {
   await deleteDoc(doc(budgetsRef(uid), id));
-}
-
-export async function getBudgetByCategoryAndMonth(
-  uid: string,
-  categoryId: string,
-  month: string,
-): Promise<BudgetWithCategory | null> {
-  const snap = await getDocs(
-    query(
-      budgetsRef(uid),
-      where('categoryId', '==', categoryId),
-      where('month', '==', month),
-      limit(1),
-    ),
-  );
-  if (snap.empty) return null;
-  const budget = snap.docs[0].data() as BudgetDoc;
-  return withCategory(budget, await fetchCategory(uid, budget.categoryId));
 }

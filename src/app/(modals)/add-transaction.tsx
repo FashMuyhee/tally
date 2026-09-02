@@ -11,7 +11,6 @@ import {
   TypeToggle,
 } from '@/features/transaction/components';
 import { useAddTransaction } from '@/features/transaction/hooks';
-import { useGetCategories } from '@/features/categories/hooks';
 import { useLocalSearchParams } from 'expo-router';
 
 /** Modal screen for adding an expense or income transaction. */
@@ -20,6 +19,7 @@ export default function AddTransaction() {
     scrollRef,
     transactionType,
     handleTypeChange,
+    typeCategories,
     expression,
     setExpression,
     setAmount,
@@ -38,10 +38,8 @@ export default function AddTransaction() {
     handleSave,
   } = useAddTransaction();
 
-  const { categories } = useGetCategories();
   const { category: catId } = useLocalSearchParams<{ category?: string }>();
 
-  const filteredCategories = categories?.filter((c) => c.type === transactionType) ?? [];
   const isIncome = transactionType === TransactionType.Income;
 
   React.useEffect(() => {
@@ -72,7 +70,7 @@ export default function AddTransaction() {
         />
 
         <CategoryGrid
-          categories={filteredCategories}
+          categories={typeCategories}
           selectedId={selectedCat}
           onSelect={handleCategorySelect}
         />

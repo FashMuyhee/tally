@@ -1,38 +1,12 @@
-import {
-  deleteDoc,
-  doc,
-  getCountFromServer,
-  getDoc,
-  getDocs,
-  orderBy,
-  query,
-  setDoc,
-  updateDoc,
-  where,
-} from '@react-native-firebase/firestore';
-import { categoriesRef, transactionsRef } from '../client';
+import { deleteDoc, doc, setDoc, updateDoc } from '@react-native-firebase/firestore';
+import { categoriesRef } from '../client';
 import type { CategoryDoc } from '../schema';
 
-export async function getCategories(uid: string): Promise<CategoryDoc[]> {
-  const snap = await getDocs(query(categoriesRef(uid), orderBy('sortOrder')));
-  return snap.docs.map((d) => d.data() as CategoryDoc);
-}
-
-export async function getCategory(uid: string, id: string): Promise<CategoryDoc | null> {
-  const snap = await getDoc(doc(categoriesRef(uid), id));
-  if (!snap.exists()) return null;
-  return snap.data() as CategoryDoc;
-}
-
-export async function getCategoryTransactionCount(
-  uid: string,
-  categoryId: string,
-): Promise<number> {
-  const snap = await getCountFromServer(
-    query(transactionsRef(uid), where('categoryId', '==', categoryId)),
-  );
-  return snap.data().count;
-}
+/**
+ * Writes only — see the note in `transactions.ts`. Transaction counts per
+ * category are tallied in `useCategoryTxCounts` from the synced store instead
+ * of one `getCountFromServer` per category.
+ */
 
 export async function insertCategory(
   uid: string,

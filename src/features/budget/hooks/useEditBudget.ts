@@ -12,7 +12,6 @@ import { budgetPresets } from '../constants';
  */
 export function useEditBudget() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
 
   const currency = useAppStore((s) => s.user?.currency);
@@ -58,7 +57,6 @@ export function useEditBudget() {
         rollOver,
       });
       haptics.success();
-      bumpMutation();
       toast.success('Budget updated successfully');
       router.back();
     } catch {
@@ -76,7 +74,6 @@ export function useEditBudget() {
     try {
       await deleteBudget(authUser.uid, id);
       haptics.success();
-      bumpMutation();
       toast.success('Budget removed — spending will no longer be tracked for this category');
       router.back();
       router.back(); // pop both edit and detail

@@ -15,7 +15,7 @@ type Props = {
  * Renders the live calculator expression (if any) and the formatted amount.
  * Colour reflects the transaction type for instant visual feedback.
  */
-export function AmountDisplay({ expression, displayAmount, transactionType }: Props) {
+function AmountDisplayBase({ expression, displayAmount, transactionType }: Props) {
   const isIncome = transactionType === TransactionType.Income;
   const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
 
@@ -42,3 +42,6 @@ export function AmountDisplay({ expression, displayAmount, transactionType }: Pr
     </View>
   );
 }
+
+/** Memoised — only the amount and type change while the form is edited. */
+export const AmountDisplay = React.memo(AmountDisplayBase);

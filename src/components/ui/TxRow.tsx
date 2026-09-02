@@ -24,7 +24,7 @@ interface TxRowProps {
  * Renders a single transaction row with merchant info, category icon, and amount.
  * Navigates to the transaction detail screen on press.
  */
-export function TxRow({
+function TxRowBase({
   id,
   merchant,
   categoryName,
@@ -78,3 +78,10 @@ export function TxRow({
     </Pressable>
   );
 }
+
+/**
+ * Rows are re-rendered by any parent state change — a filter chip, a theme
+ * flip, a new snapshot. Props here are all primitives and the row navigates
+ * itself, so memoising keeps long lists from rebuilding wholesale.
+ */
+export const TxRow = React.memo(TxRowBase);

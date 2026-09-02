@@ -51,7 +51,7 @@ function evaluate(expr: string): string {
   }
 }
 
-export function Numpad({ onValue, expression, onExpressionChange }: NumpadProps) {
+function NumpadBase({ onValue, expression, onExpressionChange }: NumpadProps) {
   function handleKey(key: CalcKey) {
     haptics.tap();
 
@@ -138,3 +138,9 @@ export function Numpad({ onValue, expression, onExpressionChange }: NumpadProps)
     </View>
   );
 }
+
+/**
+ * Memoised: the numpad sits in the same form as the merchant and note inputs,
+ * so without this every keystroke rebuilt all twenty keys.
+ */
+export const Numpad = React.memo(NumpadBase);

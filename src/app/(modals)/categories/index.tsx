@@ -1,87 +1,27 @@
 import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
-import React, { useEffect, useMemo, useState } from 'react';
-import { format } from 'date-fns';
+import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet, ModalHeader } from '@/components/ui';
-import { deleteCategory, getCategoryTransactionCount, getCategories } from '@/db/queries';
+import type { Category } from '@/db/schema';
 import { CategoryListItem, CategoriesSkeleton } from '@/features/categories/components';
+import { useCategoryList } from '@/features/categories/hooks';
 import { haptics } from '@/lib';
-import { useAppStore } from '@/stores';
-import { useDataStore } from '@/stores/useDataStore';
-import { Category } from '@/db/schema';
 
 export default function CategoriesModal() {
-  const lastMutationAt = useAppStore((s) => s.lastMutationAt);
-  const bumpMutation = useAppStore((s) => s.bumpMutation);
-  const authUser = useAppStore((s) => s.authUser);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [txCounts, setTxCounts] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
-
-  // cat.budgetAmount is a denormalised copy only the category editor writes, so a
-  // budget created on the budget screen left this list reading "No budget".
-  const budgets = useDataStore((s) => s.budgets);
-  const budgetByCategory = useMemo(() => {
-    const month = format(new Date(), 'yyyy-MM');
-    return new Map(budgets.filter((b) => b.month === month).map((b) => [b.categoryId, b.amount]));
-  }, [budgets]);
-
-  /** Pending delete — holds the category that awaits confirmation. */
-  const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
-
-  useEffect(() => {
-    loadCategories();
-  }, [lastMutationAt, authUser?.uid]);
-
-  async function loadCategories() {
-    if (!authUser) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    const cats = await getCategories(authUser.uid);
-    setCategories(cats);
-    const counts: Record<string, number> = {};
-    await Promise.all(
-      cats.map(async (c) => {
-        counts[c.id] = await getCategoryTransactionCount(authUser.uid, c.id);
-      }),
-    );
-    setTxCounts(counts);
-    setLoading(false);
-  }
-
-  function handleDelete(cat: Category) {
-    // Built-in categories used to be undeletable outright, which left users
-    // stuck with the duplicate seeded "Subscriptions". Deleting is allowed as
-    // long as no transactions reference the category.
-    const txCount = txCounts[cat.id] ?? 0;
-    if (txCount > 0) {
-      haptics.error();
-      toast.error(
-        `This category has ${txCount} transaction${txCount > 1 ? 's' : ''} linked to it — reassign or delete them first`,
-      );
-      return;
-    }
-
-    haptics.tap();
-    setPendingDelete(cat);
-  }
-
-  async function doDeleteCategory() {
-    if (!pendingDelete) return;
-    haptics.error();
-    await deleteCategory(authUser!.uid, pendingDelete.id);
-    bumpMutation();
-    toast.success('Category removed successfully');
-    setPendingDelete(null);
-  }
-
-  const expenseCategories = categories.filter((c) => c.type === 'expense');
-  const incomeCategories = categories.filter((c) => c.type === 'income');
+  const {
+    categories,
+    expenseCategories,
+    incomeCategories,
+    budgetByCategory,
+    txCounts,
+    loading,
+    pendingDelete,
+    requestDelete,
+    confirmDelete,
+    cancelDelete,
+  } = useCategoryList();
 
   function renderSection(title: string, cats: Category[]) {
     if (cats.length === 0) return null;
@@ -105,7 +45,7 @@ export default function CategoriesModal() {
               enterDelay={i * 40}
               onPress={() => router.push(`/(modals)/categories/${cat.id}` as never)}
               onEdit={() => router.push(`/(modals)/categories/${cat.id}/edit` as never)}
-              onDelete={() => handleDelete(cat)}
+              onDelete={() => requestDelete(cat)}
             />
           ))}
         </View>
@@ -158,8 +98,8 @@ export default function CategoriesModal() {
         message={`Delete "${pendingDelete?.name}"? This cannot be undone.`}
         confirmLabel="Delete"
         danger
-        onConfirm={doDeleteCategory}
-        onCancel={() => setPendingDelete(null)}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
       />
     </Screen>
   );

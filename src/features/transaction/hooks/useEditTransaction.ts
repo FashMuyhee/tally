@@ -1,59 +1,85 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
-import { getTransaction, updateTransaction, TransactionWithCategory } from '@/db/queries';
+import { updateTransaction, type TransactionWithCategory } from '@/db/queries';
 import { formatDisplayAmount, haptics } from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
+import { useJoinedTransactions } from '@/stores/useDataStore';
 
 /**
- * Hook to edit a transaction
+ * Combines a transaction's `date` ("2026-09-02") and `time` ("14:30") — stored
+ * separately — back into the single Date the pickers work with.
+ */
+function toDateTime(tx: TransactionWithCategory): Date {
+  const d = tx.date ? new Date(tx.date) : new Date();
+  if (tx.date && tx.time) {
+    const [h, m] = tx.time.split(':').map(Number);
+    d.setHours(h, m);
+  }
+  return d;
+}
+
+/**
+ * Backs the edit-transaction form.
+ *
+ * The row comes from the synced store, so the form is filled on the very first
+ * frame — this used to `getDoc` the transaction behind a full-screen spinner
+ * before it could show the user their own numbers.
  */
 export function useEditTransaction() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
   const categories = useDataStore((s) => s.categories);
+  const transactions = useJoinedTransactions();
+  const isLoaded = useDataStore((s) => s.isLoaded);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
-  const [tx, setTx] = useState<TransactionWithCategory | null>(null);
-  const [loading, setLoading] = useState(true);
+  const tx = useMemo(() => transactions.find((t) => t.id === id) ?? null, [transactions, id]);
   const [saving, setSaving] = useState(false);
 
-  const [expression, setExpression] = useState('');
-  const [amount, setAmount] = useState('0');
-  const [selectedCat, setSelectedCat] = useState<string | null>(null);
-  const [merchant, setMerchant] = useState('');
-  const [note, setNote] = useState('');
-  const [recurring, setRecurring] = useState(false);
-  const [date, setDate] = useState(new Date());
+  // Seeded in the initialiser, not an effect: the row is already in the store
+  // when this mounts, so the fields are correct on the first paint rather than
+  // blank for a frame.
+  const [expression, setExpression] = useState(() => (tx ? String(tx.amount) : ''));
+  const [amount, setAmount] = useState(() => (tx ? String(tx.amount) : '0'));
+  const [selectedCat, setSelectedCat] = useState<string | null>(() => tx?.categoryId ?? null);
+  const [merchant, setMerchant] = useState(() => tx?.merchant ?? '');
+  const [note, setNote] = useState(() => tx?.note ?? '');
+  const [recurring, setRecurring] = useState(() => !!tx?.isRecurring);
+  const [date, setDate] = useState(() => (tx ? toDateTime(tx) : new Date()));
 
+  /**
+   * Only fires when the row was not in the store at mount — a cold start that
+   * lands straight on this screen. The ref keeps it one-shot per transaction so
+   * a later snapshot cannot overwrite what the user is typing.
+   */
+  const hydratedId = useRef<string | null>(tx?.id ?? null);
   useEffect(() => {
-    if (!id || !authUser) return;
-    getTransaction(authUser.uid, id).then((t) => {
-      if (t) {
-        setTx(t);
-        const amountStr = String(t.amount);
-        setAmount(amountStr);
-        setExpression(amountStr);
-        setSelectedCat(t.categoryId);
-        setMerchant(t.merchant ?? '');
-        setNote(t.note ?? '');
-        setRecurring(!!t.isRecurring);
-        if (t.date) {
-          const d = new Date(t.date);
-          if (t.time) {
-            const [h, m] = t.time.split(':').map(Number);
-            d.setHours(h, m);
-          }
-          setDate(d);
-        }
-      }
-      setLoading(false);
-    });
-  }, [id]);
+    if (!tx || hydratedId.current === tx.id) return;
+    hydratedId.current = tx.id;
+
+    setAmount(String(tx.amount));
+    setExpression(String(tx.amount));
+    setSelectedCat(tx.categoryId);
+    setMerchant(tx.merchant ?? '');
+    setNote(tx.note ?? '');
+    setRecurring(!!tx.isRecurring);
+    setDate(toDateTime(tx));
+  }, [tx]);
 
   const displayAmount = formatDisplayAmount(amount);
+
+  /**
+   * Categories matching the transaction's type, with a stable identity so
+   * `CategoryGrid` stays memoised while the user types in the fields below it.
+   * Falls back to the full list if the type has none of its own.
+   */
+  const typeCategories = useMemo(() => {
+    if (!tx) return categories;
+    const forType = categories.filter((c) => c.type === tx.type);
+    return forType.length > 0 ? forType : categories;
+  }, [categories, tx]);
 
   const handleCategorySelect = useCallback((catId: string) => {
     haptics.select();
@@ -93,7 +119,6 @@ export function useEditTransaction() {
         isRecurring: recurring,
       });
       haptics.success();
-      bumpMutation();
       toast.success('Changes saved successfully');
       router.back();
     } catch {
@@ -106,7 +131,8 @@ export function useEditTransaction() {
 
   return {
     tx,
-    loading,
+    typeCategories,
+    loading: !isLoaded && !tx,
     saving,
     scrollRef,
     expression,

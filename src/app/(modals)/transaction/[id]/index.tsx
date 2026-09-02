@@ -17,7 +17,6 @@ import { useGetTransactionById } from '@/features/transaction/hooks';
 
 export default function TransactionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
   const { transaction: tx, loading } = useGetTransactionById({ id });
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -34,7 +33,6 @@ export default function TransactionDetail() {
     haptics.error();
     setConfirmOpen(false);
     await deleteTransaction(authUser!.uid, tx!.id);
-    bumpMutation();
     toast.success('Transaction removed successfully');
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)/activity');

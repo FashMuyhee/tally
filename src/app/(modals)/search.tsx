@@ -1,66 +1,26 @@
 import { router } from 'expo-router';
 import { SearchIcon as Search, XIcon as X } from 'lucide-nativewind';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Card, FilterChip, Money, SectionHeader, TxRow } from '@/components/ui';
-import { useTheme, TransactionType } from '@/lib';
+import { useTheme } from '@/lib';
 import { StyledSafeAreaView } from '@/components';
-import { useAppStore } from '@/stores';
-import { useJoinedTransactions } from '@/stores/useDataStore';
-
-const PERIODS = ['7d', '30d', 'All'] as const;
-type Period = (typeof PERIODS)[number];
-
-const PERIOD_DAYS: Record<Period, number | null> = { '7d': 7, '30d': 30, All: null };
-
-/** Inclusive lower bound for a period, as a YYYY-MM-DD string. */
-function periodStart(period: Period): string | null {
-  const days = PERIOD_DAYS[period];
-  if (days === null) return null;
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
-}
+import { SEARCH_PERIODS, useTransactionSearch } from '@/features/shared/hooks';
 
 export default function SearchModal() {
   const { tk } = useTheme();
-  const [query, setQuery] = useState('');
-  const [period, setPeriod] = useState<Period>('30d');
-  const transactions = useJoinedTransactions();
-
-  const recentSearches = useAppStore((s) => s.recentSearches);
-  const addRecentSearch = useAppStore((s) => s.addRecentSearch);
-  const clearRecentSearches = useAppStore((s) => s.clearRecentSearches);
-
-  const results = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return [];
-    const from = periodStart(period);
-    return transactions.filter((t) => {
-      if (from && t.date < from) return false;
-      return (
-        t.merchant.toLowerCase().includes(needle) || (t.note ?? '').toLowerCase().includes(needle)
-      );
-    });
-  }, [query, period, transactions]);
-
-  // Remember a term once it has actually found something, so the recents list
-  // reflects searches that worked rather than every keystroke on the way there.
-  const pendingTerm = useRef('');
-  pendingTerm.current = results.length > 0 ? query.trim() : '';
-  useEffect(() => {
-    return () => {
-      if (pendingTerm.current) addRecentSearch(pendingTerm.current);
-    };
-  }, [addRecentSearch]);
-
-  function handleSubmit() {
-    if (results.length > 0) addRecentSearch(query.trim());
-  }
-
-  const totalAmount = results
-    .filter((t) => t.type === TransactionType.Expense)
-    .reduce((s, t) => s + t.amount, 0);
+  const {
+    query,
+    setQuery,
+    clearQuery,
+    period,
+    setPeriod,
+    results,
+    totalAmount,
+    recentSearches,
+    clearRecentSearches,
+    handleSubmit,
+  } = useTransactionSearch();
 
   return (
     <StyledSafeAreaView>
@@ -83,7 +43,7 @@ export default function SearchModal() {
             selectionColor={tk.accent}
           />
           {query.length > 0 && (
-            <Pressable onPress={() => setQuery('')}>
+            <Pressable onPress={clearQuery}>
               <X size={16} className="text-text3" strokeWidth={2} />
             </Pressable>
           )}
@@ -110,7 +70,7 @@ export default function SearchModal() {
                 </Text>
               </View>
               <View className="flex-row gap-2">
-                {PERIODS.map((p) => (
+                {SEARCH_PERIODS.map((p) => (
                   <FilterChip
                     key={p}
                     label={p}
