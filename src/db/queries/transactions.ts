@@ -1,15 +1,25 @@
-import { transactionsRef, categoriesRef } from '../client';
-import type { TransactionDoc, TransactionWithCategory } from '../schema';
+import {
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  orderBy,
+  query,
+  setDoc,
+  updateDoc,
+} from '@react-native-firebase/firestore';
+import { categoriesRef, transactionsRef } from '../client';
+import type { CategoryDoc, TransactionDoc, TransactionWithCategory } from '../schema';
 
-async function joinWithCategory(uid: string, tx: TransactionDoc): Promise<TransactionWithCategory> {
-  if (!tx.categoryId) {
-    return { ...tx, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-  }
-  const catSnap = await categoriesRef(uid).doc(tx.categoryId).get();
-  if (!catSnap.exists) {
-    return { ...tx, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-  }
-  const cat = catSnap.data()!;
+const NO_CATEGORY = {
+  categoryName: null,
+  categoryIcon: null,
+  categoryColor: null,
+  categorySoftColor: null,
+} as const;
+
+function withCategory(tx: TransactionDoc, cat: CategoryDoc | undefined): TransactionWithCategory {
+  if (!cat) return { ...tx, ...NO_CATEGORY };
   return {
     ...tx,
     categoryName: cat.name,
@@ -19,40 +29,57 @@ async function joinWithCategory(uid: string, tx: TransactionDoc): Promise<Transa
   };
 }
 
+/** One read for every category, instead of one read per transaction. */
+async function categoryMap(uid: string): Promise<Map<string, CategoryDoc>> {
+  const snap = await getDocs(categoriesRef(uid));
+  return new Map(snap.docs.map((d) => [d.id, d.data() as CategoryDoc]));
+}
+
 export async function getTransactions(uid: string): Promise<TransactionWithCategory[]> {
-  const snap = await transactionsRef(uid)
-    .orderBy('date', 'desc')
-    .get();
+  const [snap, cats] = await Promise.all([
+    getDocs(query(transactionsRef(uid), orderBy('date', 'desc'))),
+    categoryMap(uid),
+  ]);
   const txs = snap.docs
-    .map(d => d.data() as TransactionDoc)
+    .map((d) => d.data() as TransactionDoc)
     .sort((a, b) => {
       if (a.date !== b.date) return 0;
       return (b.time ?? '').localeCompare(a.time ?? '');
     });
-  return Promise.all(txs.map(tx => joinWithCategory(uid, tx)));
+  return txs.map((tx) => withCategory(tx, tx.categoryId ? cats.get(tx.categoryId) : undefined));
 }
 
 export type { TransactionWithCategory };
 
-export async function getTransaction(uid: string, id: string): Promise<TransactionWithCategory | null> {
-  const snap = await transactionsRef(uid).doc(id).get();
-  if (!snap.exists) return null;
-  return joinWithCategory(uid, snap.data() as TransactionDoc);
+export async function getTransaction(
+  uid: string,
+  id: string,
+): Promise<TransactionWithCategory | null> {
+  const snap = await getDoc(doc(transactionsRef(uid), id));
+  if (!snap.exists()) return null;
+  const tx = snap.data() as TransactionDoc;
+  if (!tx.categoryId) return withCategory(tx, undefined);
+
+  const catSnap = await getDoc(doc(categoriesRef(uid), tx.categoryId));
+  return withCategory(tx, catSnap.exists() ? (catSnap.data() as CategoryDoc) : undefined);
 }
 
-export async function insertTransaction(uid: string, data: {
-  id: string;
-  type: string;
-  amount: number;
-  categoryId: string;
-  merchant: string;
-  note?: string | null;
-  date: string;
-  time?: string | null;
-  isRecurring?: boolean;
-  recurringPeriod?: string | null;
-}) {
-  const doc: TransactionDoc = {
+export async function insertTransaction(
+  uid: string,
+  data: {
+    id: string;
+    type: string;
+    amount: number;
+    categoryId: string;
+    merchant: string;
+    note?: string | null;
+    date: string;
+    time?: string | null;
+    isRecurring?: boolean;
+    recurringPeriod?: string | null;
+  },
+) {
+  const record: TransactionDoc = {
     id: data.id,
     type: data.type,
     amount: data.amount,
@@ -66,23 +93,27 @@ export async function insertTransaction(uid: string, data: {
     receiptUri: null,
     createdAt: new Date().toISOString(),
   };
-  await transactionsRef(uid).doc(data.id).set(doc);
+  await setDoc(doc(transactionsRef(uid), data.id), record);
 }
 
 export async function deleteTransaction(uid: string, id: string) {
-  await transactionsRef(uid).doc(id).delete();
+  await deleteDoc(doc(transactionsRef(uid), id));
 }
 
-export async function updateTransaction(uid: string, id: string, data: {
-  type?: string;
-  amount?: number;
-  categoryId?: string;
-  merchant?: string;
-  note?: string | null;
-  date?: string;
-  time?: string | null;
-  isRecurring?: boolean;
-  recurringPeriod?: string | null;
-}) {
-  await transactionsRef(uid).doc(id).update(data);
+export async function updateTransaction(
+  uid: string,
+  id: string,
+  data: {
+    type?: string;
+    amount?: number;
+    categoryId?: string;
+    merchant?: string;
+    note?: string | null;
+    date?: string;
+    time?: string | null;
+    isRecurring?: boolean;
+    recurringPeriod?: string | null;
+  },
+) {
+  await updateDoc(doc(transactionsRef(uid), id), data);
 }

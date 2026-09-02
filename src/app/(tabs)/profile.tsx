@@ -18,6 +18,7 @@ import { Screen } from '@/components/layout';
 import { ConfirmSheet } from '@/components/ui';
 import { updateUser } from '@/db/queries';
 import { categoriesRef, transactionsRef, budgetsRef, createBatch } from '@/db/client';
+import { getDocs } from '@react-native-firebase/firestore';
 import { seedUserData } from '@/db/seed';
 import { haptics, signOut } from '@/lib';
 import { useAppStore } from '@/stores';
@@ -84,14 +85,14 @@ export default function Profile() {
     try {
       // Delete all user subcollections
       const [txSnap, catSnap, budSnap] = await Promise.all([
-        transactionsRef(uid).get(),
-        categoriesRef(uid).get(),
-        budgetsRef(uid).get(),
+        getDocs(transactionsRef(uid)),
+        getDocs(categoriesRef(uid)),
+        getDocs(budgetsRef(uid)),
       ]);
       const batch = createBatch();
-      txSnap.docs.forEach(d => batch.delete(d.ref));
-      catSnap.docs.forEach(d => batch.delete(d.ref));
-      budSnap.docs.forEach(d => batch.delete(d.ref));
+      txSnap.docs.forEach((d) => batch.delete(d.ref));
+      catSnap.docs.forEach((d) => batch.delete(d.ref));
+      budSnap.docs.forEach((d) => batch.delete(d.ref));
       await batch.commit();
 
       // Re-seed default categories

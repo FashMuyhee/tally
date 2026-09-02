@@ -1,5 +1,16 @@
+import {
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from '@react-native-firebase/firestore';
 import { budgetsRef, categoriesRef } from '../client';
-import type { BudgetDoc } from '../schema';
+import type { BudgetDoc, CategoryDoc } from '../schema';
 
 export interface BudgetWithCategory extends BudgetDoc {
   categoryName: string | null;
@@ -8,15 +19,15 @@ export interface BudgetWithCategory extends BudgetDoc {
   categorySoftColor: string | null;
 }
 
-async function joinWithCategory(uid: string, budget: BudgetDoc): Promise<BudgetWithCategory> {
-  if (!budget.categoryId) {
-    return { ...budget, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-  }
-  const snap = await categoriesRef(uid).doc(budget.categoryId).get();
-  if (!snap.exists) {
-    return { ...budget, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-  }
-  const cat = snap.data()!;
+const NO_CATEGORY = {
+  categoryName: null,
+  categoryIcon: null,
+  categoryColor: null,
+  categorySoftColor: null,
+} as const;
+
+function withCategory(budget: BudgetDoc, cat: CategoryDoc | undefined): BudgetWithCategory {
+  if (!cat) return { ...budget, ...NO_CATEGORY };
   return {
     ...budget,
     categoryName: cat.name,
@@ -26,27 +37,43 @@ async function joinWithCategory(uid: string, budget: BudgetDoc): Promise<BudgetW
   };
 }
 
+async function fetchCategory(uid: string, id: string | null): Promise<CategoryDoc | undefined> {
+  if (!id) return undefined;
+  const snap = await getDoc(doc(categoriesRef(uid), id));
+  return snap.exists() ? (snap.data() as CategoryDoc) : undefined;
+}
+
 export async function getBudgets(uid: string, month: string): Promise<BudgetWithCategory[]> {
-  const snap = await budgetsRef(uid).where('month', '==', month).get();
-  const budgets = snap.docs.map(d => d.data() as BudgetDoc);
-  return Promise.all(budgets.map(b => joinWithCategory(uid, b)));
+  // One read for every category, instead of one read per budget.
+  const [snap, catSnap] = await Promise.all([
+    getDocs(query(budgetsRef(uid), where('month', '==', month))),
+    getDocs(categoriesRef(uid)),
+  ]);
+  const cats = new Map(catSnap.docs.map((d) => [d.id, d.data() as CategoryDoc]));
+  return snap.docs
+    .map((d) => d.data() as BudgetDoc)
+    .map((b) => withCategory(b, b.categoryId ? cats.get(b.categoryId) : undefined));
 }
 
 export async function getBudget(uid: string, id: string): Promise<BudgetWithCategory | null> {
-  const snap = await budgetsRef(uid).doc(id).get();
-  if (!snap.exists) return null;
-  return joinWithCategory(uid, snap.data() as BudgetDoc);
+  const snap = await getDoc(doc(budgetsRef(uid), id));
+  if (!snap.exists()) return null;
+  const budget = snap.data() as BudgetDoc;
+  return withCategory(budget, await fetchCategory(uid, budget.categoryId));
 }
 
-export async function insertBudget(uid: string, data: {
-  id: string;
-  categoryId: string;
-  month: string;
-  amount: number;
-  alertThreshold?: number;
-  rollOver?: boolean;
-}) {
-  const doc: BudgetDoc = {
+export async function insertBudget(
+  uid: string,
+  data: {
+    id: string;
+    categoryId: string;
+    month: string;
+    amount: number;
+    alertThreshold?: number;
+    rollOver?: boolean;
+  },
+) {
+  const record: BudgetDoc = {
     id: data.id,
     categoryId: data.categoryId,
     month: data.month,
@@ -55,27 +82,39 @@ export async function insertBudget(uid: string, data: {
     rollOver: data.rollOver ?? false,
     createdAt: new Date().toISOString(),
   };
-  await budgetsRef(uid).doc(data.id).set(doc);
+  await setDoc(doc(budgetsRef(uid), data.id), record);
 }
 
-export async function updateBudget(uid: string, id: string, data: {
-  amount?: number;
-  alertThreshold?: number;
-  rollOver?: boolean;
-}) {
-  await budgetsRef(uid).doc(id).update(data);
+export async function updateBudget(
+  uid: string,
+  id: string,
+  data: {
+    amount?: number;
+    alertThreshold?: number;
+    rollOver?: boolean;
+  },
+) {
+  await updateDoc(doc(budgetsRef(uid), id), data);
 }
 
 export async function deleteBudget(uid: string, id: string) {
-  await budgetsRef(uid).doc(id).delete();
+  await deleteDoc(doc(budgetsRef(uid), id));
 }
 
-export async function getBudgetByCategoryAndMonth(uid: string, categoryId: string, month: string): Promise<BudgetWithCategory | null> {
-  const snap = await budgetsRef(uid)
-    .where('categoryId', '==', categoryId)
-    .where('month', '==', month)
-    .limit(1)
-    .get();
+export async function getBudgetByCategoryAndMonth(
+  uid: string,
+  categoryId: string,
+  month: string,
+): Promise<BudgetWithCategory | null> {
+  const snap = await getDocs(
+    query(
+      budgetsRef(uid),
+      where('categoryId', '==', categoryId),
+      where('month', '==', month),
+      limit(1),
+    ),
+  );
   if (snap.empty) return null;
-  return joinWithCategory(uid, snap.docs[0].data() as BudgetDoc);
+  const budget = snap.docs[0].data() as BudgetDoc;
+  return withCategory(budget, await fetchCategory(uid, budget.categoryId));
 }
