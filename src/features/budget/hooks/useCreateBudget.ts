@@ -27,7 +27,10 @@ export function useCreateBudget() {
   useEffect(() => {
     async function load() {
       if (!authUser) return;
-      const [cats, existing] = await Promise.all([getCategories(authUser.uid), getBudgets(authUser.uid, currentMonth)]);
+      const [cats, existing] = await Promise.all([
+        getCategories(authUser.uid),
+        getBudgets(authUser.uid, currentMonth),
+      ]);
       const usedIds = new Set(existing.map((b) => b.categoryId));
       const available = cats.filter((c) => c.type === CategoryType.Expense && !usedIds.has(c.id));
       setAvailableCategories(available);

@@ -4,7 +4,12 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { ModalHeader } from '@/components/ui';
-import { BudgetEmptyState, BudgetRowList, BudgetSummaryCard, BudgetsSkeleton } from '@/features/budget/components';
+import {
+  BudgetEmptyState,
+  BudgetRowList,
+  BudgetSummaryCard,
+  BudgetsSkeleton,
+} from '@/features/budget/components';
 import { useBudgetList } from '@/features/budget/hooks';
 import { haptics } from '@/lib';
 

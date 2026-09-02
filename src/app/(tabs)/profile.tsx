@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
 import {
   CreditCardIcon as CreditCard,
-  HelpCircleIcon as HelpCircle,
   LogOutIcon as LogOut,
   MoonIcon as Moon,
   ShieldIcon as Shield,
   SmartphoneIcon as Smartphone,
+  InfoIcon,
   RouteIcon as Route,
-  StarIcon as Star,
   TagIcon as Tag,
   Trash2Icon as Trash2,
   ZapIcon as Zap,
 } from 'lucide-nativewind';
+import Constants from 'expo-constants';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { toast } from 'sonner-native';
@@ -32,6 +32,8 @@ import {
 } from '@/features/profile/components';
 import { useGetCategories } from '@/features/categories/hooks';
 import { WalkthroughTarget } from '@/components/walkthrough';
+
+const APP_VERSION = Constants.expoConfig?.version ?? '—';
 
 /** Firestore's hard limit on operations in a single write batch. */
 const BATCH_LIMIT = 500;
@@ -205,12 +207,10 @@ export default function Profile() {
               onPress={handleReplayWalkthrough}
             />
             <SettingsRow
-              icon={<HelpCircle size={16} className="text-text2" strokeWidth={2} />}
-              label="Help & FAQ"
-            />
-            <SettingsRow
-              icon={<Star size={16} className="text-text2" strokeWidth={2} />}
-              label="What's new"
+              icon={<InfoIcon size={16} className="text-text2" strokeWidth={2} />}
+              label="Version"
+              value={APP_VERSION}
+              showChevron={false}
               last
             />
           </SettingsSection>

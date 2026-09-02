@@ -1,8 +1,8 @@
 import { Trash2Icon as Trash2 } from 'lucide-nativewind';
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { Button, ModalHeader } from '@/components/ui';
+import { Button, ConfirmSheet, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import {
   AlertThresholdPicker,
@@ -21,6 +21,7 @@ export default function EditBudget() {
     deleting,
     amount,
     setAmount,
+    numericAmount,
     alertThreshold,
     setAlertThreshold,
     rollOver,
@@ -29,6 +30,7 @@ export default function EditBudget() {
     handleSave,
     handleDelete,
   } = useEditBudget();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (loading || !budget) {
     return (
@@ -56,7 +58,7 @@ export default function EditBudget() {
         right={{
           icon: Trash2,
           accessibilityLabel: 'Delete budget',
-          onPress: handleDelete,
+          onPress: () => setConfirmOpen(true),
           loading: deleting,
           destructive: true,
         }}
@@ -70,8 +72,9 @@ export default function EditBudget() {
         bottomOffset={80}
       >
         <BudgetAmountHero
-          amount={amount}
+          amount={numericAmount}
           monthLabel={monthLabel}
+          input={{ value: amount, onChangeText: setAmount }}
           categoryIcon={budget.categoryIcon ?? undefined}
           categoryColor={budget.categoryColor ?? undefined}
           categorySoftColor={budget.categorySoftColor ?? undefined}
@@ -79,7 +82,11 @@ export default function EditBudget() {
         />
 
         <View className="px-5 gap-5">
-          <AmountPresets presets={presets} current={amount} onSelect={setAmount} />
+          <AmountPresets
+            presets={presets}
+            current={numericAmount}
+            onSelect={(v) => setAmount(String(v))}
+          />
           <AlertThresholdPicker value={alertThreshold} onChange={setAlertThreshold} />
           <RollOverRow value={rollOver} onChange={setRollOver} />
         </View>
@@ -88,6 +95,19 @@ export default function EditBudget() {
       <View className="px-5 pb-safe-offset-3">
         <Button label="Save changes" onPress={handleSave} size="large" loading={saving} />
       </View>
+
+      <ConfirmSheet
+        visible={confirmOpen}
+        title="Delete budget"
+        message="Spending will no longer be tracked against this category for the month. This cannot be undone."
+        confirmLabel="Delete"
+        danger
+        onConfirm={() => {
+          setConfirmOpen(false);
+          handleDelete();
+        }}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </StyledSafeAreaView>
   );
 }

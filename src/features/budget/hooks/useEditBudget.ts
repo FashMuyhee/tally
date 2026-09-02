@@ -4,8 +4,7 @@ import { toast } from 'sonner-native';
 import { getBudget, updateBudget, deleteBudget, BudgetWithCategory } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
-
-const PRESETS = [40_000, 60_000, 80_000, 100_000, 150_000];
+import { budgetPresets } from '../constants';
 
 /**
  * Manages state and save/delete logic for the edit-budget screen.
@@ -16,8 +15,10 @@ export function useEditBudget() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
 
+  const currency = useAppStore((s) => s.user?.currency);
+
   const [budget, setBudget] = useState<BudgetWithCategory | null>(null);
-  const [amount, setAmount] = useState(60_000);
+  const [amount, setAmount] = useState('');
   const [alertThreshold, setAlertThreshold] = useState(0.8);
   const [rollOver, setRollOver] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -29,7 +30,7 @@ export function useEditBudget() {
     getBudget(authUser.uid, id).then((b) => {
       if (b) {
         setBudget(b);
-        setAmount(b.amount);
+        setAmount(String(b.amount));
         setAlertThreshold(b.alertThreshold ?? 0.8);
         setRollOver(!!b.rollOver);
       }
@@ -37,15 +38,21 @@ export function useEditBudget() {
     });
   }, [id]);
 
+  const numericAmount = parseFloat(amount) || 0;
+
   async function handleSave() {
-    if (!amount || amount <= 0) {
+    if (!numericAmount || numericAmount <= 0) {
       haptics.error();
       toast.error('Please enter a budget amount greater than zero');
       return;
     }
     setSaving(true);
     try {
-      await updateBudget(authUser!.uid, id!, { amount, alertThreshold, rollOver });
+      await updateBudget(authUser!.uid, id!, {
+        amount: numericAmount,
+        alertThreshold,
+        rollOver,
+      });
       haptics.success();
       bumpMutation();
       toast.success('Budget updated successfully');
@@ -82,11 +89,12 @@ export function useEditBudget() {
     deleting,
     amount,
     setAmount,
+    numericAmount,
     alertThreshold,
     setAlertThreshold,
     rollOver,
     setRollOver,
-    presets: PRESETS,
+    presets: budgetPresets(currency),
     handleSave,
     handleDelete,
   };

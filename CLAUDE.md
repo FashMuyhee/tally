@@ -6,27 +6,27 @@
 
 ## Tech Stack
 
-| Concern      | Library                           | Version                          |
-| ------------ | --------------------------------- | -------------------------------- |
-| Framework    | Expo                              | `^55.0.18`                       |
-| React Native | react-native                      | `0.83.6`                         |
-| React        | react                             | `19.2.0`                         |
-| Navigation   | Expo Router                       | `~55.0.13` (v6, `src/app/` root) |
-| Styling      | NativeWind                        | `^5.0.0-preview.3`               |
-| CSS Engine   | Tailwind CSS v4                   | `@tailwindcss/postcss`           |
-| CSS Interop  | react-native-css                  | `^3.0.7`                         |
-| Animations   | react-native-reanimated           | `4.2.1`                          |
-| Worklets     | react-native-worklets             | `^0.7.4`                         |
-| Gestures     | react-native-gesture-handler      | `~2.30.0`                        |
-| Database     | Firestore (@react-native-firebase)| `^24.0.0`                        |
-| Auth         | @react-native-firebase/auth       | `^24.0.0`                        |
-| State        | Zustand                           | `^5.0.12`                        |
-| Charts       | victory-native + react-native-svg | `^41.20.2` / `15.15.3`           |
-| Icons        | lucide-react-native               | `^1.12.0`                        |
-| Dates        | date-fns                          | `^4.1.0`                         |
-| Lists        | @shopify/flash-list               | `2.0.2`                          |
-| Haptics      | expo-haptics                      | `~55.0.14`                       |
-| Safe area    | react-native-safe-area-context    | `~5.6.2`                         |
+| Concern      | Library                            | Version                          |
+| ------------ | ---------------------------------- | -------------------------------- |
+| Framework    | Expo                               | `^55.0.18`                       |
+| React Native | react-native                       | `0.83.6`                         |
+| React        | react                              | `19.2.0`                         |
+| Navigation   | Expo Router                        | `~55.0.13` (v6, `src/app/` root) |
+| Styling      | NativeWind                         | `^5.0.0-preview.3`               |
+| CSS Engine   | Tailwind CSS v4                    | `@tailwindcss/postcss`           |
+| CSS Interop  | react-native-css                   | `^3.0.7`                         |
+| Animations   | react-native-reanimated            | `4.2.1`                          |
+| Worklets     | react-native-worklets              | `^0.7.4`                         |
+| Gestures     | react-native-gesture-handler       | `~2.30.0`                        |
+| Database     | Firestore (@react-native-firebase) | `^24.0.0`                        |
+| Auth         | @react-native-firebase/auth        | `^24.0.0`                        |
+| State        | Zustand                            | `^5.0.12`                        |
+| Charts       | victory-native + react-native-svg  | `^41.20.2` / `15.15.3`           |
+| Icons        | lucide-react-native                | `^1.12.0`                        |
+| Dates        | date-fns                           | `^4.1.0`                         |
+| Lists        | @shopify/flash-list                | `2.0.2`                          |
+| Haptics      | expo-haptics                       | `~55.0.14`                       |
+| Safe area    | react-native-safe-area-context     | `~5.6.2`                         |
 
 ### Critical Build Notes
 
@@ -43,68 +43,72 @@
 ```
 tally/
 ├── assets/
-│   ├── fonts/           # Geist + GeistMono TTF files (7 weights)
+│   ├── fonts/           # Geist + GeistMono TTF files (7 weights, embedded via expo-font plugin)
 │   └── *.png            # App icons, splash
+├── plugins/             # withFirebaseFrameworkFix, withProguardRules
 ├── src/
 │   ├── app/             # Expo Router v6 routes
-│   │   ├── _layout.tsx          # Root: fonts, DB init, ThemeProvider
-│   │   ├── index.tsx            # Redirect guard (onboarded → tabs, else welcome)
-│   │   ├── welcome.tsx          # Splash/landing screen
-│   │   ├── onboarding/          # 3-step onboarding flow
-│   │   │   ├── name.tsx
-│   │   │   ├── currency.tsx
-│   │   │   └── sync.tsx
+│   │   ├── _layout.tsx          # Root: auth listener, prefs hydration, providers, Toaster
+│   │   ├── index.tsx            # Redirect guard (auth → verify → onboarding → tabs)
+│   │   ├── welcome.tsx          # Landing screen with the welcome slider
+│   │   ├── onboarding/
+│   │   │   ├── sign-up.tsx
+│   │   │   ├── sign-in.tsx
+│   │   │   ├── verify-email.tsx
+│   │   │   └── currency.tsx     # Final step — seeds data, sets onboardingComplete
 │   │   ├── (tabs)/              # Main app (custom floating tab bar)
 │   │   │   ├── _layout.tsx      # Tabs layout — tabBar={() => <TabBar />}
 │   │   │   ├── index.tsx        # Dashboard
-│   │   │   ├── wallet.tsx       # Activity / Transactions
+│   │   │   ├── activity.tsx     # Transactions
 │   │   │   ├── insights.tsx     # Analytics
 │   │   │   └── profile.tsx      # Profile & Settings
-│   │   └── (modals)/            # Full-screen sheets
-│   │       ├── add-expense.tsx
-│   │       ├── search.tsx
-│   │       ├── categories/
-│   │       │   ├── index.tsx        # Categories list/editor
-│   │       │   └── [id]/
-│   │       │       └── index.tsx    # Category detail + analytics
-│   │       ├── transaction/
-│   │       │   └── [id]/
-│   │       │       ├── index.tsx    # Transaction detail
-│   │       │       └── edit.tsx     # Edit transaction
-│   │       └── budget/
-│   │           ├── add.tsx          # Create budget
-│   │           ├── index.tsx        # Budget list
-│   │           └── [id]/
-│   │               ├── index.tsx    # Budget detail
-│   │               └── edit.tsx     # Edit budget
+│   │   ├── (modals)/            # Sheet-presented screens
+│   │   │   ├── add-transaction.tsx
+│   │   │   ├── search.tsx
+│   │   │   ├── categories/{index,add,[id]/index,[id]/edit}.tsx
+│   │   │   └── transaction/[id]/{index,edit}.tsx
+│   │   └── budget/              # Pushed (not modal)
+│   │       ├── index.tsx
+│   │       ├── add.tsx
+│   │       ├── [id].tsx
+│   │       └── [id]/edit.tsx
 │   ├── components/
-│   │   ├── ui/          # AppSwitch, Button, Card, CatChip, FilterChip,
-│   │   │                #   ModalHeader, PageHeader, Progress, SectionHeader, TxRow
+│   │   ├── ui/          # AppSwitch, Button, Card, CatChip, ConfirmSheet, FilterChip,
+│   │   │                #   ModalHeader, Money, PageHeader, PrivacyBanner, Progress,
+│   │   │                #   SectionHeader, Shimmer, TxRow, UpdateBanner
 │   │   ├── charts/      # BarChart, DonutChart
-│   │   ├── layout/      # Screen, TabBar, TabItem, StyledSafeAreaView
-│   │   └── icons/       # TallyIcon ("t." logomark)
+│   │   ├── layout/      # Screen, StyledSafeAreaView, TabBar, TabItem
+│   │   ├── icons/       # TallyIcon ("t." logomark)
+│   │   ├── lock/        # LockProvider, LockScreen (biometric app lock)
+│   │   ├── sync/        # DataSyncProvider — Firestore onSnapshot → useDataStore
+│   │   └── walkthrough/ # First-run guided tour (see below)
+│   ├── features/        # Screen-scoped components + hooks, one folder per domain:
+│   │                    #   activity, budget, categories, dashboard, insights,
+│   │                    #   onboarding, profile, shared, transaction
 │   ├── db/
 │   │   ├── schema.ts    # Firestore document interfaces (*Doc types)
-│   │   ├── client.ts    # Firestore handle + collection ref helpers
+│   │   ├── client.ts    # Firestore handle + per-user collection ref helpers
 │   │   ├── seed.ts      # Default categories for a new account
 │   │   └── queries/     # transactions.ts, categories.ts, budgets.ts, users.ts
+│   ├── hooks/           # useBottomSheet
 │   ├── lib/
-│   │   ├── tokens.ts    # LIGHT/DARK color tokens + SAMPLE data
-│   │   ├── theme.tsx    # ThemeProvider + useTheme()
+│   │   ├── auth.ts      # Firebase Auth wrappers (modular API) + verification policy
+│   │   ├── tokens.ts    # LIGHT/DARK color tokens + SAMPLE seed data
+│   │   ├── theme.tsx    # ThemeProvider + useTheme() → { tk, isDark }
 │   │   ├── format.ts    # Currency, date, time formatters
-│   │   ├── cn.ts        # className utility
-│   │   ├── enums.ts     # Shared enums
-│   │   └── haptics.ts   # Haptic feedback helpers
+│   │   ├── privacy-data.ts # Decoy figures shown in privacy mode
+│   │   ├── shake.ts     # useShakeToTogglePrivacy
+│   │   ├── updates.ts   # useAppUpdates (expo-updates)
+│   │   ├── cn.ts / enums.ts / haptics.ts
 │   └── stores/
-│       └── useAppStore.ts  # Zustand store
+│       ├── useAppStore.ts   # Session + persisted preferences (SecureStore)
+│       └── useDataStore.ts  # Synced Firestore collections + derived selectors
 ├── global.css           # NativeWind v5 CSS + CSS variable token definitions
 ├── metro.config.js      # withNativewind wrapper
 ├── babel.config.js      # babel-preset-expo only (no manual reanimated plugin)
 ├── postcss.config.js    # @tailwindcss/postcss
 └── tsconfig.json        # strict, paths: @/* → src/*
 ```
-
----
 
 ## Design System
 
@@ -150,10 +154,13 @@ Defined in `CAT_COLORS` and `CAT_SOFT_COLORS` in `tokens.ts`:
 
 ### Currency
 
-- Default: NGN `₦`
+- Default: NGN `₦`; the symbol is per-account (`user.currencySymbol`) — never hardcode it
+- Changing currency swaps the symbol only, it does not convert amounts
 - All amounts stored in **full units** (not kobo) as Firestore numbers
-- Display: Geist Mono, `letterSpacing: -2`, `fontVariantNumeric: 'tabular-nums'`
-- Short format: `₦248.5k`, `₦1.2M` via `formatAmountShort()`
+- Display: Geist Mono, tight tracking, `fontVariantNumeric: 'tabular-nums'`
+- Render with `<Money value={n} short? symbol? />` from `@/components/ui` — see
+  Coding Standards for why a raw `` `${symbol}${n}` `` template breaks on ₦ and ₵
+- Short format: `248.5k`, `1.2M` via `formatAmountShort()`
 
 ---
 
@@ -171,10 +178,15 @@ users/{uid}/budgets/{id}       — BudgetDoc
 Document fields:
 
 ```
-users         — id, name, currency, currencySymbol, theme, syncProvider, syncEnabled, onboardingComplete
-categories    — id, name, icon (lucide name), color, softColor, type, budgetAmount, sortOrder, isDefault
-transactions  — id, type, amount, categoryId, merchant, note, date, time, isRecurring, recurringPeriod, receiptUri
-budgets       — id, categoryId, month ("2025-04"), amount, alertThreshold, rollOver
+users         — name, currency, currencySymbol, budgetResetDay, theme,
+                onboardingComplete, avatarSeed, createdAt
+                (the in-app `User` type is UserDoc & { uid })
+categories    — id, name, icon (lucide name), color, softColor, type,
+                budgetAmount, sortOrder, isDefault, createdAt
+transactions  — id, type, amount, categoryId, merchant, note, date, time,
+                isRecurring, recurringPeriod, receiptUri, createdAt
+budgets       — id, categoryId, month ("2026-09"), amount, alertThreshold,
+                rollOver, createdAt
 ```
 
 `src/db/client.ts` exposes the Firestore handle and the per-user collection
@@ -186,42 +198,88 @@ categories are seeded for a new account from `src/db/seed.ts`.
 > Firestore's offline persistence is the local cache — there is no SQLite, no
 > drizzle, and no file-based backup/restore in this app.
 
+> `categories.budgetAmount` is a denormalised copy that **only the category
+> editor writes**. The budget screens write `budgets/{id}` documents. Anything
+> showing a category's budget must read this month's budget document and fall
+> back to `budgetAmount`, never the other way round.
+
 ---
 
-## State Management (`src/stores/useAppStore.ts`)
+## Auth & Session
 
-Zustand store fields:
+- Email/password Firebase Auth. `src/lib/auth.ts` wraps the **modular** API
+  (`getAuth`, `reload`, `updateProfile`, `sendEmailVerification`) — do not
+  reintroduce the deprecated namespaced `user.reload()` style calls.
+- `src/app/index.tsx` is the routing guard: no auth → `/welcome`; unverified and
+  not recently skipped → `/onboarding/verify-email`; not onboarded →
+  `/onboarding/currency`; otherwise `/(tabs)`.
+- Skipping verification is honoured for `VERIFICATION_REPROMPT_MS` (3 days).
+- The root layout renders `null` until both auth and persisted prefs are ready,
+  so the whole provider tree unmounts and remounts on a cold auth change. Effects
+  in providers must tolerate remounting and must not latch one-shot refs.
+- Biometric app lock lives in `src/components/lock/`, gated by `appLockEnabled`.
+- Shaking the device toggles **privacy mode**, which swaps real figures for the
+  decoys in `src/lib/privacy-data.ts`. It is session-only, never persisted.
 
-- `user` / `setUser`
-- `theme: 'light' | 'dark' | 'system'` / `setTheme`
-- `transactionFilter: 'all' | 'expense' | 'income'` / `setTransactionFilter`
-- `insightsPeriod: 'week' | 'month' | 'year' | 'all'` / `setInsightsPeriod`
-- `syncEnabled`, `syncProvider`, `lastSynced` + setters
+---
+
+## First-run Walkthrough (`src/components/walkthrough/`)
+
+A guided tour that runs once per account after onboarding completes.
+
+- Steps are declared in `steps.ts`. Each step names a `targetId`.
+- Screens wrap the element a step describes in `<WalkthroughTarget id="…">`;
+  the provider measures the registered view when that step becomes active.
+  **Do not go back to hardcoded screen fractions** — the `spotlight` field is
+  only a fallback for when a target has not mounted.
+- Seen state is `walkthroughSeenUids` (per account), not a device-wide boolean.
+- Profile → Replay walkthrough clears the mark to run it again.
+
+---
+
+## State Management
+
+`src/stores/useAppStore.ts` — session + preferences, persisted to SecureStore
+under `tally_preferences` (bump `version` and extend `migrate` when changing the
+persisted shape):
+
+- `authUser`, `emailVerified`, `authReady` — session only, not persisted
+- `user` (Firestore profile), `theme`, `hapticsEnabled`, `hideBalances`
+- `appLockEnabled`, `verificationSkippedAt`, `walkthroughSeenUids`
+- `recentSearches` + `addRecentSearch` / `clearRecentSearches`
+- `transactionFilter`, `lastMutationAt` / `bumpMutation`, `privacyMode`
+
+`src/stores/useDataStore.ts` — transactions, categories and budgets mirrored
+from Firestore by `DataSyncProvider`, plus memoised joined selectors
+(`useJoinedTransactions`).
 
 ---
 
 ## Screens
 
-| Screen                 | Route                             |
-| ---------------------- | --------------------------------- |
-| Welcome / Splash       | `/welcome`                        |
-| Onboarding — Name      | `/onboarding/name`                |
-| Onboarding — Currency  | `/onboarding/currency`            |
-| Onboarding — Sync      | `/onboarding/sync`                |
-| Dashboard              | `/(tabs)/`                        |
-| Activity / Wallet      | `/(tabs)/wallet`                  |
-| Insights               | `/(tabs)/insights`                |
-| Profile                | `/(tabs)/profile`                 |
-| Add Expense            | `/(modals)/add-expense`           |
-| Search                 | `/(modals)/search`                |
-| Categories List/Editor | `/(modals)/categories`            |
-| Category Detail        | `/(modals)/categories/[id]`       |
-| Transaction Detail     | `/(modals)/transaction/[id]`      |
-| Edit Transaction       | `/(modals)/transaction/[id]/edit` |
-| Budget List            | `/budget`                         |
-| Add Budget             | `/budget/add`                     |
-| Budget Detail          | `/budget/[id]`                    |
-| Edit Budget            | `/budget/[id]/edit`               |
+| Screen                | Route                             |
+| --------------------- | --------------------------------- |
+| Welcome / Landing     | `/welcome`                        |
+| Sign up               | `/onboarding/sign-up`             |
+| Sign in               | `/onboarding/sign-in`             |
+| Verify email          | `/onboarding/verify-email`        |
+| Onboarding — Currency | `/onboarding/currency`            |
+| Dashboard             | `/(tabs)/`                        |
+| Activity              | `/(tabs)/activity`                |
+| Insights              | `/(tabs)/insights`                |
+| Profile               | `/(tabs)/profile`                 |
+| Add Transaction       | `/(modals)/add-transaction`       |
+| Search                | `/(modals)/search`                |
+| Categories List       | `/(modals)/categories`            |
+| Add Category          | `/(modals)/categories/add`        |
+| Category Detail       | `/(modals)/categories/[id]`       |
+| Edit Category         | `/(modals)/categories/[id]/edit`  |
+| Transaction Detail    | `/(modals)/transaction/[id]`      |
+| Edit Transaction      | `/(modals)/transaction/[id]/edit` |
+| Budget List           | `/budget`                         |
+| Add Budget            | `/budget/add`                     |
+| Budget Detail         | `/budget/[id]`                    |
+| Edit Budget           | `/budget/[id]/edit`               |
 
 ---
 
@@ -229,17 +287,18 @@ Zustand store fields:
 
 Each module folder has an `index.ts` barrel. **Always import from the module path, never from the file path.**
 
-| Module            | Import path           | Exports                                                                                                |
-| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
-| UI components     | `@/components/ui`     | AppSwitch, Button, Card, CatChip, FilterChip, ModalHeader, PageHeader, Progress, SectionHeader, TxRow  |
-| Chart components  | `@/components/charts` | BarChart, DonutChart                                                                                   |
-| Layout components | `@/components/layout` | Screen, StyledSafeAreaView, TabBar, TabItem                                                            |
-| Icon components   | `@/components/icons`  | TallyIcon                                                                                              |
-| All components    | `@/components`        | re-exports all of the above                                                                            |
-| DB queries        | `@/db/queries`        | all query functions + TS types from budgets, categories, transactions, users                           |
-| DB (full)         | `@/db`                | db, initDatabase, schema, queries                                                                      |
-| Lib utilities     | `@/lib`               | all from format.ts + tokens.ts + cn.ts + enums.ts + haptics.ts; ThemeProvider, useTheme from theme.tsx |
-| Store             | `@/stores`            | useAppStore                                                                                            |
+| Module            | Import path                                      | Exports                                                                                                                                                            |
+| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| UI components     | `@/components/ui`                                | AppSwitch, Button, Card, CatChip, ConfirmSheet, FilterChip, ModalHeader, Money, PageHeader, PrivacyBanner, Progress, SectionHeader, Shimmer\*, TxRow, UpdateBanner |
+| Chart components  | `@/components/charts`                            | BarChart, DonutChart                                                                                                                                               |
+| Layout components | `@/components/layout`                            | Screen, StyledSafeAreaView, TabBar, TabItem                                                                                                                        |
+| Icon components   | `@/components/icons`                             | TallyIcon                                                                                                                                                          |
+| Walkthrough       | `@/components/walkthrough`                       | WalkthroughProvider, WalkthroughTarget, useWalkthrough                                                                                                             |
+| All components    | `@/components`                                   | re-exports ui, charts, layout, icons, walkthrough, lock                                                                                                            |
+| Feature modules   | `@/features/<domain>/components` and `.../hooks` | per-domain barrels (activity, budget, categories, dashboard, insights, onboarding, profile, shared, transaction)                                                   |
+| DB queries        | `@/db/queries`                                   | all query functions + TS types from budgets, categories, transactions, users                                                                                       |
+| Lib utilities     | `@/lib`                                          | format, tokens, cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy                                                  |
+| Stores            | `@/stores`                                       | useAppStore, useDataStore (+ selectors)                                                                                                                            |
 
 **Rules:**
 
@@ -256,9 +315,13 @@ Each module folder has an `index.ts` barrel. **Always import from the module pat
 - **Style Props Restriction** — Inline `style` props are reserved ONLY for dynamic values (animations, database-driven colors, or specific reanimated shared values).
 - **Design Tokens** — use the CSS variable system defined in `global.css` (e.g., `bg-bg`, `text-text3`, `border-border2`). Avoid manual `useTheme().tk` lookups for styling.
 - **Typography** — always use `font-geist-*` or `font-geist-mono-*` classes. Standardize text colors using `text-text`, `text-text2`, or `text-text3`.
+- **Money is rendered with `<Money>`, never a raw template string.** Geist and Geist Mono ship **no glyph for ₦ (U+20A6) or ₵ (U+20B5)**; the substituted glyph is laid out with a zero advance and prints on top of the next digit. `<Money>` inserts a no-break space for exactly those symbols and defaults the symbol to the signed-in account's, so amounts never hardcode ₦.
+- **Icon colours do not honour `dark:` class variants** in `lucide-nativewind`. On surfaces that invert (e.g. the balance card), pass an explicit `color` derived from `useTheme().isDark`.
 - **Haptics** — use on FAB press, save transaction, delete confirm, and budget limit alerts.
-- **Empty States** — every list must have an empty state (icon + message).
+- **Empty States** — every list must have an empty state (icon + message). Zero-value rows are not an empty state.
+- **Destructive actions** confirm via `ConfirmSheet` before running.
 - **Animations** — progress bars animate with `withTiming` on mount (500ms). Modals use `SlideInDown`.
+- **Hooks are never called inside `.map()`** — extract a child component that owns its own hooks.
 - **No Comments** — unless the WHY is non-obvious.
 - **File Naming** — component files: `PascalCase.tsx`; route files: `kebab-case.tsx` or `[id].tsx`.
 

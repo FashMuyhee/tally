@@ -1,10 +1,17 @@
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { StepShell } from '@/features/onboarding/components';
 import { sendVerificationEmail, reloadCurrentUser, haptics } from '@/lib';
 import { useAppStore } from '@/stores';
+
+/** How often to re-check verification while the screen is open. */
+const POLL_INTERVAL_MS = 5000;
+/** Stop polling after this long — the app returning to the foreground is the
+ *  signal that actually matters, since verifying means leaving for a mail app. */
+const POLL_WINDOW_MS = 2 * 60 * 1000;
+const MAX_POLLS = POLL_WINDOW_MS / POLL_INTERVAL_MS;
 
 export default function VerifyEmail() {
   const authUser = useAppStore((s) => s.authUser);
@@ -34,21 +41,40 @@ export default function VerifyEmail() {
     router.replace('/');
   }
 
-  // Poll every 5s while the screen is focused
-  useEffect(() => {
-    intervalRef.current = setInterval(checkVerified, 5000);
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
+  const stopPolling = useCallback(() => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = null;
   }, []);
 
-  // Also check when the app comes back to the foreground
+  // Poll while the screen is open, but give up after POLL_WINDOW_MS rather than
+  // hitting Firebase every five seconds for as long as the screen is up.
+  const startPolling = useCallback(() => {
+    stopPolling();
+    let polls = 0;
+    intervalRef.current = setInterval(async () => {
+      if (++polls > MAX_POLLS) {
+        stopPolling();
+        return;
+      }
+      await checkVerified();
+    }, POLL_INTERVAL_MS);
+  }, [stopPolling]);
+
+  useEffect(() => {
+    startPolling();
+    return stopPolling;
+  }, [startPolling, stopPolling]);
+
+  // Returning to the foreground is the real signal — the user has just come back
+  // from their mail app. Re-check immediately and restart the polling window.
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (state) => {
-      if (state === 'active') await checkVerified();
+      if (state !== 'active') return;
+      const verified = await checkVerified();
+      if (!verified) startPolling();
     });
     return () => sub.remove();
-  }, []);
+  }, [startPolling]);
 
   async function handleCheckNow() {
     setChecking(true);

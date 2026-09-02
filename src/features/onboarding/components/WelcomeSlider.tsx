@@ -104,42 +104,65 @@ function Slide2Illustration() {
   );
 }
 
-function Slide3Illustration() {
-  const BARS = [
-    {
-      label: 'Food',
-      pct: 0.74,
-      colorClass: 'bg-[#E8906A]',
-      softClass: 'bg-[rgba(232,144,106,0.15)]',
-    },
-    {
-      label: 'Transport',
-      pct: 0.42,
-      colorClass: 'bg-[#5B9CF6]',
-      softClass: 'bg-[rgba(91,156,246,0.15)]',
-    },
-    {
-      label: 'Bills',
-      pct: 0.91,
-      colorClass: 'bg-[#F06B8A]',
-      softClass: 'bg-[rgba(240,107,138,0.15)]',
-    },
-    {
-      label: 'Shopping',
-      pct: 0.28,
-      colorClass: 'bg-[#7AC97A]',
-      softClass: 'bg-[rgba(122,201,122,0.15)]',
-    },
-  ];
+const SLIDE3_BARS = [
+  {
+    label: 'Food',
+    pct: 0.74,
+    colorClass: 'bg-[#E8906A]',
+    softClass: 'bg-[rgba(232,144,106,0.15)]',
+  },
+  {
+    label: 'Transport',
+    pct: 0.42,
+    colorClass: 'bg-[#5B9CF6]',
+    softClass: 'bg-[rgba(91,156,246,0.15)]',
+  },
+  {
+    label: 'Bills',
+    pct: 0.91,
+    colorClass: 'bg-[#F06B8A]',
+    softClass: 'bg-[rgba(240,107,138,0.15)]',
+  },
+  {
+    label: 'Shopping',
+    pct: 0.28,
+    colorClass: 'bg-[#7AC97A]',
+    softClass: 'bg-[rgba(122,201,122,0.15)]',
+  },
+];
 
-  const widths = BARS.map(() => useSharedValue(0));
+/** One animated budget bar. Owning its own shared value keeps the hooks out of
+ *  the parent's .map(), where hook order depended on the array's length. */
+function BudgetBar({ bar, index }: { bar: (typeof SLIDE3_BARS)[number]; index: number }) {
+  const width = useSharedValue(0);
 
   useEffect(() => {
-    BARS.forEach((bar, i) => {
-      widths[i].value = withTiming(bar.pct, { duration: 800 + i * 100 });
-    });
-  }, []);
+    width.value = withTiming(bar.pct, { duration: 800 + index * 100 });
+  }, [bar.pct, index, width]);
 
+  const animStyle = useAnimatedStyle(() => ({
+    width: `${width.value * 100}%`,
+  }));
+
+  return (
+    <Animated.View entering={FadeInDown.delay(150 + index * 80).duration(300)}>
+      <View className="flex-row items-center justify-between mb-1">
+        <Text className="text-[11px] font-geist text-text2">{bar.label}</Text>
+        <Text className="text-[11px] font-geist-mono-bold text-text3">
+          {Math.round(bar.pct * 100)}%
+        </Text>
+      </View>
+      <View className={`h-[6px] rounded-full w-full ${bar.softClass}`}>
+        <Animated.View
+          className={`h-[6px] rounded-full ${bar.pct >= 0.85 ? 'bg-warn' : bar.colorClass}`}
+          style={animStyle}
+        />
+      </View>
+    </Animated.View>
+  );
+}
+
+function Slide3Illustration() {
   return (
     <View className="flex-1 items-center justify-center w-full px-2">
       <Animated.View
@@ -153,28 +176,9 @@ function Slide3Illustration() {
           </View>
         </View>
 
-        {BARS.map((bar, i) => {
-          const animStyle = useAnimatedStyle(() => ({
-            width: `${widths[i].value * 100}%`,
-          }));
-
-          return (
-            <Animated.View key={bar.label} entering={FadeInDown.delay(150 + i * 80).duration(300)}>
-              <View className="flex-row items-center justify-between mb-1">
-                <Text className="text-[11px] font-geist text-text2">{bar.label}</Text>
-                <Text className="text-[11px] font-geist-mono-bold text-text3">
-                  {Math.round(bar.pct * 100)}%
-                </Text>
-              </View>
-              <View className={`h-[6px] rounded-full w-full ${bar.softClass}`}>
-                <Animated.View
-                  className={`h-[6px] rounded-full ${bar.pct >= 0.85 ? 'bg-warn' : bar.colorClass}`}
-                  style={animStyle}
-                />
-              </View>
-            </Animated.View>
-          );
-        })}
+        {SLIDE3_BARS.map((bar, i) => (
+          <BudgetBar key={bar.label} bar={bar} index={i} />
+        ))}
       </Animated.View>
     </View>
   );
@@ -193,8 +197,7 @@ const SLIDES = [
   {
     id: 'privacy',
     title: 'Private,\nsecure, synced.',
-    subtitle:
-      'Your data lives in a secure cloud account. Access it from any device, anytime.',
+    subtitle: 'Your data lives in a secure cloud account. Access it from any device, anytime.',
     Illustration: Slide2Illustration,
   },
   {

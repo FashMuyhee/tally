@@ -1,20 +1,20 @@
 import { router } from 'expo-router';
 import React from 'react';
-import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import {
   AlertThresholdPicker,
   AmountPresets,
+  BudgetAmountHero,
   CategoryRadioPicker,
   RollOverRow,
 } from '@/features/budget/components';
+import { budgetPresets } from '@/features/budget/constants';
 import { useCreateBudget } from '@/features/budget/hooks';
 import { useTheme } from '@/lib';
 import { useAppStore } from '@/stores';
-
-const AMOUNT_PRESETS = [20_000, 40_000, 60_000, 80_000, 100_000];
 
 export default function AddBudget() {
   const { tk } = useTheme();
@@ -40,7 +40,7 @@ export default function AddBudget() {
     year: 'numeric',
   });
   const numericAmount = parseFloat(amount) || 0;
-  const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
+  const currency = useAppStore((s) => s.user?.currency);
 
   if (loading) {
     return (
@@ -83,30 +83,15 @@ export default function AddBudget() {
         contentContainerStyle={{ paddingBottom: 16 }}
         bottomOffset={80}
       >
-        {/* Amount hero */}
-        <View className="items-center py-5 gap-1">
-          <Text className="text-[13px] font-geist text-text3 mt-2">{monthLabel}</Text>
-          <View className="flex-row items-end mt-1">
-            <Text className="text-[28px] font-geist-mono text-text2 leading-[68px] mb-1">
-              {symbol}
-            </Text>
-            <TextInput
-              value={amount}
-              onChangeText={setAmount}
-              placeholder="0"
-              placeholderTextColor={tk.text3}
-              keyboardType="numeric"
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-              className="text-[60px] text-text font-geist-mono-bold tracking-[-3px] leading-[68px] p-0 min-w-[60px]"
-              cursorColor={tk.accent}
-            />
-          </View>
-        </View>
+        <BudgetAmountHero
+          amount={numericAmount}
+          monthLabel={monthLabel}
+          input={{ value: amount, onChangeText: setAmount }}
+        />
 
         <View className="px-5 gap-5">
           <AmountPresets
-            presets={AMOUNT_PRESETS}
+            presets={budgetPresets(currency)}
             current={numericAmount}
             onSelect={(v) => setAmount(String(v))}
           />

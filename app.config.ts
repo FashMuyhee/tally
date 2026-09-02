@@ -60,6 +60,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-updates',
     [
+      // The top-level `splash` key alone does not carry the dark variant through
+      // prebuild, so a dark-mode launch flashed the light #FAFAF7 background
+      // before the app painted. This plugin is what applies `dark`.
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        imageWidth: 160,
+        resizeMode: 'contain',
+        backgroundColor: '#FAFAF7',
+        dark: {
+          image: './assets/splash-icon-dark.png',
+          backgroundColor: '#0A0A0B',
+        },
+      },
+    ],
+    [
       // Embedded into the native binary so the faces are registered before JS
       // runs — no runtime loadAsync, and no font assets fetched at launch.
       // PostScript names match these filenames, so the `Geist-*` / `GeistMono-*`

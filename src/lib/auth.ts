@@ -5,6 +5,9 @@ import {
   signOut as firebaseSignOut,
   sendPasswordResetEmail as firebaseSendPasswordResetEmail,
   onAuthStateChanged as firebaseOnAuthStateChanged,
+  sendEmailVerification as firebaseSendEmailVerification,
+  updateProfile as firebaseUpdateProfile,
+  reload as firebaseReload,
 } from '@react-native-firebase/auth';
 import { getApp } from '@react-native-firebase/app';
 
@@ -14,8 +17,8 @@ function getAuthInstance() {
 
 export async function signUp(name: string, email: string, password: string) {
   const { user } = await createUserWithEmailAndPassword(getAuthInstance(), email, password);
-  await user.updateProfile({ displayName: name });
-  await user.sendEmailVerification();
+  await firebaseUpdateProfile(user, { displayName: name });
+  await firebaseSendEmailVerification(user);
   // Return getAuthInstance().currentUser so the caller gets the post-updateProfile snapshot
   // (the `user` ref from createUserWithEmailAndPassword predates the profile update)
   return getAuthInstance().currentUser!;
@@ -31,7 +34,8 @@ export async function signOut() {
 }
 
 export async function sendVerificationEmail() {
-  await getAuthInstance().currentUser?.sendEmailVerification();
+  const user = getAuthInstance().currentUser;
+  if (user) await firebaseSendEmailVerification(user);
 }
 
 export async function sendPasswordResetEmail(email: string) {
@@ -47,7 +51,8 @@ export function onAuthStateChanged(callback: (user: ReturnType<typeof getCurrent
 }
 
 export async function reloadCurrentUser() {
-  await getAuthInstance().currentUser?.reload();
+  const user = getAuthInstance().currentUser;
+  if (user) await firebaseReload(user);
   return getAuthInstance().currentUser;
 }
 

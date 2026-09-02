@@ -8,6 +8,9 @@ import { TransactionType } from '../lib/enums';
 type Theme = 'light' | 'dark' | 'system';
 type TransactionFilter = 'all' | TransactionType.Expense | TransactionType.Income;
 
+/** How many past search terms to keep. */
+const MAX_RECENT_SEARCHES = 8;
+
 const secureStorage = createJSONStorage(() => ({
   getItem: (key: string) => SecureStore.getItemAsync(key),
   setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value),
@@ -74,6 +77,11 @@ interface AppStore {
   appLockEnabled: boolean;
   setAppLockEnabled: (enabled: boolean) => void;
 
+  /** Most-recent-first search terms the user actually typed, capped and persisted. */
+  recentSearches: string[];
+  addRecentSearch: (term: string) => void;
+  clearRecentSearches: () => void;
+
   /** Session-only — never persisted. Flips to true on shake, resets on background. */
   privacyMode: boolean;
   setPrivacyMode: (on: boolean) => void;
@@ -124,6 +132,16 @@ export const useAppStore = create<AppStore>()(
       appLockEnabled: false,
       setAppLockEnabled: (appLockEnabled) => set({ appLockEnabled }),
 
+      recentSearches: [],
+      addRecentSearch: (term) =>
+        set((s) => {
+          const trimmed = term.trim();
+          if (!trimmed) return s;
+          const deduped = s.recentSearches.filter((t) => t.toLowerCase() !== trimmed.toLowerCase());
+          return { recentSearches: [trimmed, ...deduped].slice(0, MAX_RECENT_SEARCHES) };
+        }),
+      clearRecentSearches: () => set({ recentSearches: [] }),
+
       privacyMode: false,
       setPrivacyMode: (privacyMode) => set({ privacyMode }),
     }),
@@ -151,6 +169,7 @@ export const useAppStore = create<AppStore>()(
         hideBalances: state.hideBalances,
         walkthroughSeenUids: state.walkthroughSeenUids,
         appLockEnabled: state.appLockEnabled,
+        recentSearches: state.recentSearches,
         verificationSkippedAt: state.verificationSkippedAt,
       }),
     },

@@ -116,7 +116,9 @@ export default function RootLayout() {
                       }}
                     />
                   </Stack>
-                  <Toaster />
+                  {/* Cleared past the header row: at the default offset a toast
+                      landed on the screen title and on a modal's close button. */}
+                  <Toaster position="top-center" offset={112} />
                 </DataSyncProvider>
               </WalkthroughProvider>
             </LockProvider>

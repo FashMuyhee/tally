@@ -8,7 +8,11 @@ import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteTransaction } from '@/db/queries';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
-import { TransactionHero, TransactionMetaCard, TransactionDetailSkeleton } from '@/features/transaction/components';
+import {
+  TransactionHero,
+  TransactionMetaCard,
+  TransactionDetailSkeleton,
+} from '@/features/transaction/components';
 import { useGetTransactionById } from '@/features/transaction/hooks';
 
 export default function TransactionDetail() {
@@ -28,10 +32,12 @@ export default function TransactionDetail() {
 
   async function doDelete() {
     haptics.error();
+    setConfirmOpen(false);
     await deleteTransaction(authUser!.uid, tx!.id);
     bumpMutation();
     toast.success('Transaction removed successfully');
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/activity');
   }
 
   function handleEdit() {
@@ -41,14 +47,17 @@ export default function TransactionDetail() {
 
   const metaRows = [
     { label: 'Category', value: tx?.categoryName ?? 'Other' },
-    { label: 'Payment', value: 'Cash' },
     { label: 'Note', value: tx?.note ?? '—' },
     { label: 'Repeat', value: tx?.isRecurring ? (tx?.recurringPeriod ?? 'Yes') : 'No' },
   ];
 
   return (
     <Screen scroll padBottom={40}>
-      <ModalHeader dismissVariant="close" title="" right={{ icon: Pencil, onPress: handleEdit, accessibilityLabel: 'Edit transaction' }} />
+      <ModalHeader
+        dismissVariant="close"
+        title=""
+        right={{ icon: Pencil, onPress: handleEdit, accessibilityLabel: 'Edit transaction' }}
+      />
 
       <View className="px-5">
         <TransactionHero

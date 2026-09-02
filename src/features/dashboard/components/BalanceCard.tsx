@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { haptics } from '@/lib';
+import { haptics, useTheme } from '@/lib';
 import { EyeIcon as Eye, EyeOffIcon as EyeOff } from 'lucide-nativewind';
 import { useAppStore } from '@/stores';
 import { Money } from '@/components/ui';
@@ -23,8 +23,13 @@ export function BalanceCard({
 }: BalanceCardProps) {
   const hideBalances = useAppStore((s) => s.hideBalances);
   const setHideBalances = useAppStore((s) => s.setHideBalances);
+  const { isDark } = useTheme();
 
   const mask = '••••••';
+  // The card inverts against the app (dark surface in light mode, white in dark),
+  // and the dark: class variant does not reach the icon's colour, so the toggle
+  // was drawn white-on-white in dark mode and all but disappeared.
+  const eyeColor = isDark ? 'rgba(20,20,19,0.45)' : 'rgba(255,255,255,0.5)';
 
   function toggleHide() {
     haptics.tap();
@@ -53,13 +58,9 @@ export function BalanceCard({
             Total Balance
           </Text>
           {hideBalances ? (
-            <EyeOff
-              size={14}
-              className="text-white/40 ml-[6px] dark:text-gray-800"
-              strokeWidth={2}
-            />
+            <EyeOff size={15} color={eyeColor} strokeWidth={2.25} style={{ marginLeft: 6 }} />
           ) : (
-            <Eye size={14} className="text-white/40 ml-[6px] dark:text-gray-800" strokeWidth={2} />
+            <Eye size={15} color={eyeColor} strokeWidth={2.25} style={{ marginLeft: 6 }} />
           )}
         </Pressable>
         <Text className="text-[44px] font-geist-mono-bold text-white dark:text-black tracking-[-2px] mb-5">
