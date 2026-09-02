@@ -2,8 +2,8 @@ import { PencilIcon as Pencil, Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { CatChip } from '@/components/ui';
-import { cn, formatAmountShort, haptics } from '@/lib';
+import { CatChip, Money } from '@/components/ui';
+import { cn, haptics } from '@/lib';
 
 type Props = {
   icon: string;
@@ -56,7 +56,8 @@ export function CategoryListItem({
             {name}
           </Text>
           <Text className="text-[12px] font-geist text-text3">
-            {budget ? `${formatAmountShort(budget)}/mo` : 'No budget'} · {txCount} txn
+            {budget ? <Money value={budget} short /> : 'No budget'}
+            {budget ? '/mo' : ''} · {txCount} txn
             {txCount !== 1 ? 's' : ''}
             {isDefault ? ' · Default' : ''}
           </Text>

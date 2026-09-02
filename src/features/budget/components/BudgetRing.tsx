@@ -7,7 +7,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { formatAmountShort, useTheme } from '@/lib';
+import { useTheme } from '@/lib';
+import { Money } from '@/components/ui';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -76,10 +77,10 @@ export function BudgetRing({ pct, spent, total, color }: Props) {
       <View className="absolute inset-0 items-center justify-center">
         <Text className="text-[13px] font-geist text-text3 mb-1">Spent</Text>
         <Text className="text-[32px] font-geist-mono-bold text-text tracking-[-1.5px]">
-          {formatAmountShort(spent)}
+          <Money value={spent} short />
         </Text>
         <Text className="text-[13px] font-geist text-text3 mt-[2px]">
-          of {formatAmountShort(total)}
+          of <Money value={total} short />
         </Text>
       </View>
     </View>

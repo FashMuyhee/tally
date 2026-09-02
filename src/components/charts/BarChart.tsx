@@ -8,7 +8,8 @@ import Animated, {
   FadeIn,
   FadeOut,
 } from 'react-native-reanimated';
-import { formatAmountShort, useTheme } from '@/lib';
+import { useTheme } from '@/lib';
+import { Money } from '@/components/ui';
 
 export interface BarData {
   label: string;
@@ -114,7 +115,7 @@ function Tooltip({ label, value, symbol, x, chartWidth }: TooltipProps) {
         {label}
       </Text>
       <Text className="text-[13px] font-geist-mono-semibold text-bg text-center" numberOfLines={1}>
-        {formatAmountShort(value, symbol)}
+        <Money value={value} symbol={symbol} short />
       </Text>
       {/* Caret */}
       <View

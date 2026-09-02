@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CatChip } from '@/components/ui';
-import { cn, formatAmountShort } from '@/lib';
+import { CatChip, Money } from '@/components/ui';
+import { cn } from '@/lib';
 
 type Props = {
   icon: string;
@@ -47,7 +47,7 @@ export function CategoryRow({
         </View>
       </View>
       <Text className="text-[13px] font-geist-mono-semibold text-text ml-3">
-        {formatAmountShort(spent, symbol)}
+        <Money value={spent} symbol={symbol} short />
       </Text>
     </Pressable>
   );

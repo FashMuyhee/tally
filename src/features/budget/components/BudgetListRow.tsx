@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CatChip, Progress } from '@/components/ui';
-import { formatAmountShort, haptics, useTheme } from '@/lib';
+import { CatChip, Money, Progress } from '@/components/ui';
+import { haptics, useTheme } from '@/lib';
 import type { BudgetWithSpend } from '@/features/budget/hooks/useBudgetList';
 
 interface Props {
@@ -34,7 +34,7 @@ export function BudgetListRow({ budget: b, showBorder }: Props) {
         <View className="flex-1">
           <Text className="text-[14px] font-geist-semibold text-text">{b.categoryName}</Text>
           <Text className="text-[12px] font-geist text-text3">
-            {formatAmountShort(b.spent)} of {formatAmountShort(b.amount)}
+            <Money value={b.spent} short /> of <Money value={b.amount} short />
           </Text>
         </View>
         <Text

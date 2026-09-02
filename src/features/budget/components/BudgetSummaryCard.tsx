@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Card, Progress } from '@/components/ui';
-import { formatAmountShort, useTheme } from '@/lib';
+import { Card, Money, Progress } from '@/components/ui';
+import { useTheme } from '@/lib';
 
 interface Props {
   totalBudget: number;
@@ -20,12 +20,12 @@ export function BudgetSummaryCard({ totalBudget, totalSpent }: Props) {
           Overall
         </Text>
         <Text className="text-[12px] font-geist-mono text-text3">
-          {formatAmountShort(totalSpent)} of {formatAmountShort(totalBudget)}
+          <Money value={totalSpent} short /> of <Money value={totalBudget} short />
         </Text>
       </View>
       <Progress value={pct} color={pct > 0.9 ? tk.neg : tk.accent} height={8} />
       <Text className="text-[12px] font-geist text-text3 mt-2">
-        {Math.round(pct * 100)}% used · {formatAmountShort(totalBudget - totalSpent)} remaining
+        {Math.round(pct * 100)}% used · <Money value={totalBudget - totalSpent} short /> remaining
       </Text>
     </Card>
   );

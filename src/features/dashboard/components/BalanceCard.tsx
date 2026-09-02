@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { formatAmountShort, haptics } from '@/lib';
+import { haptics } from '@/lib';
 import { EyeIcon as Eye, EyeOffIcon as EyeOff } from 'lucide-nativewind';
 import { useAppStore } from '@/stores';
+import { Money } from '@/components/ui';
 
 interface BalanceCardProps {
   balance: number;
@@ -62,7 +63,7 @@ export function BalanceCard({
           )}
         </Pressable>
         <Text className="text-[44px] font-geist-mono-bold text-white dark:text-black tracking-[-2px] mb-5">
-          {hideBalances ? mask : `${currencySymbol}${balance.toLocaleString('en-NG')}`}
+          {hideBalances ? mask : <Money value={balance} symbol={currencySymbol} />}
         </Text>
         <View className="flex-row gap-5">
           {[
@@ -77,7 +78,7 @@ export function BalanceCard({
               <Text
                 className={`text-[14px] font-geist-mono-semibold ${item.color} tracking-[-0.5px]`}
               >
-                {hideBalances ? mask : formatAmountShort(item.amount, currencySymbol)}
+                {hideBalances ? mask : <Money value={item.amount} symbol={currencySymbol} short />}
               </Text>
             </View>
           ))}

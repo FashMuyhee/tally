@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { cn, formatAmount, formatTime, formatDate, haptics, TransactionType } from '@/lib';
+import { cn, formatTime, formatDate, haptics, TransactionType } from '@/lib';
 import { CatChip } from './CatChip';
+import { Money } from './Money';
 
 interface TxRowProps {
   id: string;
@@ -72,7 +73,7 @@ export function TxRow({
         className={`text-[15px] font-geist-mono-semibold ${isIncome ? 'text-pos' : 'text-text'} tracking-[-0.5px]`}
       >
         {prefix}
-        {formatAmount(amount)}
+        <Money value={amount} />
       </Text>
     </Pressable>
   );

@@ -12,6 +12,7 @@ import {
 } from '@/features/budget/components';
 import { useCreateBudget } from '@/features/budget/hooks';
 import { useTheme } from '@/lib';
+import { useAppStore } from '@/stores';
 
 const AMOUNT_PRESETS = [20_000, 40_000, 60_000, 80_000, 100_000];
 
@@ -39,6 +40,7 @@ export default function AddBudget() {
     year: 'numeric',
   });
   const numericAmount = parseFloat(amount) || 0;
+  const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
 
   if (loading) {
     return (
@@ -85,7 +87,9 @@ export default function AddBudget() {
         <View className="items-center py-5 gap-1">
           <Text className="text-[13px] font-geist text-text3 mt-2">{monthLabel}</Text>
           <View className="flex-row items-end mt-1">
-            <Text className="text-[28px] font-geist-mono text-text2 leading-[68px] mb-1">₦</Text>
+            <Text className="text-[28px] font-geist-mono text-text2 leading-[68px] mb-1">
+              {symbol}
+            </Text>
             <TextInput
               value={amount}
               onChangeText={setAmount}

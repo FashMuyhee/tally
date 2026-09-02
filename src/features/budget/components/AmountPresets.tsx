@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { formatAmountShort, haptics } from '@/lib';
+import { haptics } from '@/lib';
+import { Money } from '@/components/ui';
 
 interface Props {
   presets: number[];
@@ -31,7 +32,7 @@ export function AmountPresets({ presets, current, onSelect }: Props) {
                 active ? 'text-bg' : 'text-text2'
               }`}
             >
-              {formatAmountShort(p)}
+              <Money value={p} short />
             </Text>
           </Pressable>
         );

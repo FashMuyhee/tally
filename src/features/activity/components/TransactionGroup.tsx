@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { formatDate, useTheme, TransactionType } from '@/lib';
-import { Card, TxRow } from '@/components/ui';
+import { Card, Money, TxRow } from '@/components/ui';
 import { TransactionWithCategory } from '@/db/queries';
 
 interface TransactionGroupProps {
@@ -33,8 +33,7 @@ export function TransactionGroup({
         </Text>
         {dayTotal > 0 && (
           <Text className="text-[13px] font-geist-mono-semibold text-text3">
-            -{currencySymbol}
-            {dayTotal.toLocaleString('en-NG')}
+            <Money value={-dayTotal} symbol={currencySymbol} />
           </Text>
         )}
       </View>

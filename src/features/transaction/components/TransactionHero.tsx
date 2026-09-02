@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CatChip } from '@/components/ui';
-import { formatAmount, formatDate, formatTime, TransactionType } from '@/lib';
+import { formatDate, formatTime, TransactionType } from '@/lib';
 import { Link } from 'expo-router';
+import { Money } from '@/components/ui';
 
 type Props = {
   icon: string;
@@ -39,7 +40,7 @@ export function TransactionHero({
       <Text className="text-[22px] font-geist-bold text-text tracking-[-0.5px]">{merchant}</Text>
       <Text className={`text-[52px] font-geist-mono-bold tracking-[-2.4px] ${amountClass}`}>
         {prefix}
-        {formatAmount(amount)}
+        <Money value={amount} />
       </Text>
       <Text className="text-[14px] font-geist text-text3">
         {formatDate(date)} {time ? `at ${formatTime(time)}` : ''}

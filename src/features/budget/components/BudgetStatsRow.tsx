@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Card } from '@/components/ui';
-import { formatAmountShort } from '@/lib';
+import { Card, Money } from '@/components/ui';
 
 type Props = {
   dailyAvg: number;
@@ -11,13 +10,13 @@ type Props = {
 
 export function BudgetStatsRow({ dailyAvg, remaining, forecast }: Props) {
   const stats = [
-    { label: 'Daily avg', value: formatAmountShort(dailyAvg) },
+    { label: 'Daily avg', value: <Money value={dailyAvg} short /> },
     {
       label: 'Left',
-      value: formatAmountShort(remaining),
+      value: <Money value={remaining} short />,
       color: remaining > 0 ? 'text-pos' : 'text-neg',
     },
-    { label: 'Forecast', value: formatAmountShort(forecast) },
+    { label: 'Forecast', value: <Money value={forecast} short /> },
   ];
 
   return (

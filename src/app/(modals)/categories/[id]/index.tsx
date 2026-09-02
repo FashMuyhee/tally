@@ -2,14 +2,14 @@ import { router } from 'expo-router';
 import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { Card, CatChip, ModalHeader } from '@/components/ui';
+import { Card, CatChip, ModalHeader, Money } from '@/components/ui';
 import { Screen } from '@/components/layout';
 import { CategoryTxEmptyState } from '@/features/categories/components';
 import { useCategoryDetail } from '@/features/categories/hooks';
 import { TxFilterBar } from '@/features/shared/components';
 import { TransactionGroup } from '@/features/activity/components';
 import { BarChart } from '@/components/charts';
-import { formatAmountShort, useTheme } from '@/lib';
+import { useTheme } from '@/lib';
 import { AddTrxnFab } from '@/features/transaction/components';
 
 export default function CategoryDetail() {
@@ -70,8 +70,8 @@ export default function CategoryDetail() {
           <Card padding={0}>
             <View className="flex-row">
               {[
-                { label: 'Total spent', value: formatAmountShort(totalSpent) },
-                { label: 'Avg / month', value: formatAmountShort(avgMonthly) },
+                { label: 'Total spent', value: <Money value={totalSpent} short /> },
+                { label: 'Avg / month', value: <Money value={avgMonthly} short /> },
                 { label: 'Transactions', value: String(txCount) },
               ].map((stat, i, arr) => (
                 <View

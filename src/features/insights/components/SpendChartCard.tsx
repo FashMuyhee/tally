@@ -2,9 +2,8 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { TrendingDownIcon as TrendingDown, TrendingUpIcon as TrendingUp } from 'lucide-nativewind';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Card } from '@/components/ui';
+import { Card, Money } from '@/components/ui';
 import { BarChart } from '@/components/charts';
-import { formatAmountShort } from '@/lib';
 import { useAppStore } from '@/stores';
 
 type BarDatum = { label: string; value: number; active?: boolean };
@@ -45,7 +44,7 @@ export function SpendChartCard({
         </Text>
         <View className="flex-row items-center gap-[10px] mb-1">
           <Text className="text-[36px] font-geist-mono-bold text-text tracking-[-2px]">
-            {hideBalances ? MASK : formatAmountShort(spent, symbol)}
+            {hideBalances ? MASK : <Money value={spent} symbol={symbol} short />}
           </Text>
           {!hideBalances && pctChange !== null && (
             <View
@@ -66,7 +65,8 @@ export function SpendChartCard({
         </View>
         {showComparison && (
           <Text className="text-[12px] font-geist text-text3">
-            vs {hideBalances ? MASK : formatAmountShort(lastPeriodSpent, symbol)} {prevPeriodLabel}
+            vs {hideBalances ? MASK : <Money value={lastPeriodSpent} symbol={symbol} short />}{' '}
+            {prevPeriodLabel}
           </Text>
         )}
         {/* BarChart reserves its own space for the tooltip bubble, so no margin here. */}

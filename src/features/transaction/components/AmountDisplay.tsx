@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { TransactionType } from '@/lib';
+import { useAppStore } from '@/stores';
 
 type Props = {
   expression: string;
@@ -16,6 +17,7 @@ type Props = {
  */
 export function AmountDisplay({ expression, displayAmount, transactionType }: Props) {
   const isIncome = transactionType === TransactionType.Income;
+  const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
 
   return (
     <View className="items-center py-5">
@@ -29,7 +31,7 @@ export function AmountDisplay({ expression, displayAmount, transactionType }: Pr
         <Text
           className={`text-[28px] font-geist-mono leading-[66px] mb-2 ${isIncome ? 'text-pos' : 'text-neg'}`}
         >
-          ₦
+          {symbol}
         </Text>
         <Text
           className={`text-[60px] font-geist-mono-bold tracking-[-3px] leading-[68px] ${isIncome ? 'text-pos' : 'text-neg'}`}

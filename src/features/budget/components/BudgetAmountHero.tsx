@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { CatChip } from '@/components/ui';
-import { formatAmountShort } from '@/lib';
+import { CatChip, Money } from '@/components/ui';
 
 interface Props {
   /** Amount as a number (display-only mode) */
@@ -43,11 +42,11 @@ export function BudgetAmountHero({
         Monthly Budget
       </Text>
       <Text className="text-[56px] font-geist-mono-bold text-text tracking-[-3px] leading-[64px]">
-        {formatAmountShort(amount)}
+        <Money value={amount} short />
       </Text>
       {showDailyAvg && (
         <Text className="text-[13px] font-geist-mono text-text3 mt-1">
-          ≈ {formatAmountShort(dailyAvg)} per day
+          ≈ <Money value={dailyAvg} short /> per day
         </Text>
       )}
     </View>
