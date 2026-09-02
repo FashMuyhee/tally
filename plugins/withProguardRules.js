@@ -44,14 +44,8 @@ ${MARKER}
 ##── react-native-keyboard-controller ────────────────────────────────────────
 -keep class com.zoontek.rnkeyboardcontroller.** { *; }
 
-##── expo-sqlite ──────────────────────────────────────────────────────────────
--keep class expo.modules.sqlite.** { *; }
-
 ##── expo-secure-store ────────────────────────────────────────────────────────
 -keep class expo.modules.securestore.** { *; }
-
-##── expo-file-system ─────────────────────────────────────────────────────────
--keep class expo.modules.filesystem.** { *; }
 
 ##── expo-haptics ─────────────────────────────────────────────────────────────
 -keep class expo.modules.haptics.** { *; }

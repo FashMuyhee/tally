@@ -70,7 +70,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   {
     id: 'profile-settings',
     title: 'Your Preferences',
-    description: 'Manage your profile, currency, appearance, privacy settings, and data backup.',
+    description: 'Manage your profile, currency, appearance, and privacy settings.',
     emoji: '⚙️',
     spotlight: { top: 0.08, left: 0.04, width: 0.92, height: 0.68, radius: 20 },
     tooltipPosition: 'bottom',

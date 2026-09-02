@@ -80,7 +80,6 @@ react@19.2.0  (was 19.1.0, updated by user)
 react-native@0.83.6  (was 0.81.5, updated by user)
 react-native-reanimated@4.2.1
 react-native-gesture-handler@2.30.x
-expo-sqlite@55.0.15
 nativewind@5.0.0-preview.3
 expo-splash-screen@55.0.19  (updated by user to SDK 55 bundled version)
 ```
@@ -115,14 +114,14 @@ Complete Expo SDK 55 app built from scratch in one session.
 
 - **Config:** `metro.config.js`, `babel.config.js`, `postcss.config.js`, `global.css`, `tsconfig.json`, `app.json`
 - **Design system:** `src/lib/tokens.ts` (LIGHT/DARK tokens + SAMPLE data), `src/lib/theme.tsx` (ThemeProvider + useTheme), `src/lib/format.ts`
-- **DB layer:** Drizzle ORM schema, DDL init, seed with Tobi's sample data
+- **DB layer:** Firestore document schema, per-user collection refs, default-category seed
 - **State:** Zustand store
 - **36 source files** across components, screens, DB queries
 
 #### Key decisions made
 
 - Used `useFonts` with local `require()` TTF paths instead of `@expo-google-fonts` hook — avoids async font loading race
-- Amounts stored as full units (not kobo) in SQLite `REAL` — simpler display layer
+- Amounts stored as full units (not kobo) as Firestore numbers — simpler display layer
 - No `StyleSheet.create()` anywhere — inline style objects only (NativeWind classes where possible)
 - TabBar built as a fully custom floating component; default Expo Router tab bar hidden via `tabBar={() => <TabBar />}`
 - Progress ring on Budget Detail is pure SVG `<Circle>` with `strokeDasharray` — no library needed

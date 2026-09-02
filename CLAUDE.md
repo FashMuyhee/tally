@@ -18,13 +18,13 @@
 | Animations   | react-native-reanimated           | `4.2.1`                          |
 | Worklets     | react-native-worklets             | `^0.7.4`                         |
 | Gestures     | react-native-gesture-handler      | `~2.30.0`                        |
-| Local DB     | expo-sqlite + drizzle-orm         | `~55.0.15` / `^0.45.2`           |
+| Database     | Firestore (@react-native-firebase)| `^24.0.0`                        |
+| Auth         | @react-native-firebase/auth       | `^24.0.0`                        |
 | State        | Zustand                           | `^5.0.12`                        |
 | Charts       | victory-native + react-native-svg | `^41.20.2` / `15.15.3`           |
 | Icons        | lucide-react-native               | `^1.12.0`                        |
 | Dates        | date-fns                          | `^4.1.0`                         |
 | Lists        | @shopify/flash-list               | `2.0.2`                          |
-| File system  | expo-file-system                  | `~55.0.17`                       |
 | Haptics      | expo-haptics                      | `~55.0.14`                       |
 | Safe area    | react-native-safe-area-context    | `~5.6.2`                         |
 
@@ -32,10 +32,9 @@
 
 - **New Architecture is mandatory** — never add `newArchEnabled: false`
 - **`lightningcss` pinned to `1.28.2`** in `overrides` — do not change; higher 1.x builds break NativeWind's metro transform
-- **`react-native-screens` pinned to `~4.10.0`** — 4.23.x has a Fabric `SearchBarNativeComponent` bug that breaks the Metro bundler
+- **`react-native-screens` pinned to `~4.23.0`** — keep it pinned; Fabric `SearchBarNativeComponent` regressions in this line have broken the Metro bundler before
 - **No Babel Reanimated plugin** — `babel-preset-expo` handles it automatically; adding it manually causes "duplicate plugin" errors
 - **`main` in package.json must be `expo-router/entry`** — not `index.ts`
-- **Never import from `expo-file-system/legacy`** — use the new default export only
 
 ---
 
@@ -85,9 +84,9 @@ tally/
 │   │   ├── layout/      # Screen, TabBar, TabItem, StyledSafeAreaView
 │   │   └── icons/       # TallyIcon ("t." logomark)
 │   ├── db/
-│   │   ├── schema.ts    # Drizzle SQLite schema
-│   │   ├── client.ts    # DB init (DDL) + drizzle client
-│   │   ├── seed.ts      # First-launch seed data
+│   │   ├── schema.ts    # Firestore document interfaces (*Doc types)
+│   │   ├── client.ts    # Firestore handle + collection ref helpers
+│   │   ├── seed.ts      # Default categories for a new account
 │   │   └── queries/     # transactions.ts, categories.ts, budgets.ts, users.ts
 │   ├── lib/
 │   │   ├── tokens.ts    # LIGHT/DARK color tokens + SAMPLE data
@@ -152,13 +151,24 @@ Defined in `CAT_COLORS` and `CAT_SOFT_COLORS` in `tokens.ts`:
 ### Currency
 
 - Default: NGN `₦`
-- All amounts stored in **full units** (not kobo) as `REAL` in SQLite
+- All amounts stored in **full units** (not kobo) as Firestore numbers
 - Display: Geist Mono, `letterSpacing: -2`, `fontVariantNumeric: 'tabular-nums'`
 - Short format: `₦248.5k`, `₦1.2M` via `formatAmountShort()`
 
 ---
 
-## Database Schema (`src/db/schema.ts`)
+## Firestore Schema (`src/db/schema.ts`)
+
+All data is namespaced per account under `users/{uid}`:
+
+```
+users/{uid}                    — UserDoc
+users/{uid}/categories/{id}    — CategoryDoc
+users/{uid}/transactions/{id}  — TransactionDoc
+users/{uid}/budgets/{id}       — BudgetDoc
+```
+
+Document fields:
 
 ```
 users         — id, name, currency, currencySymbol, theme, syncProvider, syncEnabled, onboardingComplete
@@ -167,7 +177,14 @@ transactions  — id, type, amount, categoryId, merchant, note, date, time, isRe
 budgets       — id, categoryId, month ("2025-04"), amount, alertThreshold, rollOver
 ```
 
-DB is initialised in `src/db/client.ts` via raw SQL `execAsync` (DDL). Seed data runs on first launch from `src/db/seed.ts` using the `SAMPLE` object in `tokens.ts`.
+`src/db/client.ts` exposes the Firestore handle and the per-user collection
+refs. `src/components/sync/DataSyncProvider.tsx` opens `onSnapshot` listeners
+for all three collections and pushes results into `useDataStore`; screens read
+from that store and never query Firestore directly on render. Default
+categories are seeded for a new account from `src/db/seed.ts`.
+
+> Firestore's offline persistence is the local cache — there is no SQLite, no
+> drizzle, and no file-based backup/restore in this app.
 
 ---
 
