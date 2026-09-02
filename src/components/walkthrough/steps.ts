@@ -13,6 +13,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'dashboard-balance',
+    targetId: 'balance-card',
     title: 'Your Balance at a Glance',
     description: 'This card shows your total balance, income, spending, and savings — all at once.',
     emoji: '💰',
@@ -22,6 +23,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'dashboard-budget',
+    targetId: 'budget-card',
     title: 'Budget Progress',
     description: "Track how much of your monthly budget you've used and what's still available.",
     emoji: '📊',
@@ -31,6 +33,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'dashboard-categories',
+    targetId: 'top-categories',
     title: 'Top Spending Categories',
     description:
       'See where your money is going, broken down by the categories you care about most.',
@@ -41,6 +44,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'activity-list',
+    targetId: 'activity-list',
     title: 'All Your Transactions',
     description: 'Every expense and income entry lives here, grouped by date so nothing gets lost.',
     emoji: '🧾',
@@ -50,6 +54,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'activity-filter',
+    targetId: 'activity-filters',
     title: 'Filter by Type',
     description: 'Switch between All, Expenses, and Income to zero in on exactly what you need.',
     emoji: '🔍',
@@ -59,6 +64,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'insights-chart',
+    targetId: 'insights-chart',
     title: 'Visual Spending Insights',
     description:
       'Charts and breakdowns show your spending patterns over weeks, months, or the full year.',
@@ -69,6 +75,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'profile-settings',
+    targetId: 'profile-settings',
     title: 'Your Preferences',
     description: 'Manage your profile, currency, appearance, and privacy settings.',
     emoji: '⚙️',
@@ -78,6 +85,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   },
   {
     id: 'fab',
+    targetId: 'tab-fab',
     title: 'Add a Transaction',
     description: 'Tap the + button any time to quickly log an expense or income entry.',
     emoji: '➕',

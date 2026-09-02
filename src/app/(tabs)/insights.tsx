@@ -12,6 +12,7 @@ import {
 import { useInsightsData } from '@/features/insights/hooks';
 import { DateRangeSheet } from '@/features/shared/components';
 import type { CustomDateRange } from '@/features/shared/hooks/useTransactionFilter';
+import { WalkthroughTarget } from '@/components/walkthrough';
 
 export default function Insights() {
   const [activePeriod, setActivePeriod] = useState<Period>('Month');
@@ -59,14 +60,16 @@ export default function Insights() {
             <InsightsSkeleton />
           ) : (
             <>
-              <SpendChartCard
-                spent={spent}
-                lastPeriodSpent={lastPeriodSpent}
-                symbol={symbol}
-                data={barData}
-                periodLabel={periodLabel}
-                prevPeriodLabel={prevPeriodLabel}
-              />
+              <WalkthroughTarget id="insights-chart">
+                <SpendChartCard
+                  spent={spent}
+                  lastPeriodSpent={lastPeriodSpent}
+                  symbol={symbol}
+                  data={barData}
+                  periodLabel={periodLabel}
+                  prevPeriodLabel={prevPeriodLabel}
+                />
+              </WalkthroughTarget>
 
               {catSegments.length > 0 && <CategoryBreakdownCard segments={catSegments} />}
 

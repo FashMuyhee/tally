@@ -1,3 +1,4 @@
 export { WalkthroughProvider, useWalkthrough } from './WalkthroughProvider';
 export { WalkthroughOverlay } from './WalkthroughOverlay';
-export type { WalkthroughStep, SpotlightRegion } from './types';
+export { WalkthroughTarget } from './WalkthroughTarget';
+export type { WalkthroughStep, SpotlightRegion, TargetRect } from './types';

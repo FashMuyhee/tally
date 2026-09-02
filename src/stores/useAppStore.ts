@@ -61,8 +61,15 @@ interface AppStore {
   lastMutationAt: number;
   bumpMutation: () => void;
 
-  walkthroughSeen: boolean;
-  setWalkthroughSeen: (seen: boolean) => void;
+  /**
+   * UIDs that have finished (or skipped) the walkthrough. Keyed per account so a
+   * second account created on the same device still gets the tour, and so signing
+   * out never replays it for the account that already saw it.
+   */
+  walkthroughSeenUids: string[];
+  markWalkthroughSeen: (uid: string) => void;
+  /** Clears the "seen" mark so the tour replays — used by Profile → Replay tour. */
+  replayWalkthrough: (uid: string) => void;
 
   appLockEnabled: boolean;
   setAppLockEnabled: (enabled: boolean) => void;
@@ -104,8 +111,15 @@ export const useAppStore = create<AppStore>()(
       lastMutationAt: 0,
       bumpMutation: () => set({ lastMutationAt: Date.now() }),
 
-      walkthroughSeen: false,
-      setWalkthroughSeen: (walkthroughSeen) => set({ walkthroughSeen }),
+      walkthroughSeenUids: [],
+      markWalkthroughSeen: (uid) =>
+        set((s) =>
+          s.walkthroughSeenUids.includes(uid)
+            ? s
+            : { walkthroughSeenUids: [...s.walkthroughSeenUids, uid] },
+        ),
+      replayWalkthrough: (uid) =>
+        set((s) => ({ walkthroughSeenUids: s.walkthroughSeenUids.filter((u) => u !== uid) })),
 
       appLockEnabled: false,
       setAppLockEnabled: (appLockEnabled) => set({ appLockEnabled }),
@@ -116,12 +130,26 @@ export const useAppStore = create<AppStore>()(
     {
       name: 'tally_preferences',
       storage: secureStorage,
+      version: 1,
+      // v0 stored a single device-wide `walkthroughSeen` boolean. Carry a `true`
+      // over to the persisted account so an existing user is not shown the tour
+      // again, then let the per-uid list take over.
+      migrate: (persisted: any, version) => {
+        if (version === 0 && persisted) {
+          const { walkthroughSeen, ...rest } = persisted;
+          return {
+            ...rest,
+            walkthroughSeenUids: walkthroughSeen && rest.user?.uid ? [rest.user.uid] : [],
+          };
+        }
+        return persisted;
+      },
       partialize: (state) => ({
         user: state.user,
         theme: state.theme,
         hapticsEnabled: state.hapticsEnabled,
         hideBalances: state.hideBalances,
-        walkthroughSeen: state.walkthroughSeen,
+        walkthroughSeenUids: state.walkthroughSeenUids,
         appLockEnabled: state.appLockEnabled,
         verificationSkippedAt: state.verificationSkippedAt,
       }),

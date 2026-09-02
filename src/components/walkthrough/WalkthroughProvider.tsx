@@ -3,6 +3,16 @@ import { router } from 'expo-router';
 import { useAppStore } from '@/stores';
 import { WALKTHROUGH_STEPS } from './steps';
 import { WalkthroughOverlay } from './WalkthroughOverlay';
+import { WalkthroughRegistryContext, measureTarget, type TargetRef } from './registry';
+import type { TargetRect } from './types';
+
+/** Lets the tabs layout mount before the first spotlight is measured. */
+const START_DELAY_MS = 600;
+/** Pause after a route change so the next step lands on the screen it describes. */
+const ROUTE_SETTLE_MS = 350;
+/** A freshly navigated screen may not have laid out yet — retry the measure. */
+const MEASURE_RETRY_MS = 180;
+const MEASURE_ATTEMPTS = 4;
 
 interface WalkthroughContextValue {
   isActive: boolean;
@@ -24,65 +34,126 @@ interface Props {
 
 export function WalkthroughProvider({ children }: Props) {
   const user = useAppStore((s) => s.user);
-  const walkthroughSeen = useAppStore((s) => s.walkthroughSeen);
-  const setWalkthroughSeen = useAppStore((s) => s.setWalkthroughSeen);
+  const seenUids = useAppStore((s) => s.walkthroughSeenUids);
+  const markWalkthroughSeen = useAppStore((s) => s.markWalkthroughSeen);
 
-  const [isActive, setIsActive] = useState(false);
+  const [activeUid, setActiveUid] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  // Prevent double-trigger when user & prefs hydrate at slightly different times
-  const startedRef = useRef(false);
+  const [spotlightRect, setSpotlightRect] = useState<TargetRect | null>(null);
+  const isActive = activeUid !== null;
 
+  const targets = useRef(new Map<string, TargetRef>()).current;
+
+  const register = useCallback(
+    (id: string, ref: TargetRef) => {
+      targets.set(id, ref);
+    },
+    [targets],
+  );
+  const unregister = useCallback(
+    (id: string) => {
+      targets.delete(id);
+    },
+    [targets],
+  );
+  const registry = useRef({ register, unregister }).current;
+
+  const uid = user?.uid ?? null;
+  const pending = !!uid && !!user?.onboardingComplete && !seenUids.includes(uid);
+
+  // Re-arms itself whenever a dependency changes rather than latching on a ref.
+  // The previous version cleared its timer on any re-run and refused to schedule
+  // another, so a profile write landing inside the delay — which is exactly what
+  // happens at the end of registration — cancelled the tour for good, and only a
+  // later sign-in (which mounts this provider with the profile already complete)
+  // brought it back.
   useEffect(() => {
-    if (!startedRef.current && user?.onboardingComplete && !walkthroughSeen) {
-      startedRef.current = true;
-      // Small delay so the tabs layout has mounted
-      const t = setTimeout(() => setIsActive(true), 600);
-      return () => clearTimeout(t);
-    }
-  }, [user?.onboardingComplete, walkthroughSeen]);
+    if (!pending || isActive) return;
+    const t = setTimeout(() => {
+      setCurrentIndex(0);
+      setActiveUid(uid);
+    }, START_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [pending, isActive, uid]);
 
-  const navigateForStep = useCallback((index: number) => {
-    const step = WALKTHROUGH_STEPS[index];
-    if (step.tab) {
-      router.push(step.tab as never);
+  // Measure the active step's target. Spotlight regions used to be hardcoded
+  // screen fractions, so every cutout sat roughly one section away from the card
+  // it was describing; measuring the registered view keeps it on the real
+  // element at any screen size.
+  useEffect(() => {
+    if (!isActive) return;
+    const step = WALKTHROUGH_STEPS[currentIndex];
+    if (!step?.targetId) {
+      setSpotlightRect(null);
+      return;
     }
-  }, []);
+
+    let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function attempt() {
+      const rect = await measureTarget(targets.get(step.targetId!));
+      if (cancelled) return;
+      if (rect) {
+        setSpotlightRect(rect);
+        return;
+      }
+      if (++attempts < MEASURE_ATTEMPTS) timer = setTimeout(attempt, MEASURE_RETRY_MS);
+      else setSpotlightRect(null);
+    }
+
+    setSpotlightRect(null);
+    attempt();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isActive, currentIndex, targets]);
+
+  const finish = useCallback(() => {
+    if (activeUid) markWalkthroughSeen(activeUid);
+    setActiveUid(null);
+    setCurrentIndex(0);
+    setSpotlightRect(null);
+  }, [activeUid, markWalkthroughSeen]);
 
   const advance = useCallback(() => {
     const nextIndex = currentIndex + 1;
     if (nextIndex >= WALKTHROUGH_STEPS.length) {
-      setIsActive(false);
-      setWalkthroughSeen(true);
+      finish();
       return;
     }
     const nextStep = WALKTHROUGH_STEPS[nextIndex];
     if (nextStep.tab) {
-      // Navigate first, then reveal step after brief pause for route transition
-      router.push(nextStep.tab as never);
-      setTimeout(() => setCurrentIndex(nextIndex), 350);
+      router.navigate(nextStep.tab as never);
+      setTimeout(() => setCurrentIndex(nextIndex), ROUTE_SETTLE_MS);
     } else {
       setCurrentIndex(nextIndex);
     }
-  }, [currentIndex, setWalkthroughSeen]);
+  }, [currentIndex, finish]);
 
-  const skip = useCallback(() => {
-    setIsActive(false);
-    setWalkthroughSeen(true);
-  }, [setWalkthroughSeen]);
-
-  // Navigate to the first step's tab when walkthrough activates
+  // Send the user to the first step's tab once the tour actually starts.
   useEffect(() => {
-    if (isActive && currentIndex === 0) {
-      navigateForStep(0);
-    }
+    if (!isActive) return;
+    const firstTab = WALKTHROUGH_STEPS[0].tab;
+    if (firstTab) router.navigate(firstTab as never);
   }, [isActive]);
 
   return (
-    <WalkthroughContext.Provider value={{ isActive, currentIndex }}>
-      {children}
-      {isActive && (
-        <WalkthroughOverlay currentIndex={currentIndex} onNext={advance} onSkip={skip} />
-      )}
-    </WalkthroughContext.Provider>
+    <WalkthroughRegistryContext.Provider value={registry}>
+      <WalkthroughContext.Provider value={{ isActive, currentIndex }}>
+        {children}
+        {isActive && (
+          <WalkthroughOverlay
+            currentIndex={currentIndex}
+            rect={spotlightRect}
+            onNext={advance}
+            onSkip={finish}
+          />
+        )}
+      </WalkthroughContext.Provider>
+    </WalkthroughRegistryContext.Provider>
   );
 }

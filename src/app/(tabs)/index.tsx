@@ -12,6 +12,7 @@ import {
 import { useDashboardData } from '@/features/dashboard/hooks';
 import { useAvatar } from '@/features/profile/hooks';
 import { getGreeting, haptics } from '@/lib';
+import { WalkthroughTarget } from '@/components/walkthrough';
 
 export default function Dashboard() {
   const {
@@ -52,22 +53,28 @@ export default function Dashboard() {
           <DashboardSkeleton />
         ) : (
           <View className="px-4 gap-4">
-            <BalanceCard
-              balance={totalBalance}
-              income={totalIncome}
-              spent={totalSpent}
-              saved={saved}
-              currencySymbol={symbol}
-            />
+            <WalkthroughTarget id="balance-card">
+              <BalanceCard
+                balance={totalBalance}
+                income={totalIncome}
+                spent={totalSpent}
+                saved={saved}
+                currencySymbol={symbol}
+              />
+            </WalkthroughTarget>
 
-            <BudgetProgressCard
-              budgetRemaining={budgetRemaining}
-              totalBudget={totalBudget}
-              budgetUsed={budgetUsed}
-              symbol={symbol}
-            />
+            <WalkthroughTarget id="budget-card">
+              <BudgetProgressCard
+                budgetRemaining={budgetRemaining}
+                totalBudget={totalBudget}
+                budgetUsed={budgetUsed}
+                symbol={symbol}
+              />
+            </WalkthroughTarget>
 
-            <TopCategoriesCard categories={topCategories} symbol={symbol} />
+            <WalkthroughTarget id="top-categories">
+              <TopCategoriesCard categories={topCategories} symbol={symbol} />
+            </WalkthroughTarget>
 
             <RecentActivityCard transactions={recentTxs} />
           </View>

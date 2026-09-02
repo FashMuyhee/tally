@@ -1,5 +1,12 @@
-import React, { useEffect, useCallback } from 'react';
-import { Pressable, Text, View, useWindowDimensions, Platform } from 'react-native';
+import React, { useEffect, useCallback, useState } from 'react';
+import {
+  LayoutChangeEvent,
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+  Platform,
+} from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -7,17 +14,25 @@ import Animated, {
   useSharedValue,
   withTiming,
   Easing,
-  runOnJS,
 } from 'react-native-reanimated';
 import { useTheme } from '@/lib';
 import { WALKTHROUGH_STEPS } from './steps';
-import type { WalkthroughStep } from './types';
+import type { TargetRect, WalkthroughStep } from './types';
 
 const ANIM_DURATION = 320;
 const OVERLAY_ALPHA = 0.78;
+/** Breathing room between the highlighted element and the cutout edge. */
+const SPOTLIGHT_PAD = 8;
+/** Gap between the cutout and the tooltip card. */
+const CARD_GAP = 16;
+/** Keeps the card clear of the status bar and the home indicator. */
+const EDGE_MARGIN = 56;
+const FALLBACK_CARD_HEIGHT = 200;
 
 interface Props {
   currentIndex: number;
+  /** Measured rect of the step's target, or null to use the static fallback. */
+  rect: TargetRect | null;
   onNext: () => void;
   onSkip: () => void;
 }
@@ -25,43 +40,26 @@ interface Props {
 // ─── Spotlight overlay ────────────────────────────────────────────────────────
 
 function SpotlightOverlay({
-  step,
-  screenW,
-  screenH,
+  rect,
+  radius,
   overlayColor,
 }: {
-  step: WalkthroughStep;
-  screenW: number;
-  screenH: number;
+  rect: TargetRect;
+  radius: number;
   overlayColor: string;
 }) {
-  const { spotlight } = step;
-
-  const svTop = useSharedValue(0);
-  const svLeft = useSharedValue(0);
-  const svWidth = useSharedValue(screenW);
-  const svHeight = useSharedValue(screenH);
+  const svTop = useSharedValue(rect.y);
+  const svLeft = useSharedValue(rect.x);
+  const svWidth = useSharedValue(rect.width);
+  const svHeight = useSharedValue(rect.height);
 
   const animate = useCallback(() => {
-    if (!spotlight) return;
-    const t = spotlight.top * screenH;
-    const l = spotlight.left * screenW;
-    const w = spotlight.width * screenW;
-    const h = spotlight.height * screenH;
     const cfg = { duration: ANIM_DURATION, easing: Easing.out(Easing.cubic) };
-    svTop.value = withTiming(t, cfg);
-    svLeft.value = withTiming(l, cfg);
-    svWidth.value = withTiming(w, cfg);
-    svHeight.value = withTiming(h, cfg);
-  }, [spotlight, screenW, screenH]);
-
-  useEffect(() => {
-    if (!spotlight) return;
-    svTop.value = spotlight.top * screenH;
-    svLeft.value = spotlight.left * screenW;
-    svWidth.value = spotlight.width * screenW;
-    svHeight.value = spotlight.height * screenH;
-  }, []);
+    svTop.value = withTiming(rect.y, cfg);
+    svLeft.value = withTiming(rect.x, cfg);
+    svWidth.value = withTiming(rect.width, cfg);
+    svHeight.value = withTiming(rect.height, cfg);
+  }, [rect.x, rect.y, rect.width, rect.height, svTop, svLeft, svWidth, svHeight]);
 
   useEffect(() => {
     animate();
@@ -72,7 +70,7 @@ function SpotlightOverlay({
     top: 0,
     left: 0,
     right: 0,
-    height: svTop.value,
+    height: Math.max(svTop.value, 0),
     backgroundColor: overlayColor,
   }));
 
@@ -80,7 +78,7 @@ function SpotlightOverlay({
     position: 'absolute',
     top: svTop.value,
     left: 0,
-    width: svLeft.value,
+    width: Math.max(svLeft.value, 0),
     height: svHeight.value,
     backgroundColor: overlayColor,
   }));
@@ -105,15 +103,13 @@ function SpotlightOverlay({
 
   const ringStyle = useAnimatedStyle(() => ({
     position: 'absolute',
-    top: svTop.value - 4,
-    left: svLeft.value - 4,
-    width: svWidth.value + 8,
-    height: svHeight.value + 8,
-    borderRadius: (step.spotlight?.radius ?? 16) + 4,
+    top: svTop.value - 2,
+    left: svLeft.value - 2,
+    width: svWidth.value + 4,
+    height: svHeight.value + 4,
+    borderRadius: radius + 2,
     borderWidth: 2,
   }));
-
-  if (!spotlight) return null;
 
   return (
     <>
@@ -133,16 +129,18 @@ function TooltipCard({
   step,
   index,
   total,
-  screenW,
-  screenH,
+  top,
+  width,
+  onLayout,
   onNext,
   onSkip,
 }: {
   step: WalkthroughStep;
   index: number;
   total: number;
-  screenW: number;
-  screenH: number;
+  top: number;
+  width: number;
+  onLayout: (e: LayoutChangeEvent) => void;
   onNext: () => void;
   onSkip: () => void;
 }) {
@@ -150,59 +148,20 @@ function TooltipCard({
   const isLast = index === total - 1;
   const isFirst = index === 0;
 
-  const cardPadV = 20;
-  const cardPadH = 20;
-  const cardW = screenW - 32;
-
-  function getCardPosition() {
-    if (step.tooltipPosition === 'center' || !step.spotlight) {
-      return {
-        position: 'absolute' as const,
-        alignSelf: 'center' as const,
-        top: screenH * 0.32,
-        left: 16,
-        width: cardW,
-      };
-    }
-    const spotBottom = (step.spotlight.top + step.spotlight.height) * screenH;
-    const spotTop = step.spotlight.top * screenH;
-
-    if (step.tooltipPosition === 'bottom') {
-      // Place card below spotlight, above tab bar
-      return {
-        position: 'absolute' as const,
-        top: Math.min(spotBottom + 20, screenH * 0.68),
-        left: 16,
-        width: cardW,
-      };
-    } else {
-      // Place card above spotlight
-      return {
-        position: 'absolute' as const,
-        bottom: screenH - spotTop + 16,
-        left: 16,
-        width: cardW,
-      };
-    }
-  }
-
-  const cardPos = getCardPosition();
-
   return (
     <Animated.View
       key={step.id}
+      onLayout={onLayout}
       entering={FadeIn.duration(260).delay(80)}
       exiting={FadeOut.duration(180)}
       style={[
-        cardPos,
+        { position: 'absolute', top, left: 16, width },
         {
           backgroundColor: tk.surface,
           borderRadius: 24,
-          padding: cardPadV,
-          paddingHorizontal: cardPadH,
+          padding: 20,
           borderWidth: 1,
           borderColor: tk.border2,
-          // Shadow
           ...Platform.select({
             ios: {
               shadowColor: '#000',
@@ -244,7 +203,6 @@ function TooltipCard({
 
       {/* Progress dots + buttons */}
       <View className="flex-row items-center justify-between">
-        {/* Dots */}
         <View className="flex-row items-center gap-[5px]">
           {WALKTHROUGH_STEPS.map((_, i) => (
             <View
@@ -254,16 +212,19 @@ function TooltipCard({
                 height: 6,
                 borderRadius: 3,
                 backgroundColor: i === index ? tk.accent : tk.border2,
-                // Smooth width transition handled by the key-driven re-mount
               }}
             />
           ))}
         </View>
 
-        {/* Buttons */}
         <View className="flex-row items-center gap-3">
           {!isFirst && !isLast && (
-            <Pressable onPress={onSkip} hitSlop={8}>
+            <Pressable
+              onPress={onSkip}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Skip the walkthrough"
+            >
               <Text className="font-geist-medium text-text3" style={{ fontSize: 14 }}>
                 Skip
               </Text>
@@ -271,6 +232,8 @@ function TooltipCard({
           )}
           <Pressable
             onPress={onNext}
+            accessibilityRole="button"
+            accessibilityLabel={isLast ? 'Finish the walkthrough' : 'Next step'}
             style={{
               backgroundColor: tk.accent,
               paddingHorizontal: 20,
@@ -290,32 +253,72 @@ function TooltipCard({
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-export function WalkthroughOverlay({ currentIndex, onNext, onSkip }: Props) {
-  const { tk } = useTheme();
+export function WalkthroughOverlay({ currentIndex, rect, onNext, onSkip }: Props) {
   const { width: screenW, height: screenH } = useWindowDimensions();
+  const [cardHeight, setCardHeight] = useState(FALLBACK_CARD_HEIGHT);
   const step = WALKTHROUGH_STEPS[currentIndex];
+
+  const onCardLayout = useCallback((e: LayoutChangeEvent) => {
+    setCardHeight(e.nativeEvent.layout.height);
+  }, []);
+
   if (!step) return null;
 
-  const overlayColor = step.spotlight
-    ? `rgba(0,0,0,${OVERLAY_ALPHA})`
-    : `rgba(0,0,0,${OVERLAY_ALPHA})`;
+  const overlayColor = `rgba(0,0,0,${OVERLAY_ALPHA})`;
+  const cardWidth = screenW - 32;
+
+  // Prefer the measured target; fall back to the step's static region when the
+  // screen has not registered one (or has not laid out yet).
+  const fallback = step.spotlight;
+  const base: TargetRect | null =
+    rect ??
+    (fallback
+      ? {
+          x: fallback.left * screenW,
+          y: fallback.top * screenH,
+          width: fallback.width * screenW,
+          height: fallback.height * screenH,
+        }
+      : null);
+
+  const spot: TargetRect | null = base
+    ? {
+        x: base.x - SPOTLIGHT_PAD,
+        y: base.y - SPOTLIGHT_PAD,
+        width: base.width + SPOTLIGHT_PAD * 2,
+        height: base.height + SPOTLIGHT_PAD * 2,
+      }
+    : null;
+
+  // Place the card clear of the cutout, then clamp it inside the screen so a
+  // spotlight near an edge can't push it under the status bar or off the bottom.
+  const minTop = EDGE_MARGIN;
+  const maxTop = Math.max(minTop, screenH - cardHeight - EDGE_MARGIN);
+  let cardTop: number;
+  if (!spot || step.tooltipPosition === 'center') {
+    cardTop = (screenH - cardHeight) / 2;
+  } else if (step.tooltipPosition === 'bottom') {
+    cardTop = spot.y + spot.height + CARD_GAP;
+  } else {
+    cardTop = spot.y - CARD_GAP - cardHeight;
+  }
+  cardTop = Math.min(Math.max(cardTop, minTop), maxTop);
 
   return (
     <Animated.View
       entering={FadeIn.duration(300)}
       exiting={FadeOut.duration(200)}
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 9999,
-      }}
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999 }}
       pointerEvents="box-none"
     >
-      {/* Full overlay for steps without spotlight */}
-      {!step.spotlight && (
+      {spot ? (
+        <SpotlightOverlay
+          key={step.id}
+          rect={spot}
+          radius={(step.spotlight?.radius ?? 20) + SPOTLIGHT_PAD}
+          overlayColor={overlayColor}
+        />
+      ) : (
         <View
           style={{
             position: 'absolute',
@@ -329,25 +332,14 @@ export function WalkthroughOverlay({ currentIndex, onNext, onSkip }: Props) {
         />
       )}
 
-      {/* 4-rect spotlight cutout */}
-      {step.spotlight && (
-        <SpotlightOverlay
-          key={`${step.id}-spotlight`}
-          step={step}
-          screenW={screenW}
-          screenH={screenH}
-          overlayColor={overlayColor}
-        />
-      )}
-
-      {/* Tooltip card (key forces re-mount → fade transition on each step) */}
       <TooltipCard
         key={`${step.id}-card`}
         step={step}
         index={currentIndex}
         total={WALKTHROUGH_STEPS.length}
-        screenW={screenW}
-        screenH={screenH}
+        top={cardTop}
+        width={cardWidth}
+        onLayout={onCardLayout}
         onNext={onNext}
         onSkip={onSkip}
       />

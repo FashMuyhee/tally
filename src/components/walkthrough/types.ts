@@ -10,12 +10,27 @@ export interface SpotlightRegion {
   radius?: number;
 }
 
+/** Measured window-space rect of a registered target, in points. */
+export interface TargetRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface WalkthroughStep {
   id: string;
   title: string;
   description: string;
   /** Emoji shown in the card header */
   emoji: string;
+  /**
+   * Element to spotlight, registered by a <WalkthroughTarget id="…"> on the
+   * screen. Measured at runtime so the cutout tracks the real layout instead of
+   * a guessed screen fraction. Falls back to `spotlight` when the target is not
+   * mounted (e.g. the screen has not rendered yet).
+   */
+  targetId?: string;
   /** null → full-screen overlay with centred card (intro / outro) */
   spotlight: SpotlightRegion | null;
   /** Card placement relative to the spotlight */

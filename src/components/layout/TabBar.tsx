@@ -13,6 +13,7 @@ import { TabItem } from './TabItem';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib';
+import { WalkthroughTarget } from '@/components/walkthrough';
 
 const TABS = [
   { name: '/(tabs)', label: 'Home', Icon: Home },
@@ -75,17 +76,19 @@ export function TabBar() {
       </View>
 
       {/* FAB */}
-      <Animated.View style={fabStyle}>
-        <Pressable
-          onPress={handleFabPress}
-          accessibilityRole="button"
-          accessibilityLabel="Add transaction"
-          accessibilityHint="Opens the new expense or income form"
-          className="w-14 h-14 rounded-full bg-accent items-center justify-center"
-        >
-          <Plus size={24} className="text-accent-text" strokeWidth={2.5} />
-        </Pressable>
-      </Animated.View>
+      <WalkthroughTarget id="tab-fab">
+        <Animated.View style={fabStyle}>
+          <Pressable
+            onPress={handleFabPress}
+            accessibilityRole="button"
+            accessibilityLabel="Add transaction"
+            accessibilityHint="Opens the new expense or income form"
+            className="w-14 h-14 rounded-full bg-accent items-center justify-center"
+          >
+            <Plus size={24} className="text-accent-text" strokeWidth={2.5} />
+          </Pressable>
+        </Animated.View>
+      </WalkthroughTarget>
 
       {/* Right two tabs */}
       <View className="flex-1 flex-row bg-surface rounded-[28px] py-2 px-2 border border-border2 shadow-sm shadow-black/10 ml-[10px] elevation-4">

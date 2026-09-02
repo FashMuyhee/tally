@@ -61,7 +61,15 @@ export default function RootLayout() {
       }
 
       try {
-        setUser(await getUser(user.uid));
+        const fetched = await getUser(user.uid);
+        // Onboarding can finish while this read is in flight — it writes the
+        // completed profile straight to the store. Landing a staler copy on top
+        // of it would leave the app on the tabs with an "unonboarded" profile
+        // and silently suppress the first-run walkthrough.
+        const latest = useAppStore.getState().user;
+        const wouldRegress =
+          latest?.uid === user.uid && latest.onboardingComplete && !fetched?.onboardingComplete;
+        if (!wouldRegress) setUser(fetched);
       } catch {
         // Firestore unavailable — keep the persisted profile if we have one,
         // otherwise proceed with none rather than blocking on the network.
