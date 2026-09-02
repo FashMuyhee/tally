@@ -1,6 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '@/lib';
 
 interface ShimmerProps {
@@ -15,11 +20,7 @@ export function Shimmer({ width = '100%', height, borderRadius = 8, style }: Shi
   const opacity = useSharedValue(0.5);
 
   React.useEffect(() => {
-    opacity.value = withRepeat(
-      withTiming(1, { duration: 1000 }),
-      -1,
-      true
-    );
+    opacity.value = withRepeat(withTiming(1, { duration: 1000 }), -1, true);
   }, []);
 
   const animatedStyle = useAnimatedStyle(() => ({

@@ -52,7 +52,11 @@ export function SettingsRow({
         <AppSwitch value={!!toggleValue} onValueChange={onToggleChange ?? (() => {})} />
       ) : (
         <View className="flex-row items-center gap-1">
-          {value && <Text numberOfLines={1} className="text-[13px] font-geist text-text3">{value}</Text>}
+          {value && (
+            <Text numberOfLines={1} className="text-[13px] font-geist text-text3">
+              {value}
+            </Text>
+          )}
           {showChevron && !danger && (
             <ChevronRight size={16} className="text-text3" strokeWidth={2} />
           )}

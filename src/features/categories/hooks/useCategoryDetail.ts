@@ -16,8 +16,11 @@ export function useCategoryDetail() {
   const transactions = useJoinedTransactions();
   const isLoaded = useDataStore((s) => s.isLoaded);
 
-  const category = useMemo(() => allCategories.find(c => c.id === id) || null, [allCategories, id]);
-  const allTxs = useMemo(() => transactions.filter(t => t.categoryId === id), [transactions, id]);
+  const category = useMemo(
+    () => allCategories.find((c) => c.id === id) || null,
+    [allCategories, id],
+  );
+  const allTxs = useMemo(() => transactions.filter((t) => t.categoryId === id), [transactions, id]);
 
   const { filter, setFilter, filtered, groupedByDate } = useTransactionFilter(allTxs);
 

@@ -10,7 +10,7 @@ import { PRIVACY_TRANSACTIONS } from '@/lib/privacy-data';
  */
 export function useTransactions() {
   const privacyMode = useAppStore((s) => s.privacyMode);
-  
+
   const transactions = useJoinedTransactions();
   const isLoaded = useDataStore((s) => s.isLoaded);
 

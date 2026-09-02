@@ -1,11 +1,10 @@
 import { router } from 'expo-router';
 import { format } from 'date-fns';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner-native';
-import { getCategories, getBudgets, insertBudget } from '@/db/queries';
-import { Category } from '@/db/schema';
+import { insertBudget } from '@/db/queries';
 import { CategoryType, haptics } from '@/lib';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDataStore } from '@/stores';
 
 /**
  * Manages state and save logic for the create-budget form.
@@ -14,31 +13,33 @@ import { useAppStore } from '@/stores';
 export function useCreateBudget() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
+  const categories = useDataStore((s) => s.categories);
+  const budgets = useDataStore((s) => s.budgets);
+  const isLoaded = useDataStore((s) => s.isLoaded);
   const currentMonth = format(new Date(), 'yyyy-MM');
 
-  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
-  const [selectedCatId, setSelectedCatId] = useState('');
+  const [pickedCatId, setPickedCatId] = useState<string | null>(null);
   const [amount, setAmount] = useState('');
   const [alertThreshold, setAlertThreshold] = useState(0.8);
   const [rollOver, setRollOver] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function load() {
-      if (!authUser) return;
-      const [cats, existing] = await Promise.all([
-        getCategories(authUser.uid),
-        getBudgets(authUser.uid, currentMonth),
-      ]);
-      const usedIds = new Set(existing.map((b) => b.categoryId));
-      const available = cats.filter((c) => c.type === CategoryType.Expense && !usedIds.has(c.id));
-      setAvailableCategories(available);
-      if (available.length > 0) setSelectedCatId(available[0].id);
-      setLoading(false);
-    }
-    load();
-  }, []);
+  const availableCategories = useMemo(() => {
+    const budgeted = new Set(
+      budgets.filter((b) => b.month === currentMonth).map((b) => b.categoryId),
+    );
+    return categories.filter((c) => c.type === CategoryType.Expense && !budgeted.has(c.id));
+  }, [categories, budgets, currentMonth]);
+
+  /**
+   * Resolved rather than stored, for the same reason as the transaction form:
+   * a category can be deleted — or budgeted from another device — while this
+   * screen is open, and a stored id would then be written as a dangling one.
+   */
+  const selectedCatId = useMemo(() => {
+    if (pickedCatId && availableCategories.some((c) => c.id === pickedCatId)) return pickedCatId;
+    return availableCategories[0]?.id ?? '';
+  }, [pickedCatId, availableCategories]);
 
   async function handleSave() {
     const num = parseFloat(amount);
@@ -51,10 +52,11 @@ export function useCreateBudget() {
       toast.error('Please enter a budget amount greater than zero');
       return;
     }
+    if (!authUser) return;
 
     setSaving(true);
     try {
-      await insertBudget(authUser!.uid, {
+      await insertBudget(authUser.uid, {
         id: `bgt_${Date.now()}`,
         categoryId: selectedCatId,
         month: currentMonth,
@@ -77,7 +79,7 @@ export function useCreateBudget() {
   return {
     availableCategories,
     selectedCatId,
-    setSelectedCatId,
+    setSelectedCatId: setPickedCatId,
     amount,
     setAmount,
     alertThreshold,
@@ -85,7 +87,7 @@ export function useCreateBudget() {
     rollOver,
     setRollOver,
     saving,
-    loading,
+    loading: !isLoaded,
     currentMonth,
     handleSave,
   };
