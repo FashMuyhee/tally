@@ -48,9 +48,8 @@ export function BudgetAmountHero({
           radius={16}
         />
       )}
-      <Text className="text-[13px] font-geist text-text3 mt-2">{monthLabel}</Text>
-      <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mt-3 mb-1">
-        Monthly Budget
+      <Text className="text-[13px] font-geist text-text3 mt-2  uppercase tracking-[0.8px]">
+        {monthLabel} Budget
       </Text>
 
       {input ? (
