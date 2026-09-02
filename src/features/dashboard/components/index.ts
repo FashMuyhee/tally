@@ -13,3 +13,4 @@ export {
 export { CoiledArrow } from './CoiledArrow';
 export { DashboardFirstRun } from './DashboardFirstRun';
 export { FirstTransactionPrompt } from './FirstTransactionPrompt';
+export { SetupOptions } from './SetupOptions';

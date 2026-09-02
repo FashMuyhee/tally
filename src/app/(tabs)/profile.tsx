@@ -16,7 +16,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
-import { ConfirmSheet } from '@/components/ui';
+import { BusyOverlay, ConfirmSheet } from '@/components/ui';
 import { updateUser } from '@/db/queries';
 import { categoriesRef, transactionsRef, budgetsRef, createBatch } from '@/db/client';
 import { getDocs } from '@react-native-firebase/firestore';
@@ -62,6 +62,7 @@ export default function Profile() {
   const replayWalkthrough = useAppStore((s) => s.replayWalkthrough);
 
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
   const [avatarSheetOpen, setAvatarSheetOpen] = useState(false);
@@ -90,6 +91,10 @@ export default function Profile() {
   async function doReset() {
     if (!authUser) return;
     const uid = authUser.uid;
+    // The confirm sheet has already animated out by the time this runs, so
+    // without a cover the app looked idle while a large account was being
+    // deleted in chunks, and nothing said the work was still going.
+    setResetting(true);
     try {
       // Delete all user subcollections
       const [txSnap, catSnap, budSnap] = await Promise.all([
@@ -110,12 +115,17 @@ export default function Profile() {
       // Re-seed default categories
       await seedUserData(uid);
 
-      setResetConfirmOpen(false);
       bumpMutation();
+      haptics.success();
       toast.success('All data cleared and defaults restored');
+      // Profile is now describing an account that no longer has anything in it.
+      // Land on the dashboard, which explains what to do next.
+      router.push('/(tabs)' as never);
     } catch {
       haptics.error();
       toast.error('Something went wrong during reset — please try again');
+    } finally {
+      setResetting(false);
     }
   }
 
@@ -260,8 +270,17 @@ export default function Profile() {
         message="This will permanently delete all transactions, budgets, and custom categories. Default categories will be restored. This cannot be undone."
         confirmLabel="Reset"
         danger
-        onConfirm={doReset}
+        onConfirm={() => {
+          setResetConfirmOpen(false);
+          doReset();
+        }}
         onCancel={() => setResetConfirmOpen(false)}
+      />
+
+      <BusyOverlay
+        visible={resetting}
+        title="Resetting your data"
+        message="Deleting your transactions, budgets, and categories, then restoring the defaults. Please wait."
       />
     </View>
   );
