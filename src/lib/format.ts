@@ -11,6 +11,16 @@ const SYMBOLS_MISSING_FROM_FONT = new Set(['\u20A6', '\u20B5']);
 const NBSP = '\u00A0';
 
 /**
+ * The advance a glyphless symbol is missing, for the case `formatMoney` cannot
+ * cover: a symbol rendered in its own element beside an amount \u2014 a `TextInput`
+ * on the budget forms \u2014 where there is no single string to interpolate into.
+ * Append it to the symbol, or the amount's first digit is drawn on top of it.
+ */
+export function currencySpacer(symbol: string): string {
+  return SYMBOLS_MISSING_FROM_FONT.has(symbol) ? NBSP : '';
+}
+
+/**
  * Currency string safe to drop into plain text — a toast, an accessibility
  * label, an exported file. Inside a styled `<Text>`, prefer `<Money>`, which
  * defaults the symbol to the signed-in account's.

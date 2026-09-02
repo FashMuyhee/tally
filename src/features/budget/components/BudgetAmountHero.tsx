@@ -1,7 +1,7 @@
 import React from 'react';
 import { Keyboard, Text, TextInput, View } from 'react-native';
 import { CatChip, Money } from '@/components/ui';
-import { useTheme } from '@/lib';
+import { currencySpacer, useTheme } from '@/lib';
 import { useAppStore } from '@/stores';
 
 interface Props {
@@ -56,6 +56,7 @@ export function BudgetAmountHero({
         <View className="flex-row items-end">
           <Text className="text-[28px] font-geist-mono text-text2 leading-[64px] mb-1">
             {symbol}
+            {currencySpacer(symbol)}
           </Text>
           <TextInput
             value={input.value}
