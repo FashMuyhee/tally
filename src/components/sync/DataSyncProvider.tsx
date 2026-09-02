@@ -34,19 +34,20 @@ export function DataSyncProvider({ children }: { children: React.ReactNode }) {
         setTransactions(txs);
         setSyncedCount((c) => Math.max(c, 1)); // mark as loaded
       },
-      (err) => console.log('Txs sync error', err)
+      (err) => console.log('Txs sync error', err),
     );
 
     // Listen to Categories
+    const qCats = query(categoriesRef(uid), orderBy('sortOrder'));
     const unsubCats = onSnapshot(
-      categoriesRef(uid),
+      qCats,
       (snap) => {
         if (!mounted) return;
         const cats = snap.docs.map((d) => d.data() as CategoryDoc);
         setCategories(cats);
         setSyncedCount((c) => Math.max(c, 2));
       },
-      (err) => console.log('Cats sync error', err)
+      (err) => console.log('Cats sync error', err),
     );
 
     // Listen to Budgets
@@ -58,7 +59,7 @@ export function DataSyncProvider({ children }: { children: React.ReactNode }) {
         setBudgets(buds);
         setSyncedCount((c) => Math.max(c, 3));
       },
-      (err) => console.log('Budgets sync error', err)
+      (err) => console.log('Budgets sync error', err),
     );
 
     return () => {

@@ -28,7 +28,7 @@ interface Category {
 
 interface CategoryGridProps {
   categories: Category[];
-  selectedId: string;
+  selectedId: string | null;
   onSelect: (id: string) => void;
 }
 
@@ -111,7 +111,7 @@ function CategorySheet({
 }: {
   visible: boolean;
   categories: Category[];
-  selectedId: string;
+  selectedId: string | null;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {

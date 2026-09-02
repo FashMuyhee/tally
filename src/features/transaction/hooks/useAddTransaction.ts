@@ -1,10 +1,9 @@
-import { router } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 import { insertTransaction } from '@/db/queries';
 import { formatDisplayAmount, haptics, TransactionType } from '@/lib';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDataStore } from '@/stores';
 
 type ActiveType = TransactionType.Expense | TransactionType.Income;
 
@@ -16,12 +15,13 @@ type ActiveType = TransactionType.Expense | TransactionType.Income;
 export function useAddTransaction() {
   const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
+  const categories = useDataStore((s) => s.categories);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [transactionType, setTransactionType] = useState<ActiveType>(TransactionType.Expense);
   const [expression, setExpression] = useState('');
   const [amount, setAmount] = useState('0');
-  const [selectedCat, setSelectedCat] = useState('cat_food');
+  const [pickedCat, setPickedCat] = useState<string | null>(null);
   const [merchant, setMerchant] = useState('');
   const [note, setNote] = useState('');
   const [recurring, setRecurring] = useState(false);
@@ -29,6 +29,22 @@ export function useAddTransaction() {
   const [saving, setSaving] = useState(false);
 
   const displayAmount = formatDisplayAmount(amount);
+
+  const typeCategories = useMemo(
+    () => categories.filter((c) => c.type === transactionType),
+    [categories, transactionType],
+  );
+
+  /**
+   * Resolved rather than stored: default categories are deletable, so a stored
+   * id can go stale under the form and would be written as a dangling
+   * `categoryId`. Falls back to the type's first category, and is null only
+   * while categories are still syncing or the type genuinely has none.
+   */
+  const selectedCat = useMemo(() => {
+    if (pickedCat && typeCategories.some((c) => c.id === pickedCat)) return pickedCat;
+    return typeCategories[0]?.id ?? null;
+  }, [pickedCat, typeCategories]);
 
   /** Reset form back to defaults — called after a successful save. */
   function resetForm() {
@@ -42,13 +58,13 @@ export function useAddTransaction() {
 
   const handleCategorySelect = useCallback((id: string) => {
     haptics.select();
-    setSelectedCat(id);
+    setPickedCat(id);
   }, []);
 
   /** Switches type and resets the category selection to the type's default. */
   function handleTypeChange(type: ActiveType) {
     setTransactionType(type);
-    setSelectedCat(type === TransactionType.Income ? 'cat_income' : 'cat_food');
+    setPickedCat(null);
   }
 
   async function handleSave() {
@@ -63,6 +79,12 @@ export function useAddTransaction() {
     if (!merchant.trim()) {
       haptics.error();
       toast.error('Add a merchant name or short title');
+      return;
+    }
+
+    if (!selectedCat) {
+      haptics.error();
+      toast.error('Pick a category before saving');
       return;
     }
 

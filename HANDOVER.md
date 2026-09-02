@@ -133,19 +133,13 @@ latent or cosmetic.** Items marked _decision_ need the owner, not an agent.
 batch of fixes. It has never been described. **Ask before starting anything
 below** — it may reorder the rest. Do not guess at what it is.
 
-### P1 — Live bug, reproducible
+### ~~P1 — Live bug, reproducible~~ — FIXED
 
-**`useAddTransaction` hardcodes the default category.**
-`src/features/transaction/hooks/useAddTransaction.ts` seeds
-`selectedCat = 'cat_food'` (and `'cat_income'` on type change). Since commit
-`d826574` made unused default categories deletable, a user who deletes
-"Groceries & Food" and then saves a transaction without tapping a category
-writes a **dangling `categoryId`**. It does not crash — the join falls back to
-"Other" — but the data is wrong and the category filter will never match it.
-
-Fix by seeding from the first available category of the active type (from
-`useDataStore`) rather than a hardcoded id, and validating the selection still
-exists before insert.
+**`useAddTransaction` hardcoded the default category.** Fixed: the selection is
+now derived from live `useDataStore` categories rather than stored, and both the
+add and edit hooks refuse to write a category that no longer exists.
+`useEditTransaction` carried the same hardcoded `'cat_food'` and was fixed with
+it. See §5.
 
 ### P2 — Committed but never verified on device
 
@@ -248,3 +242,38 @@ budgets, 9 categories, currency NGN. Please leave it that way.
 - Walkthrough spotlights are measured, never fractions.
 - Bump `version` and extend `migrate` in `useAppStore` when the persisted shape
   changes.
+
+---
+
+## 5. Follow-up session — P1
+
+`fix(transaction)`: the default category is no longer a hardcoded `'cat_food'` /
+`'cat_income'`.
+
+- `useAddTransaction` now keeps only what the user *picked* (`pickedCat`, null
+  until they tap) and **derives** `selectedCat` from the live category list:
+  the pick if it is still present for the active type, else that type's first
+  category, else null. A stored id can go stale under an open form now that
+  default categories are deletable; a derived one cannot.
+- Saving with no resolvable category is refused ("Pick a category before
+  saving") instead of writing a dangling `categoryId`.
+- `useEditTransaction` had the identical defect and was worse: it coerced a
+  deleted category to `'cat_food'` on load, so opening and saving a transaction
+  silently **reassigned** it. It now initialises from the transaction's own
+  `categoryId` (nullable) and validates against the synced categories on save.
+- `DataSyncProvider` now reads categories with `orderBy('sortOrder')`. Without
+  it the category chips were in arbitrary Firestore document order, so "the
+  type's first category" was not the one the user sees first.
+- `CategoryGrid`'s `selectedId` widened to `string | null`.
+
+Verified on the simulator (iPhone 17 Pro, demo@gmail.com): the expense default
+lands on Groceries; switching to Income drops the stale expense pick and
+resolves to the income category — the same guard a deleted category hits;
+switching back resets to the type default. A ₦50 test expense saved with a live
+`categoryId`, edited, and was deleted again — the account is back to no
+transactions, no budgets, 9 categories, NGN.
+
+Not reproduced on device: deleting a seeded default category, because restoring
+it identically is not possible and the account was to be left as found. The
+derivation covers it — `pickedCat` starts null on every mount, so the default is
+always resolved from live data.

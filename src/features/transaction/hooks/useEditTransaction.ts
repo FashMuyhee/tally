@@ -4,7 +4,7 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { toast } from 'sonner-native';
 import { getTransaction, updateTransaction, TransactionWithCategory } from '@/db/queries';
 import { formatDisplayAmount, haptics } from '@/lib';
-import { useAppStore } from '@/stores';
+import { useAppStore, useDataStore } from '@/stores';
 
 /**
  * Hook to edit a transaction
@@ -13,6 +13,7 @@ export function useEditTransaction() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bumpMutation = useAppStore((s) => s.bumpMutation);
   const authUser = useAppStore((s) => s.authUser);
+  const categories = useDataStore((s) => s.categories);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [tx, setTx] = useState<TransactionWithCategory | null>(null);
@@ -21,7 +22,7 @@ export function useEditTransaction() {
 
   const [expression, setExpression] = useState('');
   const [amount, setAmount] = useState('0');
-  const [selectedCat, setSelectedCat] = useState('cat_food');
+  const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [merchant, setMerchant] = useState('');
   const [note, setNote] = useState('');
   const [recurring, setRecurring] = useState(false);
@@ -35,7 +36,7 @@ export function useEditTransaction() {
         const amountStr = String(t.amount);
         setAmount(amountStr);
         setExpression(amountStr);
-        setSelectedCat(t.categoryId ?? 'cat_food');
+        setSelectedCat(t.categoryId);
         setMerchant(t.merchant ?? '');
         setNote(t.note ?? '');
         setRecurring(!!t.isRecurring);
@@ -71,6 +72,12 @@ export function useEditTransaction() {
     if (!merchant.trim()) {
       haptics.error();
       toast.error('Add a merchant name or short title');
+      return;
+    }
+
+    if (!selectedCat || !categories.some((c) => c.id === selectedCat)) {
+      haptics.error();
+      toast.error('Pick a category before saving');
       return;
     }
 
