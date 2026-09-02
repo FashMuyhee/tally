@@ -18,3 +18,34 @@ export {
 } from './auth';
 export { useAppUpdates } from './updates';
 export { useShakeToTogglePrivacy } from './shake';
+export {
+  MAX_RECEIPTS,
+  ReceiptPermissionError,
+  pickReceiptsFromLibrary,
+  captureReceipt,
+  uploadReceipts,
+  deleteReceiptFiles,
+  diffReceipts,
+  isDraft,
+  receiptSource,
+} from './receipts';
+export type { DraftReceipt, ReceiptItem } from './receipts';
+export {
+  RecurringPeriod,
+  RECURRING_PERIODS,
+  RECURRING_PERIOD_LABELS,
+  RECURRING_PERIOD_SHORT,
+  isRecurringPeriod,
+  addPeriod,
+  dueOccurrences,
+  anchorDayOf,
+  todayKey,
+  monthKey,
+  nextMonthKey,
+  previousMonthKey,
+  DATE_KEY,
+  MONTH_KEY,
+} from './recurrence';
+export { createBudgetResolver, effectiveBudget, budgetAlertFor } from './budgets';
+export type { EffectiveBudget, BudgetAlert, BudgetAlertLevel } from './budgets';
+export { materialiseRecurringTransactions, materialiseRepeatingBudgets } from './materialise';

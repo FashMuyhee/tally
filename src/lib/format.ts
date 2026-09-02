@@ -1,4 +1,30 @@
 /**
+ * Currency symbols with no glyph in the bundled Geist / Geist Mono faces. iOS
+ * still draws a substituted glyph, but lays it out with the missing
+ * character's zero advance, so the symbol prints on top of the first digit.
+ * A no-break space (which both faces do have) supplies the missing advance.
+ *
+ * Re-derive by checking the fonts' cmap for the symbol's code point; drop an
+ * entry here if a future font ships the glyph.
+ */
+const SYMBOLS_MISSING_FROM_FONT = new Set(['\u20A6', '\u20B5']);
+const NBSP = '\u00A0';
+
+/**
+ * Currency string safe to drop into plain text — a toast, an accessibility
+ * label, an exported file. Inside a styled `<Text>`, prefer `<Money>`, which
+ * defaults the symbol to the signed-in account's.
+ *
+ * Puts the sign ahead of the symbol (-\u20A6500, not \u20A6-500).
+ */
+export function formatMoney(value: number, symbol = '\u20A6', short = false): string {
+  const spacer = SYMBOLS_MISSING_FROM_FONT.has(symbol) ? NBSP : '';
+  const abs = Math.abs(value);
+  const digits = short ? formatAmountShort(abs, '') : abs.toLocaleString('en-NG');
+  return `${value < 0 ? '-' : ''}${symbol}${spacer}${digits}`;
+}
+
+/**
  * Formats a number as a currency string.
  * Example: 1500 -> ₦1,500
  */

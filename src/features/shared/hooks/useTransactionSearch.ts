@@ -1,5 +1,6 @@
+import { format } from 'date-fns';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TransactionType } from '@/lib';
+import { DATE_KEY, TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 import { useJoinedTransactions } from '@/stores/useDataStore';
 
@@ -14,7 +15,9 @@ function periodStart(period: SearchPeriod): string | null {
   if (days === null) return null;
   const d = new Date();
   d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
+  // Local, not UTC — transaction dates are stored in local time, so a UTC
+  // boundary put the cut-off on the wrong day for part of every day.
+  return format(d, DATE_KEY);
 }
 
 /**

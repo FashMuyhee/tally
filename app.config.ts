@@ -96,6 +96,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     [
+      // Receipt photos on a transaction. Microphone is disabled outright — the
+      // picker only ever takes stills, and requesting it would put an
+      // unexplained mic permission on the store listing.
+      'expo-image-picker',
+      {
+        photosPermission:
+          'Tally uses your photos so you can attach a receipt or the item you bought to a transaction.',
+        cameraPermission:
+          'Tally uses the camera so you can photograph a receipt and attach it to a transaction.',
+        microphonePermission: false,
+      },
+    ],
+    [
       'expo-build-properties',
       {
         ios: {

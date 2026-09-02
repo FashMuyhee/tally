@@ -6,6 +6,7 @@ import {
   AmountDisplay,
   CategoryGrid,
   Numpad,
+  ReceiptPicker,
   TransactionFieldsCard,
 } from '@/features/transaction/components';
 import { useEditTransaction } from '@/features/transaction/hooks';
@@ -30,8 +31,12 @@ export default function EditTransaction() {
     setNote,
     recurring,
     setRecurring,
+    recurringPeriod,
+    setRecurringPeriod,
     date,
     setDate,
+    receipts,
+    uploading,
     handleSave,
   } = useEditTransaction();
 
@@ -86,11 +91,27 @@ export default function EditTransaction() {
           onDateChange={setDate}
           recurring={recurring}
           onRecurringChange={setRecurring}
+          recurringPeriod={recurringPeriod}
+          onRecurringPeriodChange={setRecurringPeriod}
+        />
+
+        <ReceiptPicker
+          items={receipts.items}
+          remaining={receipts.remaining}
+          busy={receipts.busy}
+          onAddFromCamera={receipts.addFromCamera}
+          onAddFromLibrary={receipts.addFromLibrary}
+          onRemove={receipts.remove}
         />
       </KeyboardAwareScrollView>
 
       <View className="px-5 pb-safe-offset-3">
-        <Button label="Save changes" onPress={handleSave} size="large" loading={saving} />
+        <Button
+          label={uploading ? 'Uploading photos…' : 'Save changes'}
+          onPress={handleSave}
+          size="large"
+          loading={saving}
+        />
       </View>
     </StyledSafeAreaView>
   );

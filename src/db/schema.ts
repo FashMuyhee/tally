@@ -22,6 +22,20 @@ export interface CategoryDoc {
   createdAt: string;
 }
 
+/**
+ * One receipt photo attached to a transaction.
+ *
+ * `path` is the Firebase Storage object path and is what deletion needs —
+ * `url` is a signed download URL and cannot be turned back into a ref.
+ */
+export interface ReceiptImage {
+  id: string;
+  path: string;
+  url: string;
+  width: number;
+  height: number;
+}
+
 export interface TransactionDoc {
   id: string;
   type: string;
@@ -32,8 +46,17 @@ export interface TransactionDoc {
   date: string;
   time: string | null;
   isRecurring: boolean;
+  /** One of `RecurringPeriod`. Null on one-off transactions. */
   recurringPeriod: string | null;
-  receiptUri: string | null;
+  /**
+   * Next date this series is due, `yyyy-MM-dd`. Only set on the template — the
+   * transaction the user actually created. Generated occurrences leave it null.
+   */
+  recurringNextDate?: string | null;
+  /** Set on a generated occurrence, naming the template it came from. */
+  recurringSourceId?: string | null;
+  /** Absent on documents written before receipts existed — read as `?? []`. */
+  receipts?: ReceiptImage[];
   createdAt: string;
 }
 
@@ -44,6 +67,11 @@ export interface BudgetDoc {
   amount: number;
   alertThreshold: number;
   rollOver: boolean;
+  /**
+   * Recreate this budget for the following month automatically, so a budget
+   * that never changes does not have to be entered again every month.
+   */
+  repeatMonthly?: boolean;
   createdAt: string;
 }
 

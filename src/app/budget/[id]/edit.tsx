@@ -8,7 +8,7 @@ import {
   AlertThresholdPicker,
   AmountPresets,
   BudgetAmountHero,
-  RollOverRow,
+  BudgetSwitchRow,
   BudgetDetailSkeleton,
 } from '@/features/budget/components';
 import { useEditBudget } from '@/features/budget/hooks';
@@ -26,6 +26,8 @@ export default function EditBudget() {
     setAlertThreshold,
     rollOver,
     setRollOver,
+    repeatMonthly,
+    setRepeatMonthly,
     presets,
     handleSave,
     handleDelete,
@@ -88,7 +90,19 @@ export default function EditBudget() {
             onSelect={(v) => setAmount(String(v))}
           />
           <AlertThresholdPicker value={alertThreshold} onChange={setAlertThreshold} />
-          <RollOverRow value={rollOver} onChange={setRollOver} />
+          <BudgetSwitchRow
+            title="Repeat every month"
+            subtitle="Recreate this budget automatically on the 1st"
+            value={repeatMonthly}
+            onChange={setRepeatMonthly}
+          />
+
+          <BudgetSwitchRow
+            title="Roll over unused"
+            subtitle="Carry what you don't spend into next month"
+            value={rollOver}
+            onChange={setRollOver}
+          />
         </View>
       </KeyboardAwareScrollView>
 

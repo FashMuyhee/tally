@@ -1,11 +1,12 @@
 import { format, getDaysInMonth, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import { useDataStore, useJoinedBudgets, useJoinedTransactions } from '@/stores/useDataStore';
+import { effectiveBudget, TransactionType } from '@/lib';
 
 export function useBudgetDetail(id: string | undefined) {
   const budgets = useJoinedBudgets();
   const transactions = useJoinedTransactions();
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const budgetsLoaded = useDataStore((s) => s.loaded.budgets);
 
   const budget = useMemo(() => budgets.find((b) => b.id === id) || null, [budgets, id]);
 
@@ -20,9 +21,19 @@ export function useBudgetDetail(id: string | undefined) {
       : [];
   }, [budget, transactions, budgetMonth]);
 
-  const spent = catTxs.reduce((s, t) => s + (t.amount ?? 0), 0);
-  const remaining = budget ? budget.amount - spent : 0;
-  const pct = budget && budget.amount > 0 ? Math.min(spent / budget.amount, 1) : 0;
+  /** Rollover carried in from earlier months; zero unless the budget rolls over. */
+  const { rollover, total: limit } = useMemo(
+    () =>
+      budget ? effectiveBudget(budget, budgets, transactions) : { base: 0, rollover: 0, total: 0 },
+    [budget, budgets, transactions],
+  );
+
+  const spent = catTxs.reduce(
+    (s, t) => (t.type === TransactionType.Income ? s : s + (t.amount ?? 0)),
+    0,
+  );
+  const remaining = limit - spent;
+  const pct = limit > 0 ? Math.min(spent / limit, 1) : 0;
 
   // daysLeft / dailyAvg / forecast were previously hardcoded around a fixed
   // `daysLeft = 3` and a 30-day month, so every figure here was wrong.
@@ -39,6 +50,8 @@ export function useBudgetDetail(id: string | undefined) {
   return {
     budget,
     catTxs,
+    rollover,
+    limit,
     spent,
     remaining,
     pct,
@@ -46,6 +59,6 @@ export function useBudgetDetail(id: string | undefined) {
     dailyAvg,
     forecast,
     monthLabel,
-    loading: !isLoaded,
+    loading: !budgetsLoaded && !budget,
   };
 }

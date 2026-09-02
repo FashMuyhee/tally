@@ -17,7 +17,7 @@ interface Props {
 export const useGetTransactionById = (props: Props) => {
   const { id } = props;
   const transactions = useJoinedTransactions();
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const txsLoaded = useDataStore((s) => s.loaded.transactions);
 
   /**
    * Deleting pulls the row out of the snapshot while this screen is still
@@ -33,7 +33,7 @@ export const useGetTransactionById = (props: Props) => {
 
   return {
     transaction,
-    loading: !isLoaded && !transaction,
+    loading: !txsLoaded && !transaction,
     /** Kept for call-site compatibility — the snapshot listener owns freshness. */
     refresh: () => {},
   };

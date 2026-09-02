@@ -34,7 +34,13 @@ export function BudgetListRow({ budget: b, showBorder }: Props) {
         <View className="flex-1">
           <Text className="text-[14px] font-geist-semibold text-text">{b.categoryName}</Text>
           <Text className="text-[12px] font-geist text-text3">
-            <Money value={b.spent} short /> of <Money value={b.amount} short />
+            <Money value={b.spent} short /> of <Money value={b.limit} short />
+            {b.rollover > 0 ? (
+              <Text className="text-pos">
+                {'  ·  +'}
+                <Money value={b.rollover} short /> rolled over
+              </Text>
+            ) : null}
           </Text>
         </View>
         <Text

@@ -2,30 +2,65 @@ import { create } from 'zustand';
 import { CategoryDoc, TransactionDoc, BudgetDoc } from '../db/schema';
 import type { TransactionWithCategory, BudgetWithCategory } from '../db/queries';
 
+/**
+ * Which collections have delivered their first snapshot.
+ *
+ * A single app-wide `isLoaded` meant every screen sat behind a skeleton until
+ * all three listeners had answered — opening Categories waited on transactions
+ * and budgets it never reads. Screens now gate on the collection they actually
+ * need, so each one paints as soon as its own data is in.
+ */
+interface Loaded {
+  transactions: boolean;
+  categories: boolean;
+  budgets: boolean;
+}
+
+const NOTHING_LOADED: Loaded = { transactions: false, categories: false, budgets: false };
+
 interface DataStore {
   transactions: TransactionDoc[];
   categories: CategoryDoc[];
   budgets: BudgetDoc[];
+  loaded: Loaded;
+  /** True once all three collections have synced. Prefer the per-collection flags. */
   isLoaded: boolean;
   setTransactions: (txs: TransactionDoc[]) => void;
   setCategories: (cats: CategoryDoc[]) => void;
   setBudgets: (buds: BudgetDoc[]) => void;
-  setIsLoaded: (loaded: boolean) => void;
   clear: () => void;
+}
+
+function withLoaded(loaded: Loaded, key: keyof Loaded) {
+  const next = { ...loaded, [key]: true };
+  return { loaded: next, isLoaded: next.transactions && next.categories && next.budgets };
 }
 
 export const useDataStore = create<DataStore>((set) => ({
   transactions: [],
   categories: [],
   budgets: [],
+  loaded: NOTHING_LOADED,
   isLoaded: false,
 
-  setTransactions: (transactions) => set({ transactions }),
-  setCategories: (categories) => set({ categories }),
-  setBudgets: (budgets) => set({ budgets }),
-  setIsLoaded: (isLoaded) => set({ isLoaded }),
-  clear: () => set({ transactions: [], categories: [], budgets: [], isLoaded: false }),
+  setTransactions: (transactions) =>
+    set((s) => ({ transactions, ...withLoaded(s.loaded, 'transactions') })),
+  setCategories: (categories) =>
+    set((s) => ({ categories, ...withLoaded(s.loaded, 'categories') })),
+  setBudgets: (budgets) => set((s) => ({ budgets, ...withLoaded(s.loaded, 'budgets') })),
+  clear: () =>
+    set({
+      transactions: [],
+      categories: [],
+      budgets: [],
+      loaded: NOTHING_LOADED,
+      isLoaded: false,
+    }),
 }));
+
+export const useTransactionsLoaded = () => useDataStore((s) => s.loaded.transactions);
+export const useCategoriesLoaded = () => useDataStore((s) => s.loaded.categories);
+export const useBudgetsLoaded = () => useDataStore((s) => s.loaded.budgets);
 
 /**
  * Single-entry memo for the category join.

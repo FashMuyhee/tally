@@ -3,7 +3,7 @@ import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
-import { Card, ModalHeader, SectionHeader, TxRow } from '@/components/ui';
+import { Card, ModalHeader, Money, SectionHeader, TxRow } from '@/components/ui';
 import { haptics } from '@/lib';
 import {
   BudgetHero,
@@ -19,6 +19,8 @@ export default function BudgetDetail() {
   const {
     budget,
     catTxs,
+    rollover,
+    limit,
     spent,
     remaining,
     pct,
@@ -61,7 +63,17 @@ export default function BudgetDetail() {
           monthLabel={monthLabel}
         />
 
-        <BudgetRing pct={pct} spent={spent} total={budget.amount} color={color} />
+        <BudgetRing pct={pct} spent={spent} total={limit} color={color} />
+
+        {rollover > 0 && (
+          <Text className="text-[12px] font-geist text-text3 text-center -mt-2 mb-4">
+            <Money value={budget.amount} /> budget
+            {'  ·  +'}
+            <Text className="text-pos">
+              <Money value={rollover} /> rolled over
+            </Text>
+          </Text>
+        )}
 
         <BudgetStatsRow dailyAvg={dailyAvg} remaining={remaining} forecast={forecast} />
 

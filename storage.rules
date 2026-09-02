@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Receipt photos attached to a transaction. The path is
+// receipts/{uid}/{transactionId}/{file} — everything is owned by one account,
+// there is no shared media in this app, and anything not matched here is
+// denied by default.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /receipts/{uid}/{transactionId}/{fileName} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+
+      // The client compresses to roughly 150-250KB before uploading; 8MB is a
+      // generous ceiling that still stops an account being used as free storage.
+      allow write: if request.auth != null
+                   && request.auth.uid == uid
+                   && request.resource.size < 8 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

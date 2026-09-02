@@ -14,13 +14,17 @@ export function useCreateBudget() {
   const authUser = useAppStore((s) => s.authUser);
   const categories = useDataStore((s) => s.categories);
   const budgets = useDataStore((s) => s.budgets);
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const categoriesLoaded = useDataStore((s) => s.loaded.categories);
+  const budgetsLoaded = useDataStore((s) => s.loaded.budgets);
   const currentMonth = format(new Date(), 'yyyy-MM');
 
   const [pickedCatId, setPickedCatId] = useState<string | null>(null);
   const [amount, setAmount] = useState('');
   const [alertThreshold, setAlertThreshold] = useState(0.8);
   const [rollOver, setRollOver] = useState(false);
+  // On by default: a budget you set once and never change is the common case,
+  // and having to recreate it every month is what makes budgets get abandoned.
+  const [repeatMonthly, setRepeatMonthly] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const availableCategories = useMemo(() => {
@@ -62,6 +66,7 @@ export function useCreateBudget() {
         amount: num,
         alertThreshold,
         rollOver,
+        repeatMonthly,
       });
       haptics.success();
       toast.success('Budget created — spending will now be tracked');
@@ -84,8 +89,10 @@ export function useCreateBudget() {
     setAlertThreshold,
     rollOver,
     setRollOver,
+    repeatMonthly,
+    setRepeatMonthly,
     saving,
-    loading: !isLoaded,
+    loading: !categoriesLoaded || !budgetsLoaded,
     currentMonth,
     handleSave,
   };

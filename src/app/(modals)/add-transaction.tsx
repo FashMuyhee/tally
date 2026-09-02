@@ -7,6 +7,7 @@ import {
   AmountDisplay,
   CategoryGrid,
   Numpad,
+  ReceiptPicker,
   TransactionFieldsCard,
   TypeToggle,
 } from '@/features/transaction/components';
@@ -32,9 +33,13 @@ export default function AddTransaction() {
     setNote,
     recurring,
     setRecurring,
+    recurringPeriod,
+    setRecurringPeriod,
     date,
     setDate,
+    receipts,
     saving,
+    uploading,
     handleSave,
   } = useAddTransaction();
 
@@ -86,13 +91,24 @@ export default function AddTransaction() {
           onDateChange={setDate}
           recurring={recurring}
           onRecurringChange={setRecurring}
+          recurringPeriod={recurringPeriod}
+          onRecurringPeriodChange={setRecurringPeriod}
+        />
+
+        <ReceiptPicker
+          items={receipts.items}
+          remaining={receipts.remaining}
+          busy={receipts.busy}
+          onAddFromCamera={receipts.addFromCamera}
+          onAddFromLibrary={receipts.addFromLibrary}
+          onRemove={receipts.remove}
         />
       </KeyboardAwareScrollView>
 
       <KeyboardStickyView offset={{ closed: 0, opened: 12 }}>
         <View className="px-5 pb-safe-offset-3 bg-bg">
           <Button
-            label={isIncome ? 'Add Income' : 'Add Expense'}
+            label={uploading ? 'Uploading photos…' : isIncome ? 'Add Income' : 'Add Expense'}
             onPress={handleSave}
             size="large"
             loading={saving}

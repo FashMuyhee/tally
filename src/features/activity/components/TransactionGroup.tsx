@@ -46,7 +46,7 @@ function TransactionGroupBase({ date, transactions, currencySymbol = '₦' }: Tr
             amount={tx.amount}
             type={tx.type}
             time={tx.time}
-            isRecurring={tx.isRecurring}
+            isRecurring={tx.isRecurring || !!tx.recurringSourceId}
             showBorder={i < transactions.length - 1}
           />
         ))}

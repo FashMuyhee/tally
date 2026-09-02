@@ -1,6 +1,6 @@
 import { deleteDoc, doc, setDoc, updateDoc } from '@react-native-firebase/firestore';
-import { transactionsRef } from '../client';
-import type { TransactionDoc, TransactionWithCategory } from '../schema';
+import { createBatch, transactionsRef } from '../client';
+import type { ReceiptImage, TransactionDoc, TransactionWithCategory } from '../schema';
 
 /**
  * Writes only. Reads all come from `DataSyncProvider`'s snapshot listeners via
@@ -23,6 +23,8 @@ export async function insertTransaction(
     time?: string | null;
     isRecurring?: boolean;
     recurringPeriod?: string | null;
+    recurringNextDate?: string | null;
+    receipts?: ReceiptImage[];
   },
 ) {
   const record: TransactionDoc = {
@@ -36,7 +38,9 @@ export async function insertTransaction(
     time: data.time ?? null,
     isRecurring: data.isRecurring ?? false,
     recurringPeriod: data.recurringPeriod ?? null,
-    receiptUri: null,
+    recurringNextDate: data.recurringNextDate ?? null,
+    recurringSourceId: null,
+    receipts: data.receipts ?? [],
     createdAt: new Date().toISOString(),
   };
   await setDoc(doc(transactionsRef(uid), data.id), record);
@@ -59,7 +63,38 @@ export async function updateTransaction(
     time?: string | null;
     isRecurring?: boolean;
     recurringPeriod?: string | null;
+    recurringNextDate?: string | null;
+    receipts?: ReceiptImage[];
   },
 ) {
   await updateDoc(doc(transactionsRef(uid), id), data);
+}
+
+/**
+ * Writes the occurrences a recurring template is due, and advances the
+ * template's next date, in one atomic batch.
+ *
+ * Occurrence ids are derived from the template id and the date, so two devices
+ * catching up at the same time write the same document rather than two copies.
+ */
+export async function commitRecurringOccurrences(
+  uid: string,
+  templateId: string,
+  occurrences: TransactionDoc[],
+  nextDate: string,
+) {
+  const batch = createBatch();
+  const ref = transactionsRef(uid);
+
+  for (const occurrence of occurrences) {
+    batch.set(doc(ref, occurrence.id), occurrence);
+  }
+  batch.update(doc(ref, templateId), { recurringNextDate: nextDate });
+
+  await batch.commit();
+}
+
+/** Deterministic id for a generated occurrence — the same input always maps to it. */
+export function occurrenceId(templateId: string, dateKey: string) {
+  return `${templateId}_r${dateKey.replace(/-/g, '')}`;
 }

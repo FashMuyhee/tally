@@ -4,5 +4,8 @@
       "database": "tallydb",
       "rules": "firestore.rules"
     }
-  ]
+  ],
+  "storage": {
+    "rules": "storage.rules"
+  }
 }

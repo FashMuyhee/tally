@@ -20,7 +20,7 @@ export function useCategoryList() {
 
   const categories = useDataStore((s) => s.categories);
   const budgets = useDataStore((s) => s.budgets);
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const categoriesLoaded = useDataStore((s) => s.loaded.categories);
   const txCounts = useCategoryTxCounts();
 
   /** Pending delete — holds the category that awaits confirmation. */
@@ -77,7 +77,7 @@ export function useCategoryList() {
     incomeCategories,
     budgetByCategory,
     txCounts,
-    loading: !isLoaded,
+    loading: !categoriesLoaded,
     pendingDelete,
     requestDelete,
     confirmDelete,

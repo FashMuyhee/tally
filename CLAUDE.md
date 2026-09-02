@@ -26,6 +26,9 @@
 | Dates        | date-fns                           | `^4.1.0`                         |
 | Lists        | @shopify/flash-list                | `2.0.2`                          |
 | Haptics      | expo-haptics                       | `~55.0.14`                       |
+| Image picker | expo-image-picker                  | `~55.0.24`                       |
+| Image resize | expo-image-manipulator             | `~55.0.21`                       |
+| File storage | @react-native-firebase/storage     | `^24.0.0`                        |
 | Safe area    | react-native-safe-area-context     | `~5.6.2`                         |
 
 ### Critical Build Notes
@@ -184,9 +187,10 @@ users         — name, currency, currencySymbol, budgetResetDay, theme,
 categories    — id, name, icon (lucide name), color, softColor, type,
                 budgetAmount, sortOrder, isDefault, createdAt
 transactions  — id, type, amount, categoryId, merchant, note, date, time,
-                isRecurring, recurringPeriod, receiptUri, createdAt
+                isRecurring, recurringPeriod, recurringNextDate,
+                recurringSourceId, receipts[], createdAt
 budgets       — id, categoryId, month ("2026-09"), amount, alertThreshold,
-                rollOver, createdAt
+                rollOver, repeatMonthly, createdAt
 ```
 
 `src/db/queries/` holds **writes only**. Every read path goes through the
@@ -202,6 +206,13 @@ categories are seeded for a new account from `src/db/seed.ts`.
 
 > Firestore's offline persistence is the local cache — there is no SQLite, no
 > drizzle, and no file-based backup/restore in this app.
+
+`transactions.receipts` is an array of at most three `ReceiptImage`
+(`{ id, path, url, width, height }`). The files themselves live in **Firebase
+Storage** at `receipts/{uid}/{txId}/{id}.jpg` — `path` is what a delete needs,
+because a download `url` cannot be turned back into a ref. Documents written
+before receipts existed have no such field, so always read it as
+`tx.receipts ?? []`. See "Receipt photos" below.
 
 > `categories.budgetAmount` is a denormalised copy that **only the category
 > editor writes**. The budget screens write `budgets/{id}` documents. Anything
@@ -242,6 +253,71 @@ A guided tour that runs once per account after onboarding completes.
 
 ---
 
+## Recurrence (`src/lib/recurrence.ts`, `src/lib/materialise.ts`)
+
+Two things repeat on their own, and both are driven by `RecurrenceSync` in
+`src/components/sync/` — a headless component that runs on launch and on every
+foreground, once the store has transactions and budgets.
+
+**Recurring transactions.** The transaction the user created is the _template_
+(`isRecurring`, `recurringPeriod`, `recurringNextDate`). Everything the
+materialiser generates is an ordinary transaction carrying `recurringSourceId`,
+with `isRecurring: false` — so a generated row never spawns a series of its own,
+and deleting one does not stop the series. Receipts are not copied onto
+occurrences; they belong to the original purchase.
+
+**Repeating budgets.** A budget with `repeatMonthly` is recreated for each month
+it has missed, from the **newest** budget in that category — so editing this
+month's amount is what next month inherits.
+
+> **Both materialisers must stay idempotent.** Their ids are derived from the
+> template and the date (`occurrenceId`, `repeatedBudgetId`), so two devices
+> catching up at once write the _same_ document rather than a duplicate. Never
+> switch these to `Date.now()` ids.
+
+Catch-up is bounded — `MAX_CATCH_UP` occurrences and 24 months per run. A long
+dormant series is picked up over successive launches rather than writing
+hundreds of documents at once.
+
+## Budget Maths (`src/lib/budgets.ts`)
+
+**Rollover is derived at read time, never stored.** `effectiveBudget()` returns
+`{ base, rollover, total }`; every progress figure in the app measures against
+`total`, not `amount`. Editing a transaction in a past month has to change what
+carries forward, and a stored figure would go stale the moment it did.
+
+Rollover compounds back through the chain (capped at 12 months) but only carries
+**leftovers** — an overspend does not become next month's debt, because the
+toggle promises to "carry unspent amount" and nothing more.
+
+`budgetAlertFor()` is called straight after a transaction is written, before the
+snapshot listener has caught up, so the saved amount is applied by hand and the
+edited row's previous amount is taken back out. When it fires, its toast
+_replaces_ the "saved" toast rather than stacking on top of it.
+
+## Receipt Photos (`src/lib/receipts.ts`)
+
+Up to **three** photos can be attached to a transaction, from the camera or the
+photo library, on both the add and edit forms.
+
+- **Compression happens at pick time, not save time.** Every image is resized to
+  1600px on its long edge and re-encoded as JPEG at quality 0.6 — a ~4MB camera
+  shot lands around 150–250KB. The thumbnail the user sees is already the exact
+  file that will be uploaded.
+- **Order of writes matters.** On _add_, the transaction document is written
+  first (a Firestore write is offline-first and instant) and the photos upload
+  after, so a failed upload never costs the user the transaction. On _edit_, new
+  photos upload **before** the document is updated — a document must never name
+  a Storage object that does not exist — and removed photos are deleted from
+  Storage only **after** the document has stopped pointing at them.
+- **Deletes are best effort.** Deleting a transaction, or resetting all data,
+  fires `deleteReceiptFiles` and ignores failures; an orphaned object costs
+  fractions of a cent, a delete that appears to fail costs trust.
+- Rules live in `storage.rules` (owner-only, `image/*`, 8MB ceiling).
+- The permission strings are set by the `expo-image-picker` config plugin in
+  `app.config.ts`; microphone is explicitly disabled so it does not appear on
+  the store listing.
+
 ## State Management
 
 `src/stores/useAppStore.ts` — session + preferences, persisted to SecureStore
@@ -257,6 +333,14 @@ persisted shape):
 `src/stores/useDataStore.ts` — transactions, categories and budgets mirrored
 from Firestore by `DataSyncProvider`, plus memoised joined selectors
 (`useJoinedTransactions`).
+
+**Gate a screen's skeleton on the collection it actually reads.** `loaded` holds
+one flag per collection (`loaded.transactions`, `loaded.categories`,
+`loaded.budgets`); the app-wide `isLoaded` is only their conjunction. Reaching
+for `isLoaded` makes Categories wait on transactions and budgets it never
+touches, which is what made every screen in the app feel like it was loading.
+Where the record is already in the store, gate on **both** — `loading:
+!loaded.transactions && !tx` — so an open row never flashes a skeleton.
 
 ---
 
@@ -302,7 +386,7 @@ Each module folder has an `index.ts` barrel. **Always import from the module pat
 | All components    | `@/components`                                   | re-exports ui, charts, layout, icons, walkthrough, lock                                                                                                            |
 | Feature modules   | `@/features/<domain>/components` and `.../hooks` | per-domain barrels (activity, budget, categories, dashboard, insights, onboarding, profile, shared, transaction)                                                   |
 | DB queries        | `@/db/queries`                                   | all query functions + TS types from budgets, categories, transactions, users                                                                                       |
-| Lib utilities     | `@/lib`                                          | format, tokens, cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy                                                  |
+| Lib utilities     | `@/lib`                                          | format, tokens, cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy; receipts; recurrence; budgets; materialise      |
 | Stores            | `@/stores`                                       | useAppStore, useDataStore (+ selectors)                                                                                                                            |
 
 **Rules:**
@@ -320,7 +404,8 @@ Each module folder has an `index.ts` barrel. **Always import from the module pat
 - **Style Props Restriction** — Inline `style` props are reserved ONLY for dynamic values (animations, database-driven colors, or specific reanimated shared values).
 - **Design Tokens** — use the CSS variable system defined in `global.css` (e.g., `bg-bg`, `text-text3`, `border-border2`). Avoid manual `useTheme().tk` lookups for styling.
 - **Typography** — always use `font-geist-*` or `font-geist-mono-*` classes. Standardize text colors using `text-text`, `text-text2`, or `text-text3`.
-- **Money is rendered with `<Money>`, never a raw template string.** Geist and Geist Mono ship **no glyph for ₦ (U+20A6) or ₵ (U+20B5)**; the substituted glyph is laid out with a zero advance and prints on top of the next digit. `<Money>` inserts a no-break space for exactly those symbols and defaults the symbol to the signed-in account's, so amounts never hardcode ₦.
+- **Money is rendered with `<Money>` inside a `<Text>`, and `formatMoney()` in
+  plain strings (toasts, labels, exports) — never a raw template string.** Geist and Geist Mono ship **no glyph for ₦ (U+20A6) or ₵ (U+20B5)**; the substituted glyph is laid out with a zero advance and prints on top of the next digit. `<Money>` inserts a no-break space for exactly those symbols and defaults the symbol to the signed-in account's, so amounts never hardcode ₦.
 - **Icon colours do not honour `dark:` class variants** in `lucide-nativewind`. On surfaces that invert (e.g. the balance card), pass an explicit `color` derived from `useTheme().isDark`.
 - **Haptics** — use on FAB press, save transaction, delete confirm, and budget limit alerts.
 - **Empty States** — every list must have an empty state (icon + message). Zero-value rows are not an empty state.

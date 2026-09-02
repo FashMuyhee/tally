@@ -1,63 +1,60 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useAppStore, useDataStore } from '@/stores';
 import { transactionsRef, categoriesRef, budgetsRef } from '@/db/client';
 import { TransactionDoc, CategoryDoc, BudgetDoc } from '@/db/schema';
 import { onSnapshot, query, orderBy } from '@react-native-firebase/firestore';
 
+/**
+ * Opens the three Firestore snapshot listeners that every screen reads from.
+ *
+ * Keyed on the uid rather than the user object: `onAuthStateChanged` hands back
+ * a fresh object on every token refresh, which used to tear down and re-open
+ * all three listeners for the same account.
+ */
 export function DataSyncProvider({ children }: { children: React.ReactNode }) {
-  const authUser = useAppStore((s) => s.authUser);
-  const { setTransactions, setCategories, setBudgets, setIsLoaded, clear } = useDataStore();
-  const [syncedCount, setSyncedCount] = useState(0);
+  const uid = useAppStore((s) => s.authUser?.uid ?? null);
 
   useEffect(() => {
-    if (!authUser) {
+    const { setTransactions, setCategories, setBudgets, clear } = useDataStore.getState();
+
+    if (!uid) {
       clear();
-      setSyncedCount(0);
       return;
     }
 
-    const uid = authUser.uid;
     let mounted = true;
 
-    // Listen to Transactions
     const qTxs = query(transactionsRef(uid), orderBy('date', 'desc'));
     const unsubTxs = onSnapshot(
       qTxs,
       (snap) => {
         if (!mounted) return;
         const txs = snap.docs.map((d) => d.data() as TransactionDoc);
-        // Secondary sort by time
+        // Secondary sort by time within a date.
         txs.sort((a, b) => {
           if (a.date !== b.date) return 0;
           return (b.time ?? '').localeCompare(a.time ?? '');
         });
         setTransactions(txs);
-        setSyncedCount((c) => Math.max(c, 1)); // mark as loaded
       },
       (err) => console.log('Txs sync error', err),
     );
 
-    // Listen to Categories
     const qCats = query(categoriesRef(uid), orderBy('sortOrder'));
     const unsubCats = onSnapshot(
       qCats,
       (snap) => {
         if (!mounted) return;
-        const cats = snap.docs.map((d) => d.data() as CategoryDoc);
-        setCategories(cats);
-        setSyncedCount((c) => Math.max(c, 2));
+        setCategories(snap.docs.map((d) => d.data() as CategoryDoc));
       },
       (err) => console.log('Cats sync error', err),
     );
 
-    // Listen to Budgets
     const unsubBudgets = onSnapshot(
       budgetsRef(uid),
       (snap) => {
         if (!mounted) return;
-        const buds = snap.docs.map((d) => d.data() as BudgetDoc);
-        setBudgets(buds);
-        setSyncedCount((c) => Math.max(c, 3));
+        setBudgets(snap.docs.map((d) => d.data() as BudgetDoc));
       },
       (err) => console.log('Budgets sync error', err),
     );
@@ -68,13 +65,7 @@ export function DataSyncProvider({ children }: { children: React.ReactNode }) {
       unsubCats();
       unsubBudgets();
     };
-  }, [authUser]);
-
-  useEffect(() => {
-    if (syncedCount >= 3) {
-      setIsLoaded(true);
-    }
-  }, [syncedCount]);
+  }, [uid]);
 
   return <>{children}</>;
 }

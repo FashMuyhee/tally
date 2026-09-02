@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CategoryType, TransactionType } from '@/lib';
+import { CategoryType, createBudgetResolver, TransactionType } from '@/lib';
 import {
   PRIVACY_BALANCE,
   PRIVACY_INCOME,
@@ -24,7 +24,7 @@ export function useDashboardData() {
 
   const categories = useDataStore((s) => s.categories);
   const allBudgets = useDataStore((s) => s.budgets);
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const txsLoaded = useDataStore((s) => s.loaded.transactions);
   const transactions = useJoinedTransactions();
 
   const currentMonth = format(new Date(), 'yyyy-MM');
@@ -49,12 +49,23 @@ export function useDashboardData() {
       if (t.categoryId) spendingMap[t.categoryId] = (spendingMap[t.categoryId] ?? 0) + amount;
     }
 
-    const totalBudget = currentMonthBudgets.reduce((sum, b) => sum + (b.amount ?? 0), 0);
+    // Rollover counts toward what the month is allowed to spend, so the header
+    // figure has to match what the budget screens show.
+    const resolver = createBudgetResolver(allBudgets, transactions);
+    const limitByBudget = new Map(
+      currentMonthBudgets.map((b) => [b.id, resolver.effective(b).total]),
+    );
+    const totalBudget = currentMonthBudgets.reduce(
+      (sum, b) => sum + (limitByBudget.get(b.id) ?? b.amount ?? 0),
+      0,
+    );
 
     // cat.budgetAmount is a denormalised copy that only the category editor writes;
     // budgets created from the budget screen never update it. Prefer this month's
     // actual budget document and fall back to the category field.
-    const budgetByCategory = new Map(currentMonthBudgets.map((b) => [b.categoryId, b.amount]));
+    const budgetByCategory = new Map(
+      currentMonthBudgets.map((b) => [b.categoryId, limitByBudget.get(b.id) ?? b.amount]),
+    );
 
     const topCategories = categories
       .filter((c) => c.type === CategoryType.Expense)
@@ -109,13 +120,13 @@ export function useDashboardData() {
       // reveals that the real account is empty.
       transactionCount: PRIVACY_TRANSACTIONS.length,
       budgets: [],
-      loading: !isLoaded,
+      loading: !txsLoaded,
       error: null,
     };
   }
 
   return {
-    loading: !isLoaded,
+    loading: !txsLoaded,
     error: null,
     name,
     avatarSeed: user?.avatarSeed,

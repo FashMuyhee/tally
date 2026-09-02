@@ -14,7 +14,7 @@ export function useCategoryDetail() {
 
   const allCategories = useDataStore((s) => s.categories);
   const transactions = useJoinedTransactions();
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const categoriesLoaded = useDataStore((s) => s.loaded.categories);
 
   const category = useMemo(
     () => allCategories.find((c) => c.id === id) || null,
@@ -47,7 +47,7 @@ export function useCategoryDetail() {
 
   return {
     category,
-    loading: !isLoaded,
+    loading: !categoriesLoaded && !category,
     totalSpent,
     avgMonthly,
     txCount: allTxs.length,

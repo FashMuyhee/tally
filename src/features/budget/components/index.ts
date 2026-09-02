@@ -9,6 +9,6 @@ export { BudgetRing } from './BudgetRing';
 export { BudgetStatsRow } from './BudgetStatsRow';
 export { BudgetSummaryCard } from './BudgetSummaryCard';
 export { CategoryRadioPicker } from './CategoryRadioPicker';
-export { RollOverRow } from './RollOverRow';
+export { BudgetSwitchRow } from './BudgetSwitchRow';
 export { BudgetsSkeleton } from './BudgetsSkeleton';
 export { BudgetDetailSkeleton } from './BudgetDetailSkeleton';

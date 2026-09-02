@@ -1,11 +1,25 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
+import { format } from 'date-fns';
 import { toast } from 'sonner-native';
 import { updateTransaction, type TransactionWithCategory } from '@/db/queries';
-import { formatDisplayAmount, haptics } from '@/lib';
+import {
+  addPeriod,
+  anchorDayOf,
+  DATE_KEY,
+  deleteReceiptFiles,
+  diffReceipts,
+  formatDisplayAmount,
+  haptics,
+  isRecurringPeriod,
+  RecurringPeriod,
+  uploadReceipts,
+} from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
 import { useJoinedTransactions } from '@/stores/useDataStore';
+import { useBudgetAlert } from './useBudgetAlert';
+import { useReceipts } from './useReceipts';
 
 /**
  * Combines a transaction's `date` ("2026-09-02") and `time` ("14:30") — stored
@@ -32,7 +46,7 @@ export function useEditTransaction() {
   const authUser = useAppStore((s) => s.authUser);
   const categories = useDataStore((s) => s.categories);
   const transactions = useJoinedTransactions();
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const txsLoaded = useDataStore((s) => s.loaded.transactions);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const tx = useMemo(() => transactions.find((t) => t.id === id) ?? null, [transactions, id]);
@@ -47,7 +61,14 @@ export function useEditTransaction() {
   const [merchant, setMerchant] = useState(() => tx?.merchant ?? '');
   const [note, setNote] = useState(() => tx?.note ?? '');
   const [recurring, setRecurring] = useState(() => !!tx?.isRecurring);
+  const [recurringPeriod, setRecurringPeriod] = useState<RecurringPeriod>(() =>
+    isRecurringPeriod(tx?.recurringPeriod) ? tx.recurringPeriod : RecurringPeriod.Monthly,
+  );
   const [date, setDate] = useState(() => (tx ? toDateTime(tx) : new Date()));
+  const [uploading, setUploading] = useState(false);
+  const receipts = useReceipts(tx?.receipts ?? []);
+  const hydrateReceipts = receipts.hydrate;
+  const announceBudget = useBudgetAlert();
 
   /**
    * Only fires when the row was not in the store at mount — a cold start that
@@ -65,8 +86,12 @@ export function useEditTransaction() {
     setMerchant(tx.merchant ?? '');
     setNote(tx.note ?? '');
     setRecurring(!!tx.isRecurring);
+    setRecurringPeriod(
+      isRecurringPeriod(tx.recurringPeriod) ? tx.recurringPeriod : RecurringPeriod.Monthly,
+    );
     setDate(toDateTime(tx));
-  }, [tx]);
+    hydrateReceipts(tx.receipts ?? []);
+  }, [tx, hydrateReceipts]);
 
   const displayAmount = formatDisplayAmount(amount);
 
@@ -107,19 +132,70 @@ export function useEditTransaction() {
       return;
     }
 
+    const uid = authUser!.uid;
+    const { drafts, kept, removed } = diffReceipts(receipts.items, tx?.receipts ?? []);
+    // `format`, not `toISOString`: the latter converts to UTC first, so a
+    // transaction entered just after midnight local time was filed under the
+    // previous day — and with it, sometimes the previous month's budget.
+    const dateKey = format(date, DATE_KEY);
+
+    // Turning the toggle off has to clear the schedule too, or `RecurrenceSync`
+    // keeps a due date for a series that no longer exists. Turning it on, or
+    // changing the period, restarts the schedule from this transaction's date.
+    const periodChanged = recurring && tx?.recurringPeriod !== recurringPeriod;
+    const startedRepeating = recurring && !tx?.isRecurring;
+    const rescheduled = periodChanged || startedRepeating || dateKey !== tx?.date;
+    const recurringNextDate = !recurring
+      ? null
+      : rescheduled
+        ? addPeriod(dateKey, recurringPeriod, anchorDayOf(dateKey))
+        : (tx?.recurringNextDate ?? addPeriod(dateKey, recurringPeriod, anchorDayOf(dateKey)));
+
     setSaving(true);
     try {
-      await updateTransaction(authUser!.uid, id!, {
+      // New photos go up first: the document must never name a Storage object
+      // that does not exist yet. Removed ones are deleted only after the
+      // document has stopped pointing at them.
+      let finalReceipts = kept;
+      if (drafts.length > 0) {
+        setUploading(true);
+        try {
+          finalReceipts = [...kept, ...(await uploadReceipts(uid, id!, drafts))];
+        } catch {
+          toast.error('Could not upload the new photos — the rest of your changes were saved');
+        } finally {
+          setUploading(false);
+        }
+      }
+
+      await updateTransaction(uid, id!, {
         amount: num,
         categoryId: selectedCat,
         merchant: merchant.trim(),
         note: note.trim() || null,
-        date: date.toISOString().slice(0, 10),
+        date: dateKey,
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
+        recurringPeriod: recurring ? recurringPeriod : null,
+        recurringNextDate,
+        receipts: finalReceipts,
       });
-      haptics.success();
-      toast.success('Changes saved successfully');
+
+      if (removed.length > 0) await deleteReceiptFiles(removed);
+
+      const announced = announceBudget({
+        categoryId: selectedCat,
+        categoryName: categories.find((c) => c.id === selectedCat)?.name ?? 'this category',
+        date: dateKey,
+        amount: num,
+        type: tx?.type ?? '',
+        excludeTransactionId: id!,
+      });
+
+      if (!announced) {
+        haptics.success();
+        toast.success('Changes saved successfully');
+      }
       router.back();
     } catch {
       haptics.error();
@@ -132,7 +208,7 @@ export function useEditTransaction() {
   return {
     tx,
     typeCategories,
-    loading: !isLoaded && !tx,
+    loading: !txsLoaded && !tx,
     saving,
     scrollRef,
     expression,
@@ -148,8 +224,13 @@ export function useEditTransaction() {
     setNote,
     recurring,
     setRecurring,
+    recurringPeriod,
+    setRecurringPeriod,
     date,
     setDate,
+    receipts,
+    /** True only while receipt photos are in flight — the save itself is done. */
+    uploading,
     handleSave,
   };
 }

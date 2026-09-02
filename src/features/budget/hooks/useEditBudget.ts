@@ -16,12 +16,13 @@ export function useEditBudget() {
 
   const currency = useAppStore((s) => s.user?.currency);
   const budgets = useJoinedBudgets();
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const budgetsLoaded = useDataStore((s) => s.loaded.budgets);
 
   const [budget, setBudget] = useState<BudgetWithCategory | null>(null);
   const [amount, setAmount] = useState('');
   const [alertThreshold, setAlertThreshold] = useState(0.8);
   const [rollOver, setRollOver] = useState(false);
+  const [repeatMonthly, setRepeatMonthly] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const hydratedId = useRef<string | null>(null);
@@ -37,6 +38,7 @@ export function useEditBudget() {
     setAmount(String(live.amount));
     setAlertThreshold(live.alertThreshold ?? 0.8);
     setRollOver(!!live.rollOver);
+    setRepeatMonthly(!!live.repeatMonthly);
   }, [budgets, id]);
 
   const numericAmount = parseFloat(amount) || 0;
@@ -55,6 +57,7 @@ export function useEditBudget() {
         amount: numericAmount,
         alertThreshold,
         rollOver,
+        repeatMonthly,
       });
       haptics.success();
       toast.success('Budget updated successfully');
@@ -87,7 +90,7 @@ export function useEditBudget() {
 
   return {
     budget,
-    loading: !isLoaded,
+    loading: !budgetsLoaded && !budget,
     saving,
     deleting,
     amount,
@@ -97,6 +100,8 @@ export function useEditBudget() {
     setAlertThreshold,
     rollOver,
     setRollOver,
+    repeatMonthly,
+    setRepeatMonthly,
     presets: budgetPresets(currency),
     handleSave,
     handleDelete,

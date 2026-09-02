@@ -293,7 +293,7 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
   const privacyMode = useAppStore((s) => s.privacyMode);
 
   const transactions = useJoinedTransactions();
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const txsLoaded = useDataStore((s) => s.loaded.transactions);
 
   // Memoised because buildBarData walks the whole transaction list once per bar
   // (twelve times for the Year period) and the insights tab stays mounted.
@@ -363,6 +363,6 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
     ...derived,
     prevPeriodLabel: PREV_PERIOD_LABEL[period],
     hasAnyTransactions: transactions.length > 0,
-    loading: !isLoaded,
+    loading: !txsLoaded,
   };
 }

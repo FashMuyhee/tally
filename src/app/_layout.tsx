@@ -13,7 +13,7 @@ import { WalkthroughProvider } from '@/components/walkthrough';
 import { LockProvider } from '@/components/lock';
 import { Toaster } from 'sonner-native';
 import { Platform } from 'react-native';
-import { DataSyncProvider } from '@/components/sync';
+import { DataSyncProvider, RecurrenceSync } from '@/components/sync';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -98,6 +98,7 @@ export default function RootLayout() {
             <LockProvider>
               <WalkthroughProvider>
                 <DataSyncProvider>
+                  <RecurrenceSync />
                   <UpdateBanner />
                   <PrivacyBanner />
                   <Stack screenOptions={{ headerShown: false }}>

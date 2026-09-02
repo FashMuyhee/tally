@@ -6,9 +6,10 @@ import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteTransaction } from '@/db/queries';
-import { haptics } from '@/lib';
+import { deleteReceiptFiles, haptics, isRecurringPeriod, RECURRING_PERIOD_LABELS } from '@/lib';
 import { useAppStore } from '@/stores';
 import {
+  ReceiptGallery,
   TransactionHero,
   TransactionMetaCard,
   TransactionDetailSkeleton,
@@ -32,7 +33,11 @@ export default function TransactionDetail() {
   async function doDelete() {
     haptics.error();
     setConfirmOpen(false);
+    const attached = tx!.receipts ?? [];
     await deleteTransaction(authUser!.uid, tx!.id);
+    // Best effort, after the row is gone: an orphaned photo in Storage is
+    // cheaper than a delete that appears to fail.
+    if (attached.length > 0) void deleteReceiptFiles(attached);
     toast.success('Transaction removed successfully');
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)/activity');
@@ -46,7 +51,16 @@ export default function TransactionDetail() {
   const metaRows = [
     { label: 'Category', value: tx?.categoryName ?? 'Other' },
     { label: 'Note', value: tx?.note ?? '—' },
-    { label: 'Repeat', value: tx?.isRecurring ? (tx?.recurringPeriod ?? 'Yes') : 'No' },
+    {
+      label: 'Repeat',
+      value: tx.isRecurring
+        ? isRecurringPeriod(tx.recurringPeriod)
+          ? RECURRING_PERIOD_LABELS[tx.recurringPeriod]
+          : 'Yes'
+        : tx.recurringSourceId
+          ? 'Added automatically'
+          : 'No',
+    },
   ];
 
   return (
@@ -71,6 +85,8 @@ export default function TransactionDetail() {
         />
 
         <TransactionMetaCard rows={metaRows} />
+
+        <ReceiptGallery receipts={tx.receipts ?? []} />
 
         <View className="flex-row gap-[10px] justify-center">
           <Pressable

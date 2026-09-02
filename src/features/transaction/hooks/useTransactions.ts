@@ -12,7 +12,7 @@ export function useTransactions() {
   const privacyMode = useAppStore((s) => s.privacyMode);
 
   const transactions = useJoinedTransactions();
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const txsLoaded = useDataStore((s) => s.loaded.transactions);
 
   const refresh = async () => {
     // Refresh is handled by Firestore onSnapshot globally
@@ -35,7 +35,7 @@ export function useTransactions() {
   return {
     transactions: activeTransactions,
     groupedByDate,
-    loading: privacyMode ? false : !isLoaded,
+    loading: privacyMode ? false : !txsLoaded,
     refresh,
   };
 }

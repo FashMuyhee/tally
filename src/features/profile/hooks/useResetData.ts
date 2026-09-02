@@ -4,7 +4,8 @@ import { toast } from 'sonner-native';
 import { budgetsRef, categoriesRef, createBatch, transactionsRef } from '@/db/client';
 import { seedUserData } from '@/db/seed';
 import { getDocs } from '@react-native-firebase/firestore';
-import { haptics } from '@/lib';
+import type { TransactionDoc } from '@/db/schema';
+import { deleteReceiptFiles, haptics } from '@/lib';
 import { useAppStore } from '@/stores';
 import type { ResetPhase } from '../components';
 
@@ -55,6 +56,10 @@ export function useResetData() {
         getDocs(budgetsRef(uid)),
       ]);
 
+      // Receipt photos live in Storage, not Firestore, so the batch below does
+      // not touch them — collect them before the documents that name them go.
+      const receipts = txSnap.docs.flatMap((d) => (d.data() as TransactionDoc).receipts ?? []);
+
       // Firestore caps a write batch at 500 operations, so an account with more
       // than that many documents used to fail the whole reset and fall into the
       // generic error toast. Commit in chunks instead, and report each one.
@@ -75,6 +80,8 @@ export function useResetData() {
         chunk.forEach((ref) => batch.delete(ref));
         await batch.commit();
       }
+
+      if (receipts.length > 0) await deleteReceiptFiles(receipts);
 
       setPhase('restoring');
       await seedUserData(uid);

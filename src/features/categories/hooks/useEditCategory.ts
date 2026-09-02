@@ -18,7 +18,7 @@ export function useEditCategory() {
   const authUser = useAppStore((s) => s.authUser);
 
   const allCategories = useDataStore((s) => s.categories);
-  const isLoaded = useDataStore((s) => s.isLoaded);
+  const categoriesLoaded = useDataStore((s) => s.loaded.categories);
   const txCounts = useCategoryTxCounts();
   const category = useMemo(
     () => allCategories.find((c) => c.id === id) ?? null,
@@ -156,7 +156,7 @@ export function useEditCategory() {
     handleColorChange,
     budgetAmount,
     setBudgetAmount,
-    loading: !isLoaded && !category,
+    loading: !categoriesLoaded && !category,
     saving,
     deleting,
     isDefault,

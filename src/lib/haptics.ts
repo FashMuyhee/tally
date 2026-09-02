@@ -21,6 +21,9 @@ export const haptics = {
   /** Success notification — save transaction */
   success: () => guard(() => Presets.System.notificationSuccess()),
 
-  /** Error / warning — validation fail, budget alert */
+  /** Warning notification — a budget threshold crossed but not yet breached */
+  warning: () => guard(() => Presets.System.notificationWarning()),
+
+  /** Error — validation fail, over budget, destructive confirm */
   error: () => guard(() => Presets.System.notificationError()),
 };
