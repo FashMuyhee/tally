@@ -123,53 +123,81 @@ switching the account to USD and back.
 
 ## 2. What is left to do
 
-### 2.1 Immediate — needs a native rebuild to verify
+Ordered. **P1 is a live bug, P2 is unverified work already committed, P3 is
+latent or cosmetic.** Items marked _decision_ need the owner, not an agent.
 
-The dark splash fix (`expo-splash-screen` plugin block added to
-`app.config.ts`) is **config-only and unverified**. It cannot take effect over
-Metro fast-refresh.
+### P0 — Ask the user first
+
+**The user has a new UI issue to raise.** They said, verbatim, that there is
+"a very good UI issue that we just noticed" they wanted to discuss _after_ this
+batch of fixes. It has never been described. **Ask before starting anything
+below** — it may reorder the rest. Do not guess at what it is.
+
+### P1 — Live bug, reproducible
+
+**`useAddTransaction` hardcodes the default category.**
+`src/features/transaction/hooks/useAddTransaction.ts` seeds
+`selectedCat = 'cat_food'` (and `'cat_income'` on type change). Since commit
+`d826574` made unused default categories deletable, a user who deletes
+"Groceries & Food" and then saves a transaction without tapping a category
+writes a **dangling `categoryId`**. It does not crash — the join falls back to
+"Other" — but the data is wrong and the category filter will never match it.
+
+Fix by seeding from the first available category of the active type (from
+`useDataStore`) rather than a hardcoded id, and validating the selection still
+exists before insert.
+
+### P2 — Committed but never verified on device
+
+**The dark splash fix.** The `expo-splash-screen` plugin block in
+`app.config.ts` is config-only and cannot take effect over Metro fast-refresh,
+so it was never seen working.
 
 ```bash
 npx expo prebuild -p ios --clean && npx expo run:ios
 ```
 
-Then confirm a dark-mode cold launch no longer flashes the light `#FAFAF7`
+Confirm a dark-mode cold launch no longer flashes the light `#FAFAF7`
 background. Note `ios/` had no generated project at session start (only Pods),
 and project memory records that `expo run:ios` has failed at the launch step
 after a successful build before, and that `LANG` must be UTF-8 for pods.
 
-### 2.2 Open — flagged, not started
+### P3 — Latent, cosmetic or cleanup
 
-- **The user has a new UI issue to raise.** They said, verbatim, that there is
-  "a very good UI issue that we just noticed" they wanted to discuss _after_
-  this batch of fixes. **This is the next thing to ask about.** It has not been
-  described yet — do not guess at it.
-- **Splash artwork.** `assets/splash-icon.png` is a 200×200 orange
-  pillar/"TTT" mark that does not match the documented Tally identity ("t." in
-  a dark rounded square). It is also too small for a 3× device. This is an
-  asset decision for the owner — do not invent a logo.
+- **`useCreateBudget` / `useEditBudget` effect dependencies.** Both bail on
+  `if (!authUser) return` inside a `useEffect` that omits `authUser` from its
+  deps, and `useCreateBudget` leaves `loading` true on that path — so it would
+  spin forever rather than recover. **This is latent, not live:** `_layout.tsx`
+  calls `setAuthUser` before flipping `authReady`, and the tree does not render
+  until `authReady`, so `authUser` is always set by the time these mount. Worth
+  fixing for robustness, and both should read the synced `useDataStore` rather
+  than one-shot `getCategories` / `getBudgets` like the rest of the app does.
 - **`src/db/index.ts` duplicate export.** `export * from './schema'` and
   `export * from './queries'` both surface `TransactionWithCategory`
-  (`transactions.ts:52` re-exports it). Harmless today, flagged by
-  `import/export` lint. Pre-existing.
+  (`transactions.ts:52` re-exports it). Harmless, flagged by `import/export`
+  lint. Pre-existing.
 - **Pre-existing prettier errors** in files this session did not touch:
   `components/sync/DataSyncProvider.tsx`, `components/ui/Shimmer.tsx`,
   `features/categories/hooks/useCategoryDetail.ts`,
   `features/profile/components/SettingsRow.tsx`,
   `features/transaction/hooks/useTransactions.ts`. Formatting only —
   `npx prettier --write` on those files clears them.
+
+### Decisions — owner, not agent
+
+- **Splash artwork.** `assets/splash-icon.png` is a 200×200 orange
+  pillar/"TTT" mark that does not match the documented Tally identity ("t." in
+  a dark rounded square). It is also too small for a 3× device. **Do not invent
+  a logo.**
 - **`saved` on the dashboard** is "amount moved into the `cat_savings`
   category", not `income − spent`, while sitting in a row labelled
-  INCOME / SPENT / SAVED. Defensible but confusing; worth a product decision.
-- **`useAddTransaction` hardcodes** `selectedCat = 'cat_food'` /
-  `'cat_income'`. Defaults now deletable (commit `d826574`), so a user who
-  deletes those categories gets a transaction with a dangling `categoryId`.
-- **`useCreateBudget` / `useEditBudget`** use one-shot `getCategories` /
-  `getBudgets` rather than the synced `useDataStore`, inconsistent with the
-  rest of the app, and their `useEffect` omits `authUser` from deps — if
-  `authUser` is not ready on mount the category list stays empty forever.
-- **Insights bar chart** seeds a tooltip on mount from the `active` datum.
-  This was checked and is **intentional**, not a bug. Do not "fix" it.
+  INCOME / SPENT / SAVED. Defensible, but it reads as net savings.
+
+### Do not change
+
+**The Insights bar chart seeds a tooltip on mount** from the `active` datum.
+This was investigated and is **intentional**, not a bug. It looks like a stuck
+tooltip on an empty account; leave it alone.
 
 ---
 
