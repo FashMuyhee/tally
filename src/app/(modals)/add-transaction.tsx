@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
 import { TransactionType } from '@/lib';
 import {
@@ -60,6 +60,7 @@ export default function AddTransaction() {
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         className="flex-1 px-5"
         contentContainerStyle={{ paddingBottom: 16 }}
         bottomOffset={80}
@@ -90,14 +91,16 @@ export default function AddTransaction() {
         />
       </KeyboardAwareScrollView>
 
-      <View className="px-5 pb-safe-offset-3">
-        <Button
-          label={isIncome ? 'Add Income' : 'Add Expense'}
-          onPress={handleSave}
-          size="large"
-          loading={saving}
-        />
-      </View>
+      <KeyboardStickyView offset={{ closed: 0, opened: 12 }}>
+        <View className="px-5 pb-safe-offset-3 bg-bg">
+          <Button
+            label={isIncome ? 'Add Income' : 'Add Expense'}
+            onPress={handleSave}
+            size="large"
+            loading={saving}
+          />
+        </View>
+      </KeyboardStickyView>
     </StyledSafeAreaView>
   );
 }

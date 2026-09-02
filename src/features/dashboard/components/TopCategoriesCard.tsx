@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import React from 'react';
+import { Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { Card, SectionHeader } from '@/components/ui';
 import { haptics } from '@/lib';
@@ -32,6 +33,11 @@ export function TopCategoriesCard({ categories, symbol }: Props) {
         }}
       />
       <Card padding={0}>
+        {categories.length === 0 && (
+          <View className="p-6 items-center">
+            <Text className="text-[14px] font-geist text-text3">No spending yet this month</Text>
+          </View>
+        )}
         {categories.map((cat, i) => (
           <CategoryRow
             key={cat.id}

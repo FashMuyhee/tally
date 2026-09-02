@@ -1,5 +1,5 @@
 import { RepeatIcon, StoreIcon as Store, StickyNoteIcon as StickyNote } from 'lucide-nativewind';
-import React from 'react';
+import React, { useRef } from 'react';
 import { Keyboard, Text, TextInput, View } from 'react-native';
 import { AppSwitch } from '@/components/ui';
 import { TransactionDateTimePicker } from './TransactionDateTimePicker';
@@ -31,6 +31,7 @@ export function TransactionFieldsCard({
   onRecurringChange,
 }: Props) {
   const { tk } = useTheme();
+  const noteRef = useRef<TextInput>(null);
 
   return (
     <View className="bg-surface rounded-[18px] border border-border mb-5 mt-5">
@@ -42,6 +43,8 @@ export function TransactionFieldsCard({
           placeholder="Merchant or title…"
           placeholderTextColor={tk.text3}
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => noteRef.current?.focus()}
           className="flex-1 text-[15px] font-geist text-text p-0"
           cursorColor={tk.accent}
           selectionColor={tk.accent + '15'}
@@ -50,6 +53,7 @@ export function TransactionFieldsCard({
       <View className="flex-row items-center p-[14px] border-b border-border gap-[10px]">
         <StickyNote size={16} className="text-text3" strokeWidth={2} />
         <TextInput
+          ref={noteRef}
           value={note}
           onChangeText={onNoteChange}
           placeholder="Add a note…"

@@ -6,6 +6,7 @@ import {
   MoonIcon as Moon,
   ShieldIcon as Shield,
   SmartphoneIcon as Smartphone,
+  RouteIcon as Route,
   StarIcon as Star,
   TagIcon as Tag,
   Trash2Icon as Trash2,
@@ -30,6 +31,10 @@ import {
   AvatarSheet,
 } from '@/features/profile/components';
 import { useGetCategories } from '@/features/categories/hooks';
+import { WalkthroughTarget } from '@/components/walkthrough';
+
+/** Firestore's hard limit on operations in a single write batch. */
+const BATCH_LIMIT = 500;
 
 const THEME_LABELS: Record<string, string> = {
   light: 'Light',
@@ -52,6 +57,7 @@ export default function Profile() {
   const setHideBalances = useAppStore((s) => s.setHideBalances);
   const appLockEnabled = useAppStore((s) => s.appLockEnabled);
   const setAppLockEnabled = useAppStore((s) => s.setAppLockEnabled);
+  const replayWalkthrough = useAppStore((s) => s.replayWalkthrough);
 
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
@@ -89,11 +95,15 @@ export default function Profile() {
         getDocs(categoriesRef(uid)),
         getDocs(budgetsRef(uid)),
       ]);
-      const batch = createBatch();
-      txSnap.docs.forEach((d) => batch.delete(d.ref));
-      catSnap.docs.forEach((d) => batch.delete(d.ref));
-      budSnap.docs.forEach((d) => batch.delete(d.ref));
-      await batch.commit();
+      // Firestore caps a write batch at 500 operations, so an account with more
+      // than that many documents used to fail the whole reset and fall into the
+      // generic error toast. Commit in chunks instead.
+      const refs = [...txSnap.docs, ...catSnap.docs, ...budSnap.docs].map((d) => d.ref);
+      for (let i = 0; i < refs.length; i += BATCH_LIMIT) {
+        const batch = createBatch();
+        refs.slice(i, i + BATCH_LIMIT).forEach((ref) => batch.delete(ref));
+        await batch.commit();
+      }
 
       // Re-seed default categories
       await seedUserData(uid);
@@ -105,6 +115,12 @@ export default function Profile() {
       haptics.error();
       toast.error('Something went wrong during reset — please try again');
     }
+  }
+
+  function handleReplayWalkthrough() {
+    if (!authUser) return;
+    haptics.tap();
+    replayWalkthrough(authUser.uid);
   }
 
   async function doSignOut() {
@@ -126,7 +142,7 @@ export default function Profile() {
           <Text className="text-[32px] font-geist-bold text-text tracking-[-1px]">Profile</Text>
         </View>
 
-        <View className="px-4 gap-5">
+        <WalkthroughTarget id="profile-settings" className="px-4 gap-5">
           <UserCard
             name={name}
             email={authUser?.email ?? ''}
@@ -184,6 +200,11 @@ export default function Profile() {
 
           <SettingsSection title="About" delay={200}>
             <SettingsRow
+              icon={<Route size={16} className="text-text2" strokeWidth={2} />}
+              label="Replay walkthrough"
+              onPress={handleReplayWalkthrough}
+            />
+            <SettingsRow
               icon={<HelpCircle size={16} className="text-text2" strokeWidth={2} />}
               label="Help & FAQ"
             />
@@ -211,7 +232,7 @@ export default function Profile() {
               last
             />
           </SettingsSection>
-        </View>
+        </WalkthroughTarget>
       </Screen>
 
       <AvatarSheet visible={avatarSheetOpen} onClose={() => setAvatarSheetOpen(false)} />

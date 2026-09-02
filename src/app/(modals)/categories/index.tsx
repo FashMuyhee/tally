@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { format } from 'date-fns';
 import { ScrollView, Text, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
@@ -9,6 +10,7 @@ import { deleteCategory, getCategoryTransactionCount, getCategories } from '@/db
 import { CategoryListItem, CategoriesSkeleton } from '@/features/categories/components';
 import { haptics } from '@/lib';
 import { useAppStore } from '@/stores';
+import { useDataStore } from '@/stores/useDataStore';
 import { Category } from '@/db/schema';
 
 export default function CategoriesModal() {
@@ -18,6 +20,14 @@ export default function CategoriesModal() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [txCounts, setTxCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+
+  // cat.budgetAmount is a denormalised copy only the category editor writes, so a
+  // budget created on the budget screen left this list reading "No budget".
+  const budgets = useDataStore((s) => s.budgets);
+  const budgetByCategory = useMemo(() => {
+    const month = format(new Date(), 'yyyy-MM');
+    return new Map(budgets.filter((b) => b.month === month).map((b) => [b.categoryId, b.amount]));
+  }, [budgets]);
 
   /** Pending delete — holds the category that awaits confirmation. */
   const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
@@ -88,7 +98,7 @@ export default function CategoriesModal() {
               color={cat.color}
               softColor={cat.softColor}
               name={cat.name}
-              budget={cat.budgetAmount}
+              budget={budgetByCategory.get(cat.id) ?? cat.budgetAmount}
               txCount={txCounts[cat.id] ?? 0}
               isDefault={!!cat.isDefault}
               showBorder={i < cats.length - 1}

@@ -67,6 +67,9 @@ export function useDashboardData() {
         const pct = budget > 0 ? Math.min(spent / budget, 1) : 0;
         return { ...cat, spent, pct };
       })
+      // A category nobody has spent against is not a "top" category — listing the
+      // seeded ones at zero made a new account look like it already had activity.
+      .filter((cat) => cat.spent > 0)
       .sort((a, b) => b.spent - a.spent)
       .slice(0, 3);
 
