@@ -21,13 +21,68 @@ const SAVINGS_CATEGORY_ID = 'cat_savings';
 export function useDashboardData() {
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
-  
+
   const categories = useDataStore((s) => s.categories);
   const allBudgets = useDataStore((s) => s.budgets);
   const isLoaded = useDataStore((s) => s.isLoaded);
   const transactions = useJoinedTransactions();
 
   const currentMonth = format(new Date(), 'yyyy-MM');
+
+  // One memoised pass over the month's transactions. Previously every one of
+  // these derivations re-ran on each render of the dashboard, which stays
+  // mounted for the whole session.
+  const derived = useMemo(() => {
+    const currentMonthTxs = transactions.filter((t) => t.date.startsWith(currentMonth));
+    const currentMonthBudgets = allBudgets.filter((b) => b.month === currentMonth);
+
+    let totalIncome = 0;
+    let totalSpent = 0;
+    let saved = 0;
+    const spendingMap: Record<string, number> = {};
+
+    for (const t of currentMonthTxs) {
+      const amount = t.amount ?? 0;
+      if (t.type === TransactionType.Income) totalIncome += amount;
+      if (t.type === TransactionType.Expense) totalSpent += amount;
+      if (t.categoryId === SAVINGS_CATEGORY_ID) saved += amount;
+      if (t.categoryId) spendingMap[t.categoryId] = (spendingMap[t.categoryId] ?? 0) + amount;
+    }
+
+    const totalBudget = currentMonthBudgets.reduce((sum, b) => sum + (b.amount ?? 0), 0);
+
+    // cat.budgetAmount is a denormalised copy that only the category editor writes;
+    // budgets created from the budget screen never update it. Prefer this month's
+    // actual budget document and fall back to the category field.
+    const budgetByCategory = new Map(currentMonthBudgets.map((b) => [b.categoryId, b.amount]));
+
+    const topCategories = categories
+      .filter((c) => c.type === CategoryType.Expense)
+      .map((cat) => {
+        const spent = spendingMap[cat.id] ?? 0;
+        const budget = budgetByCategory.get(cat.id) ?? cat.budgetAmount ?? 0;
+        // A category with no budget has nothing to measure against, so the bar stays
+        // empty. Dividing by a 0 budget yielded NaN, which rendered as width "NaN%"
+        // and painted a full bar — every seeded category looked maxed out at zero spend.
+        const pct = budget > 0 ? Math.min(spent / budget, 1) : 0;
+        return { ...cat, spent, pct };
+      })
+      .sort((a, b) => b.spent - a.spent)
+      .slice(0, 3);
+
+    return {
+      totalBalance: totalIncome - totalSpent,
+      totalIncome,
+      totalSpent,
+      totalBudget,
+      saved,
+      budgetUsed: totalBudget > 0 ? totalSpent / totalBudget : 0,
+      budgetRemaining: totalBudget - totalSpent,
+      topCategories,
+      recentTxs: transactions.slice(0, 4),
+      budgets: currentMonthBudgets,
+    };
+  }, [transactions, allBudgets, categories, currentMonth]);
 
   const symbol = user?.currencySymbol ?? '₦';
   const name = user?.name ?? 'there';
@@ -52,73 +107,12 @@ export function useDashboardData() {
     };
   }
 
-  // Filter transactions and budgets by current month for dashboard totals
-  const currentMonthTxs = transactions.filter((t) => t.date.startsWith(currentMonth));
-  const currentMonthBudgets = allBudgets.filter((b) => b.month === currentMonth);
-
-  const totalIncome = currentMonthTxs
-    .filter((t) => t.type === TransactionType.Income)
-    .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-  const totalSpent = currentMonthTxs
-    .filter((t) => t.type === TransactionType.Expense)
-    .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-
-  const totalBalance = totalIncome - totalSpent;
-
-  const totalBudget = currentMonthBudgets.reduce((sum, b) => sum + (b.amount ?? 0), 0);
-  
-  const saved = currentMonthTxs
-    .filter((t) => t.categoryId === SAVINGS_CATEGORY_ID)
-    .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-
-  const budgetUsed = totalBudget > 0 ? totalSpent / totalBudget : 0;
-  const budgetRemaining = totalBudget - totalSpent;
-
-  const spendingMap = currentMonthTxs.reduce(
-    (acc, t) => {
-      if (!t.categoryId) return acc;
-      acc[t.categoryId] = (acc[t.categoryId] || 0) + (t.amount ?? 0);
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
-
-  // cat.budgetAmount is a denormalised copy that only the category editor writes;
-  // budgets created from the budget screen never update it. Prefer this month's
-  // actual budget document and fall back to the category field.
-  const budgetByCategory = new Map(currentMonthBudgets.map((b) => [b.categoryId, b.amount]));
-
-  const topCategories = categories
-    .filter((c) => c.type === CategoryType.Expense)
-    .map((cat) => {
-      const spent = spendingMap[cat.id] ?? 0;
-      const budget = budgetByCategory.get(cat.id) ?? cat.budgetAmount ?? 0;
-      // A category with no budget has nothing to measure against, so the bar stays
-      // empty. Dividing by a 0 budget yielded NaN, which rendered as width "NaN%"
-      // and painted a full bar — every seeded category looked maxed out at zero spend.
-      const pct = budget > 0 ? Math.min(spent / budget, 1) : 0;
-      return { ...cat, spent, pct };
-    })
-    .sort((a, b) => b.spent - a.spent)
-    .slice(0, 3);
-
-  const recentTxs = transactions.slice(0, 4);
-
   return {
     loading: !isLoaded,
     error: null,
     name,
     avatarSeed: user?.avatarSeed,
     symbol,
-    totalBalance,
-    totalIncome,
-    totalSpent,
-    totalBudget,
-    saved,
-    budgetUsed,
-    budgetRemaining,
-    topCategories,
-    recentTxs,
-    budgets: currentMonthBudgets,
+    ...derived,
   };
 }

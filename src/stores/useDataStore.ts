@@ -27,47 +27,72 @@ export const useDataStore = create<DataStore>((set) => ({
   clear: () => set({ transactions: [], categories: [], budgets: [], isLoaded: false }),
 }));
 
+/**
+ * Single-entry memo for the category join.
+ *
+ * `useJoinedTransactions` has seven call sites and all four tabs stay mounted,
+ * so a naive join re-ran on every render of every screen — O(transactions ×
+ * categories) each time, returning a fresh array identity that invalidated
+ * every downstream useMemo. Caching on the input identities means the join
+ * runs once per Firestore snapshot and every consumer shares one reference.
+ */
+function memoizeJoin<TRow extends { categoryId: string | null }, TOut>(
+  join: (row: TRow, cat: CategoryDoc | undefined) => TOut,
+) {
+  let lastRows: TRow[] | null = null;
+  let lastCats: CategoryDoc[] | null = null;
+  let lastResult: TOut[] = [];
+
+  return (rows: TRow[], categories: CategoryDoc[]): TOut[] => {
+    if (rows === lastRows && categories === lastCats) return lastResult;
+
+    const byId = new Map(categories.map((c) => [c.id, c]));
+    lastResult = rows.map((row) =>
+      join(row, row.categoryId ? byId.get(row.categoryId) : undefined),
+    );
+    lastRows = rows;
+    lastCats = categories;
+    return lastResult;
+  };
+}
+
+const EMPTY_CATEGORY = {
+  categoryName: null,
+  categoryIcon: null,
+  categoryColor: null,
+  categorySoftColor: null,
+} as const;
+
+function categoryFields(cat: CategoryDoc | undefined) {
+  if (!cat) return EMPTY_CATEGORY;
+  return {
+    categoryName: cat.name,
+    categoryIcon: cat.icon,
+    categoryColor: cat.color,
+    categorySoftColor: cat.softColor,
+  };
+}
+
+const joinTransactions = memoizeJoin<TransactionDoc, TransactionWithCategory>((tx, cat) => ({
+  ...tx,
+  ...categoryFields(cat),
+}));
+
+const joinBudgets = memoizeJoin<BudgetDoc, BudgetWithCategory>((b, cat) => ({
+  ...b,
+  ...categoryFields(cat),
+}));
+
 export function useJoinedTransactions(): TransactionWithCategory[] {
   const transactions = useDataStore((s) => s.transactions);
   const categories = useDataStore((s) => s.categories);
 
-  return transactions.map((tx) => {
-    if (!tx.categoryId) {
-      return { ...tx, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-    }
-    const cat = categories.find((c) => c.id === tx.categoryId);
-    if (!cat) {
-      return { ...tx, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-    }
-    return {
-      ...tx,
-      categoryName: cat.name,
-      categoryIcon: cat.icon,
-      categoryColor: cat.color,
-      categorySoftColor: cat.softColor,
-    };
-  });
+  return joinTransactions(transactions, categories);
 }
 
 export function useJoinedBudgets(): BudgetWithCategory[] {
   const budgets = useDataStore((s) => s.budgets);
   const categories = useDataStore((s) => s.categories);
 
-  return budgets.map((b) => {
-    if (!b.categoryId) {
-      return { ...b, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-    }
-    const cat = categories.find((c) => c.id === b.categoryId);
-    if (!cat) {
-      return { ...b, categoryName: null, categoryIcon: null, categoryColor: null, categorySoftColor: null };
-    }
-    return {
-      ...b,
-      categoryName: cat.name,
-      categoryIcon: cat.icon,
-      categoryColor: cat.color,
-      categorySoftColor: cat.softColor,
-    };
-  });
+  return joinBudgets(budgets, categories);
 }
-

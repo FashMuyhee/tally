@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import {
   startOfWeek,
   endOfWeek,
@@ -293,6 +293,50 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
   const transactions = useJoinedTransactions();
   const isLoaded = useDataStore((s) => s.isLoaded);
 
+  // Memoised because buildBarData walks the whole transaction list once per bar
+  // (twelve times for the Year period) and the insights tab stays mounted.
+  const derived = useMemo(() => {
+    const range = getDateRange(period, customRange);
+    const { start, end } = range;
+    const { start: prevStart, end: prevEnd } = getPrevDateRange(period, customRange);
+
+    const periodExpenses = filterExpenses(transactions, start, end);
+    const spent = periodExpenses.reduce((sum, t) => sum + (t.amount ?? 0), 0);
+
+    const lastPeriodSpent = filterExpenses(transactions, prevStart, prevEnd).reduce(
+      (sum, t) => sum + (t.amount ?? 0),
+      0,
+    );
+
+    const catMap = new Map<string, { name: string; color: string; value: number }>();
+    periodExpenses.forEach((t) => {
+      const key = t.categoryId ?? 'other';
+      const existing = catMap.get(key);
+      if (existing) {
+        existing.value += t.amount ?? 0;
+      } else {
+        catMap.set(key, {
+          name: t.categoryName ?? 'Other',
+          color: t.categoryColor ?? '#888888',
+          value: t.amount ?? 0,
+        });
+      }
+    });
+
+    const catSegments = Array.from(catMap.values())
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
+
+    return {
+      spent,
+      lastPeriodSpent,
+      catSegments,
+      barData: buildBarData(period, transactions, range),
+      insightText: generateInsight(period, spent, lastPeriodSpent, catSegments),
+      periodLabel: headingLabel(period, range),
+    };
+  }, [transactions, period, customRange]);
+
   const symbol = user?.currencySymbol ?? '₦';
 
   if (privacyMode) {
@@ -309,48 +353,9 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
     };
   }
 
-  const range = getDateRange(period, customRange);
-  const { start, end } = range;
-  const { start: prevStart, end: prevEnd } = getPrevDateRange(period, customRange);
-
-  const periodExpenses = filterExpenses(transactions, start, end);
-  const spent = periodExpenses.reduce((sum, t) => sum + (t.amount ?? 0), 0);
-
-  const lastPeriodSpent = filterExpenses(transactions, prevStart, prevEnd).reduce(
-    (sum, t) => sum + (t.amount ?? 0),
-    0,
-  );
-
-  const catMap = new Map<string, { name: string; color: string; value: number }>();
-  periodExpenses.forEach((t) => {
-    const key = t.categoryId ?? 'other';
-    const existing = catMap.get(key);
-    if (existing) {
-      existing.value += t.amount ?? 0;
-    } else {
-      catMap.set(key, {
-        name: t.categoryName ?? 'Other',
-        color: t.categoryColor ?? '#888888',
-        value: t.amount ?? 0,
-      });
-    }
-  });
-
-  const catSegments = Array.from(catMap.values())
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 5);
-
-  const barData = buildBarData(period, transactions, range);
-  const insightText = generateInsight(period, spent, lastPeriodSpent, catSegments);
-
   return {
     symbol,
-    spent,
-    lastPeriodSpent,
-    barData,
-    catSegments,
-    insightText,
-    periodLabel: headingLabel(period, range),
+    ...derived,
     prevPeriodLabel: PREV_PERIOD_LABEL[period],
     loading: !isLoaded,
   };
