@@ -16,7 +16,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
-import { BusyOverlay, ConfirmSheet } from '@/components/ui';
+import { ConfirmSheet } from '@/components/ui';
 import { updateUser } from '@/db/queries';
 import { categoriesRef, transactionsRef, budgetsRef, createBatch } from '@/db/client';
 import { getDocs } from '@react-native-firebase/firestore';
@@ -29,6 +29,8 @@ import {
   SettingsSection,
   UserCard,
   AvatarSheet,
+  ResetOverlay,
+  type ResetPhase,
 } from '@/features/profile/components';
 import { useGetCategories } from '@/features/categories/hooks';
 import { WalkthroughTarget } from '@/components/walkthrough';
@@ -37,6 +39,15 @@ const APP_VERSION = Constants.expoConfig?.version ?? '—';
 
 /** Firestore's hard limit on operations in a single write batch. */
 const BATCH_LIMIT = 500;
+
+/**
+ * A small account finishes resetting in well under a second, which turns the
+ * whole sequence into a flicker. Hold the overlay long enough to be read.
+ */
+const MIN_RESET_MS = 1800;
+const DONE_HOLD_MS = 900;
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const THEME_LABELS: Record<string, string> = {
   light: 'Light',
@@ -63,6 +74,10 @@ export default function Profile() {
 
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [resetPhase, setResetPhase] = useState<ResetPhase>('reading');
+  const [resetProgress, setResetProgress] = useState(0);
+  const [resetDeleted, setResetDeleted] = useState(0);
+  const [resetTotal, setResetTotal] = useState(0);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
   const [avatarSheetOpen, setAvatarSheetOpen] = useState(false);
@@ -94,38 +109,61 @@ export default function Profile() {
     // The confirm sheet has already animated out by the time this runs, so
     // without a cover the app looked idle while a large account was being
     // deleted in chunks, and nothing said the work was still going.
+    setResetPhase('reading');
+    setResetProgress(0);
+    setResetDeleted(0);
+    setResetTotal(0);
     setResetting(true);
+    const startedAt = Date.now();
+
     try {
-      // Delete all user subcollections
       const [txSnap, catSnap, budSnap] = await Promise.all([
         getDocs(transactionsRef(uid)),
         getDocs(categoriesRef(uid)),
         getDocs(budgetsRef(uid)),
       ]);
+
       // Firestore caps a write batch at 500 operations, so an account with more
       // than that many documents used to fail the whole reset and fall into the
-      // generic error toast. Commit in chunks instead.
+      // generic error toast. Commit in chunks instead, and report each one.
       const refs = [...txSnap.docs, ...catSnap.docs, ...budSnap.docs].map((d) => d.ref);
+      setResetTotal(refs.length);
+      setResetPhase('deleting');
+
       for (let i = 0; i < refs.length; i += BATCH_LIMIT) {
+        const chunk = refs.slice(i, i + BATCH_LIMIT);
+        // Reported before the commit, not after: the label reads "Removing X
+        // of Y", so X is what is in flight. Counting completions instead left
+        // every account under one batch showing "0 of N" for the whole phase.
+        const reached = i + chunk.length;
+        setResetDeleted(reached);
+        setResetProgress(reached / refs.length);
+
         const batch = createBatch();
-        refs.slice(i, i + BATCH_LIMIT).forEach((ref) => batch.delete(ref));
+        chunk.forEach((ref) => batch.delete(ref));
         await batch.commit();
       }
 
-      // Re-seed default categories
+      setResetPhase('restoring');
       await seedUserData(uid);
 
-      bumpMutation();
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < MIN_RESET_MS) await delay(MIN_RESET_MS - elapsed);
+
+      setResetPhase('done');
       haptics.success();
+      bumpMutation();
+      await delay(DONE_HOLD_MS);
+
+      setResetting(false);
       toast.success('All data cleared and defaults restored');
       // Profile is now describing an account that no longer has anything in it.
       // Land on the dashboard, which explains what to do next.
       router.push('/(tabs)' as never);
     } catch {
+      setResetting(false);
       haptics.error();
       toast.error('Something went wrong during reset — please try again');
-    } finally {
-      setResetting(false);
     }
   }
 
@@ -277,10 +315,12 @@ export default function Profile() {
         onCancel={() => setResetConfirmOpen(false)}
       />
 
-      <BusyOverlay
+      <ResetOverlay
         visible={resetting}
-        title="Resetting your data"
-        message="Deleting your transactions, budgets, and categories, then restoring the defaults. Please wait."
+        phase={resetPhase}
+        progress={resetProgress}
+        deleted={resetDeleted}
+        total={resetTotal}
       />
     </View>
   );

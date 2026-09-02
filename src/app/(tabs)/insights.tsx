@@ -4,6 +4,7 @@ import { Screen } from '@/components/layout';
 import {
   CategoryBreakdownCard,
   InsightCard,
+  InsightsEmptyState,
   Period,
   PeriodSelector,
   SpendChartCard,
@@ -28,6 +29,7 @@ export default function Insights() {
     insightText,
     periodLabel,
     prevPeriodLabel,
+    hasAnyTransactions,
     loading,
   } = useInsightsData(activePeriod, customRange);
 
@@ -54,10 +56,16 @@ export default function Insights() {
         </View>
 
         <View className="px-4 gap-4">
-          <PeriodSelector active={activePeriod} onChange={handlePeriodChange} />
+          {/* Nothing recorded means nothing to filter, so the period tabs stay
+              out of the way rather than sitting above three empty charts. */}
+          {(loading || hasAnyTransactions) && (
+            <PeriodSelector active={activePeriod} onChange={handlePeriodChange} />
+          )}
 
           {loading ? (
             <InsightsSkeleton />
+          ) : !hasAnyTransactions ? (
+            <InsightsEmptyState />
           ) : (
             <>
               <WalkthroughTarget id="insights-chart">

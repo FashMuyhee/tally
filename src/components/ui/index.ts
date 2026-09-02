@@ -2,7 +2,6 @@ export { AppSwitch } from './AppSwitch';
 export { ConfirmSheet } from './ConfirmSheet';
 export { ModalHeader } from './ModalHeader';
 export { Button } from './Button';
-export { BusyOverlay } from './BusyOverlay';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';
 export { CatChip } from './CatChip';

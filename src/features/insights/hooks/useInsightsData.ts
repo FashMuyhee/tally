@@ -75,6 +75,8 @@ export interface InsightsData {
   periodLabel: string;
   /** Comparison label, e.g. "last month" or "the previous period". */
   prevPeriodLabel: string;
+  /** Whether the account has any transaction at all, in any period. */
+  hasAnyTransactions: boolean;
   loading: boolean;
 }
 
@@ -349,6 +351,9 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
       insightText: PRIVACY_INSIGHT_TEXT,
       periodLabel: 'This Month',
       prevPeriodLabel: PREV_PERIOD_LABEL.Month,
+      // Privacy mode shows decoys, so it must never fall through to the
+      // "nothing recorded yet" state and give the real account away.
+      hasAnyTransactions: true,
       loading: false,
     };
   }
@@ -357,6 +362,7 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
     symbol,
     ...derived,
     prevPeriodLabel: PREV_PERIOD_LABEL[period],
+    hasAnyTransactions: transactions.length > 0,
     loading: !isLoaded,
   };
 }
