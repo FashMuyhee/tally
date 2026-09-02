@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text } from 'react-native';
 import { haptics } from '@/lib';
 import { Money } from '@/components/ui';
 
@@ -10,10 +10,22 @@ interface Props {
   onSelect: (value: number) => void;
 }
 
-/** Horizontal row of tappable amount shortcut chips. */
+/**
+ * Horizontal row of tappable amount shortcut chips.
+ *
+ * Chips size to their own content and scroll rather than sharing the width
+ * equally: five equal columns are narrower than "₦ 100k" renders, so the label
+ * wrapped mid-number ("20.0" above "0k"). Scrolling also keeps this working for
+ * currencies whose presets are longer than the naira ladder.
+ */
 export function AmountPresets({ presets, current, onSelect }: Props) {
   return (
-    <View className="flex-row flex-wrap gap-2">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ gap: 8, paddingRight: 8 }}
+    >
       {presets.map((p) => {
         const active = current === p;
         return (
@@ -28,7 +40,8 @@ export function AmountPresets({ presets, current, onSelect }: Props) {
             }`}
           >
             <Text
-              className={`text-[13px] font-geist-mono-semibold ${
+              numberOfLines={1}
+              className={`text-[13px] font-geist-mono-semibold text-center ${
                 active ? 'text-bg' : 'text-text2'
               }`}
             >
@@ -37,6 +50,6 @@ export function AmountPresets({ presets, current, onSelect }: Props) {
           </Pressable>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }

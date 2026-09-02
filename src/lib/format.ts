@@ -34,12 +34,20 @@ export function formatAmount(amount: number, symbol = '₦'): string {
 
 /**
  * Formats a number into a shorter currency representation (k/M).
- * Example: 1500000 -> ₦1.5M
+ *
+ * Trailing zeros are dropped — `20.00k` is two characters of nothing, and the
+ * budget preset chips are narrow enough that it pushed them onto two lines.
+ * Example: 1500000 -> ₦1.5M, 20000 -> ₦20k, 500 -> ₦500
  */
+function trimZeros(value: number): string {
+  // toFixed then back through Number: 20.0 -> "20", 1.50 -> "1.5", 248.5 -> "248.5".
+  return String(Number(value.toFixed(1)));
+}
+
 export function formatAmountShort(amount: number, symbol = '₦'): string {
-  if (amount >= 1_000_000) return `${symbol}${(amount / 1_000_000).toFixed(2)}M`;
-  if (amount >= 1_000) return `${symbol}${(amount / 1_000).toFixed(2)}k`;
-  return `${symbol}${amount.toFixed(2)}`;
+  if (amount >= 1_000_000) return `${symbol}${trimZeros(amount / 1_000_000)}M`;
+  if (amount >= 1_000) return `${symbol}${trimZeros(amount / 1_000)}k`;
+  return `${symbol}${trimZeros(amount)}`;
 }
 
 /**
