@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { toast } from 'sonner-native';
@@ -40,6 +41,8 @@ export function useProfileSettings() {
   const replayWalkthrough = useAppStore((s) => s.replayWalkthrough);
 
   const categoryCount = useDataStore((s) => s.categories.length);
+  const budgets = useDataStore((s) => s.budgets);
+  const budgetCount = budgets.filter((b) => b.month === format(new Date(), 'yyyy-MM')).length;
 
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
@@ -92,6 +95,7 @@ export function useProfileSettings() {
     appVersion: APP_VERSION,
 
     categoryCount,
+    budgetCount,
     currencyCode: user?.currency ?? 'NGN',
     currencySymbol: user?.currencySymbol ?? '₦',
     themeLabel: THEME_LABELS[theme],

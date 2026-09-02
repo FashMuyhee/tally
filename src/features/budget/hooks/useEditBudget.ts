@@ -78,8 +78,11 @@ export function useEditBudget() {
       await deleteBudget(authUser.uid, id);
       haptics.success();
       toast.success('Budget removed — spending will no longer be tracked for this category');
-      router.back();
-      router.back(); // pop both edit and detail
+      // Popping a fixed number of screens assumed this was always reached as
+      // list → detail → edit. Naming the destination instead survives any other
+      // route into this screen, and the detail screen for a deleted budget is
+      // never left on the stack.
+      router.dismissTo('/budget');
     } catch {
       haptics.error();
       toast.error('Something went wrong removing your budget — please try again');

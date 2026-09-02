@@ -4,12 +4,16 @@ import React from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Card, CatChip, ModalHeader, Money } from '@/components/ui';
 import { Screen } from '@/components/layout';
-import { CategoryTxEmptyState } from '@/features/categories/components';
-import { useCategoryDetail } from '@/features/categories/hooks';
+import {
+  CategoryBudgetCard,
+  CategoryBudgetSheet,
+  CategoryTxEmptyState,
+} from '@/features/categories/components';
+import { useCategoryBudget, useCategoryDetail } from '@/features/categories/hooks';
 import { TxFilterBar } from '@/features/shared/components';
 import { TransactionGroup } from '@/features/activity/components';
 import { BarChart } from '@/components/charts';
-import { useTheme } from '@/lib';
+import { CategoryType, useTheme } from '@/lib';
 import { AddTrxnFab } from '@/features/transaction/components';
 
 export default function CategoryDetail() {
@@ -25,6 +29,8 @@ export default function CategoryDetail() {
     setFilter,
     groupedByDate,
   } = useCategoryDetail();
+
+  const budget = useCategoryBudget(category?.id);
 
   if (loading || !category) {
     return (
@@ -88,6 +94,25 @@ export default function CategoryDetail() {
           </Card>
         </View>
 
+        {/* Budgets only apply to spending, so income categories skip this.
+            Held back until the collection has arrived, so a category that does
+            have a budget never flashes "No budget set" first. */}
+        {category.type === CategoryType.Expense && !budget.loading && (
+          <View className="mx-5 mb-5">
+            <CategoryBudgetCard
+              monthLabel={budget.monthLabel}
+              hasBudget={budget.hasBudget}
+              limit={budget.limit}
+              spent={budget.spent}
+              rollover={budget.rollover}
+              pct={budget.pct}
+              isFallback={budget.isFallback}
+              color={color}
+              onEdit={budget.openSheet}
+            />
+          </View>
+        )}
+
         {/* Spending chart — last 6 months */}
         {txCount > 0 && (
           <View className="mx-5 mb-5">
@@ -120,6 +145,25 @@ export default function CategoryDetail() {
         </View>
       </ScrollView>
       <AddTrxnFab category={category.id} color={color} />
+
+      <CategoryBudgetSheet
+        visible={budget.sheetOpen}
+        onClose={budget.closeSheet}
+        categoryName={category.name}
+        monthLabel={budget.monthLabel}
+        editing={budget.hasBudget}
+        currency={budget.currency}
+        amount={budget.amount}
+        onAmountChange={budget.setAmount}
+        alertThreshold={budget.alertThreshold}
+        onAlertThresholdChange={budget.setAlertThreshold}
+        rollOver={budget.rollOver}
+        onRollOverChange={budget.setRollOver}
+        repeatMonthly={budget.repeatMonthly}
+        onRepeatMonthlyChange={budget.setRepeatMonthly}
+        saving={budget.saving}
+        onSave={budget.handleSave}
+      />
     </Screen>
   );
 }

@@ -32,7 +32,12 @@ import {
 } from '@/lib/privacy-data';
 
 type BarDatum = { label: string; value: number; active?: boolean };
-type CatSegment = { name: string; value: number; color: string };
+/**
+ * `id` is the category document id, and is what makes a legend row navigable.
+ * It is absent for uncategorised spend and for the privacy-mode decoys, neither
+ * of which has a category screen to open.
+ */
+type CatSegment = { name: string; value: number; color: string; id?: string | null };
 
 /** Noun used when a period is referred to inside a sentence ("this month"). */
 const PERIOD_NOUN: Record<Period, string> = {
@@ -310,7 +315,7 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
       0,
     );
 
-    const catMap = new Map<string, { name: string; color: string; value: number }>();
+    const catMap = new Map<string, CatSegment>();
     periodExpenses.forEach((t) => {
       const key = t.categoryId ?? 'other';
       const existing = catMap.get(key);
@@ -318,6 +323,7 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
         existing.value += t.amount ?? 0;
       } else {
         catMap.set(key, {
+          id: t.categoryId,
           name: t.categoryName ?? 'Other',
           color: t.categoryColor ?? '#888888',
           value: t.amount ?? 0,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { CatChip } from '@/components/ui';
 import { formatDate, formatTime, TransactionType } from '@/lib';
 import { Link } from 'expo-router';

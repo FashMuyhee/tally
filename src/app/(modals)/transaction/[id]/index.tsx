@@ -49,7 +49,16 @@ export default function TransactionDetail() {
   }
 
   const metaRows = [
-    { label: 'Category', value: tx?.categoryName ?? 'Other' },
+    {
+      label: 'Category',
+      value: tx?.categoryName ?? 'Other',
+      onPress: tx.categoryId
+        ? () => {
+            haptics.tap();
+            router.push(`/(modals)/categories/${tx.categoryId}` as never);
+          }
+        : undefined,
+    },
     { label: 'Note', value: tx?.note ?? '—' },
     {
       label: 'Repeat',

@@ -1,3 +1,5 @@
+export { CategoryBudgetCard } from './CategoryBudgetCard';
+export { CategoryBudgetSheet } from './CategoryBudgetSheet';
 export { CategoryColorPicker } from './CategoryColorPicker';
 export { CategoryTxEmptyState } from './CategoryTxEmptyState';
 export { CategoryPreviewHero } from './CategoryPreviewHero';
