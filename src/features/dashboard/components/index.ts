@@ -10,3 +10,6 @@ export {
   RecentActivityCardSkeleton,
   DashboardSkeleton,
 } from './DashboardSkeletons';
+export { CoiledArrow } from './CoiledArrow';
+export { DashboardFirstRun } from './DashboardFirstRun';
+export { FirstTransactionPrompt } from './FirstTransactionPrompt';

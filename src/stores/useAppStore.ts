@@ -73,6 +73,12 @@ interface AppStore {
   markWalkthroughSeen: (uid: string) => void;
   /** Clears the "seen" mark so the tour replays — used by Profile → Replay tour. */
   replayWalkthrough: (uid: string) => void;
+  /**
+   * Session-only. The tour no longer runs itself for a new account: the
+   * dashboard's own first-run state does that job in context. It now starts
+   * only when Profile → Replay walkthrough asks for it.
+   */
+  walkthroughReplayRequested: boolean;
 
   appLockEnabled: boolean;
   setAppLockEnabled: (enabled: boolean) => void;
@@ -126,8 +132,12 @@ export const useAppStore = create<AppStore>()(
             ? s
             : { walkthroughSeenUids: [...s.walkthroughSeenUids, uid] },
         ),
+      walkthroughReplayRequested: false,
       replayWalkthrough: (uid) =>
-        set((s) => ({ walkthroughSeenUids: s.walkthroughSeenUids.filter((u) => u !== uid) })),
+        set((s) => ({
+          walkthroughSeenUids: s.walkthroughSeenUids.filter((u) => u !== uid),
+          walkthroughReplayRequested: true,
+        })),
 
       appLockEnabled: false,
       setAppLockEnabled: (appLockEnabled) => set({ appLockEnabled }),

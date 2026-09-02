@@ -1,14 +1,21 @@
+import { router } from 'expo-router';
+import { ReceiptTextIcon as ReceiptText, SearchXIcon as SearchX } from 'lucide-nativewind';
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Screen } from '@/components/layout';
-import { PageHeader } from '@/components/ui';
+import { EmptyState, PageHeader } from '@/components/ui';
 import { SearchBar, TransactionGroup, ActivitySkeleton } from '@/features/activity/components';
 import { useActivityFilters } from '@/features/activity/hooks';
 import { TxFilterBar } from '@/features/shared/components';
+import { FilterPeriod, haptics } from '@/lib';
 import { WalkthroughTarget } from '@/components/walkthrough';
 
 export default function Activity() {
-  const { filteredGroups, filter, setFilter, loading } = useActivityFilters();
+  const { filteredGroups, filter, setFilter, loading, transactions } = useActivityFilters();
+
+  // "Nothing here" and "nothing matches" are different problems with different
+  // fixes, and the screen used to show one bare line for both.
+  const hasAnyTransactions = transactions.length > 0;
 
   return (
     <View className="flex-1 bg-bg">
@@ -35,9 +42,30 @@ export default function Activity() {
               contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
             >
               {filteredGroups.length === 0 ? (
-                <View className="pt-[60px] items-center">
-                  <Text className="text-[15px] font-geist text-text3">No transactions found</Text>
-                </View>
+                hasAnyTransactions ? (
+                  <EmptyState
+                    icon={SearchX}
+                    title="Nothing matches those filters"
+                    description="No transactions fall inside the type and period you picked. Widen the range, or clear the filters to see everything again."
+                    action={{
+                      label: 'Clear filters',
+                      onPress: () => setFilter({ type: 'all', period: FilterPeriod.All }),
+                    }}
+                  />
+                ) : (
+                  <EmptyState
+                    icon={ReceiptText}
+                    title="Nothing logged yet"
+                    description="Add an expense or income and it lands here, grouped by day so a whole week reads at a glance."
+                    action={{
+                      label: 'Add a transaction',
+                      onPress: () => {
+                        haptics.tap();
+                        router.push('/(modals)/add-transaction' as never);
+                      },
+                    }}
+                  />
+                )
               ) : (
                 filteredGroups.map(([date, txs]) => (
                   <TransactionGroup key={date} date={date} transactions={txs} />

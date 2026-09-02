@@ -5,6 +5,8 @@ import { PageHeader } from '@/components/ui';
 import {
   BalanceCard,
   BudgetProgressCard,
+  DashboardFirstRun,
+  FirstTransactionPrompt,
   RecentActivityCard,
   TopCategoriesCard,
   DashboardSkeleton,
@@ -28,10 +30,16 @@ export default function Dashboard() {
     totalBudget,
     topCategories,
     recentTxs,
+    transactionCount,
     avatarSeed,
   } = useDashboardData();
 
   const avatarUrl = useAvatar(name, avatarSeed);
+
+  // Three states, not one. An account with nothing in it gets a single next
+  // action; an account with a budget but no spend gets the step after that.
+  const isFirstRun = !loading && transactionCount === 0 && totalBudget === 0;
+  const awaitingFirstTransaction = !loading && transactionCount === 0 && totalBudget > 0;
 
   return (
     <View className="flex-1 bg-bg">
@@ -51,6 +59,8 @@ export default function Dashboard() {
 
         {loading ? (
           <DashboardSkeleton />
+        ) : isFirstRun ? (
+          <DashboardFirstRun name={name} />
         ) : (
           <View className="px-4 gap-4">
             <WalkthroughTarget id="balance-card">
@@ -72,11 +82,17 @@ export default function Dashboard() {
               />
             </WalkthroughTarget>
 
-            <WalkthroughTarget id="top-categories">
-              <TopCategoriesCard categories={topCategories} symbol={symbol} />
-            </WalkthroughTarget>
+            {awaitingFirstTransaction ? (
+              <FirstTransactionPrompt />
+            ) : (
+              <>
+                <WalkthroughTarget id="top-categories">
+                  <TopCategoriesCard categories={topCategories} symbol={symbol} />
+                </WalkthroughTarget>
 
-            <RecentActivityCard transactions={recentTxs} />
+                <RecentActivityCard transactions={recentTxs} />
+              </>
+            )}
           </View>
         )}
       </Screen>

@@ -36,6 +36,7 @@ export function WalkthroughProvider({ children }: Props) {
   const user = useAppStore((s) => s.user);
   const seenUids = useAppStore((s) => s.walkthroughSeenUids);
   const markWalkthroughSeen = useAppStore((s) => s.markWalkthroughSeen);
+  const replayRequested = useAppStore((s) => s.walkthroughReplayRequested);
 
   const [activeUid, setActiveUid] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -59,7 +60,11 @@ export function WalkthroughProvider({ children }: Props) {
   const registry = useRef({ register, unregister }).current;
 
   const uid = user?.uid ?? null;
-  const pending = !!uid && !!user?.onboardingComplete && !seenUids.includes(uid);
+  // A new account is now oriented by the dashboard's first-run state, in place
+  // and in context, rather than by a ten-step overlay tour before it has any
+  // data to point at. The tour is kept for Profile → Replay walkthrough, which
+  // is the only thing that arms it.
+  const pending = replayRequested && !!uid && !!user?.onboardingComplete && !seenUids.includes(uid);
 
   // Re-arms itself whenever a dependency changes rather than latching on a ref.
   // The previous version cleared its timer on any re-run and refused to schedule

@@ -83,6 +83,7 @@ export function useDashboardData() {
       budgetRemaining: totalBudget - totalSpent,
       topCategories,
       recentTxs: transactions.slice(0, 4),
+      transactionCount: transactions.length,
       budgets: currentMonthBudgets,
     };
   }, [transactions, allBudgets, categories, currentMonth]);
@@ -104,6 +105,9 @@ export function useDashboardData() {
       budgetRemaining: PRIVACY_BUDGET_REMAINING,
       topCategories: PRIVACY_TOP_CATEGORIES as any,
       recentTxs: PRIVACY_TRANSACTIONS.slice(0, 4) as any,
+      // Non-zero so privacy mode never drops into the first-run state and
+      // reveals that the real account is empty.
+      transactionCount: PRIVACY_TRANSACTIONS.length,
       budgets: [],
       loading: !isLoaded,
       error: null,
