@@ -156,7 +156,6 @@ export default function Profile() {
       await delay(DONE_HOLD_MS);
 
       setResetting(false);
-      toast.success('All data cleared and defaults restored');
       // Profile is now describing an account that no longer has anything in it.
       // Land on the dashboard, which explains what to do next.
       router.push('/(tabs)' as never);
