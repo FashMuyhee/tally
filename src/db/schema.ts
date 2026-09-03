@@ -57,6 +57,15 @@ export interface TransactionDoc {
   recurringSourceId?: string | null;
   /** Absent on documents written before receipts existed — read as `?? []`. */
   receipts?: ReceiptImage[];
+  /**
+   * Free-form labels that cut across categories — `work`, `reimbursable`,
+   * `detty-december`. Stored denormalised on the transaction so a write stays a
+   * single document, and read from the synced store rather than queried.
+   *
+   * Lowercased on write so `Work` and `work` are the same tag. Absent on
+   * documents written before tags existed — read as `?? []`.
+   */
+  tags?: string[];
   createdAt: string;
 }
 

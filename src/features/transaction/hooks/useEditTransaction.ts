@@ -8,12 +8,15 @@ import {
   addPeriod,
   anchorDayOf,
   DATE_KEY,
+  cleanTags,
   deleteReceiptFiles,
   diffReceipts,
   formatDisplayAmount,
   haptics,
   isRecurringPeriod,
   RecurringPeriod,
+  suggestMerchants,
+  suggestTags,
   uploadReceipts,
 } from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
@@ -47,6 +50,7 @@ export function useEditTransaction() {
   const categories = useDataStore((s) => s.categories);
   const transactions = useJoinedTransactions();
   const txsLoaded = useDataStore((s) => s.loaded.transactions);
+  const allTransactions = useDataStore((s) => s.transactions);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const tx = useMemo(() => transactions.find((t) => t.id === id) ?? null, [transactions, id]);
@@ -60,6 +64,7 @@ export function useEditTransaction() {
   const [selectedCat, setSelectedCat] = useState<string | null>(() => tx?.categoryId ?? null);
   const [merchant, setMerchant] = useState(() => tx?.merchant ?? '');
   const [note, setNote] = useState(() => tx?.note ?? '');
+  const [tags, setTags] = useState<string[]>(() => tx?.tags ?? []);
   const [recurring, setRecurring] = useState(() => !!tx?.isRecurring);
   const [recurringPeriod, setRecurringPeriod] = useState<RecurringPeriod>(() =>
     isRecurringPeriod(tx?.recurringPeriod) ? tx.recurringPeriod : RecurringPeriod.Monthly,
@@ -85,6 +90,7 @@ export function useEditTransaction() {
     setSelectedCat(tx.categoryId);
     setMerchant(tx.merchant ?? '');
     setNote(tx.note ?? '');
+    setTags(tx.tags ?? []);
     setRecurring(!!tx.isRecurring);
     setRecurringPeriod(
       isRecurringPeriod(tx.recurringPeriod) ? tx.recurringPeriod : RecurringPeriod.Monthly,
@@ -100,6 +106,16 @@ export function useEditTransaction() {
    * `CategoryGrid` stays memoised while the user types in the fields below it.
    * Falls back to the full list if the type has none of its own.
    */
+  // Same rows already in the store, so neither suggestion costs a read.
+  const merchantSuggestions = useMemo(
+    () => suggestMerchants(allTransactions, merchant),
+    [allTransactions, merchant],
+  );
+  const suggestTagsFor = useCallback(
+    (query: string) => suggestTags(allTransactions, query, tags),
+    [allTransactions, tags],
+  );
+
   const typeCategories = useMemo(() => {
     if (!tx) return categories;
     const forType = categories.filter((c) => c.type === tx.type);
@@ -173,6 +189,7 @@ export function useEditTransaction() {
         categoryId: selectedCat,
         merchant: merchant.trim(),
         note: note.trim() || null,
+        tags: cleanTags(tags),
         date: dateKey,
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
@@ -222,6 +239,10 @@ export function useEditTransaction() {
     setMerchant,
     note,
     setNote,
+    tags,
+    setTags,
+    merchantSuggestions,
+    suggestTags: suggestTagsFor,
     recurring,
     setRecurring,
     recurringPeriod,

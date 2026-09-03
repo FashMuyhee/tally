@@ -25,6 +25,7 @@ export async function insertTransaction(
     recurringPeriod?: string | null;
     recurringNextDate?: string | null;
     receipts?: ReceiptImage[];
+    tags?: string[];
   },
 ) {
   const record: TransactionDoc = {
@@ -41,6 +42,7 @@ export async function insertTransaction(
     recurringNextDate: data.recurringNextDate ?? null,
     recurringSourceId: null,
     receipts: data.receipts ?? [],
+    tags: data.tags ?? [],
     createdAt: new Date().toISOString(),
   };
   await setDoc(doc(transactionsRef(uid), data.id), record);
@@ -65,6 +67,7 @@ export async function updateTransaction(
     recurringPeriod?: string | null;
     recurringNextDate?: string | null;
     receipts?: ReceiptImage[];
+    tags?: string[];
   },
 ) {
   await updateDoc(doc(transactionsRef(uid), id), data);

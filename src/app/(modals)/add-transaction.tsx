@@ -31,6 +31,10 @@ export default function AddTransaction() {
     setMerchant,
     note,
     setNote,
+    tags,
+    setTags,
+    merchantSuggestions,
+    suggestTags,
     recurring,
     setRecurring,
     recurringPeriod,
@@ -85,8 +89,12 @@ export default function AddTransaction() {
         <TransactionFieldsCard
           merchant={merchant}
           onMerchantChange={setMerchant}
+          merchantSuggestions={merchantSuggestions}
           note={note}
           onNoteChange={setNote}
+          tags={tags}
+          onTagsChange={setTags}
+          suggestTags={suggestTags}
           date={date}
           onDateChange={setDate}
           recurring={recurring}

@@ -59,7 +59,8 @@ export default function TransactionDetail() {
           }
         : undefined,
     },
-    { label: 'Note', value: tx?.note ?? '—' },
+    ...(tx.tags?.length ? [{ label: 'Tags', value: tx.tags.join(' · ') }] : []),
+    ...(tx.note?.trim() ? [{ label: 'Note', value: tx.note }] : []),
     {
       label: 'Repeat',
       value: tx.isRecurring

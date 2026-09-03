@@ -51,3 +51,4 @@ export type { EffectiveBudget, BudgetAlert, BudgetAlertLevel } from './budgets';
 export { materialiseRecurringTransactions, materialiseRepeatingBudgets } from './materialise';
 export { forecastUpcoming, FORECAST_DAYS } from './forecast';
 export type { Forecast, UpcomingItem } from './forecast';
+export { normaliseTag, cleanTags, allTags, suggestTags, suggestMerchants, MAX_TAGS } from './tags';

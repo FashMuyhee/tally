@@ -8,8 +8,11 @@ import {
   anchorDayOf,
   DATE_KEY,
   diffReceipts,
+  cleanTags,
   formatDisplayAmount,
   haptics,
+  suggestMerchants,
+  suggestTags,
   RecurringPeriod,
   TransactionType,
   uploadReceipts,
@@ -28,6 +31,7 @@ type ActiveType = TransactionType.Expense | TransactionType.Income;
 export function useAddTransaction() {
   const authUser = useAppStore((s) => s.authUser);
   const categories = useDataStore((s) => s.categories);
+  const transactions = useDataStore((s) => s.transactions);
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [transactionType, setTransactionType] = useState<ActiveType>(TransactionType.Expense);
@@ -36,6 +40,7 @@ export function useAddTransaction() {
   const [pickedCat, setPickedCat] = useState<string | null>(null);
   const [merchant, setMerchant] = useState('');
   const [note, setNote] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [recurring, setRecurring] = useState(false);
   const [recurringPeriod, setRecurringPeriod] = useState<RecurringPeriod>(RecurringPeriod.Monthly);
   const [date, setDate] = useState(new Date());
@@ -45,6 +50,17 @@ export function useAddTransaction() {
   const announceBudget = useBudgetAlert();
 
   const displayAmount = formatDisplayAmount(amount);
+
+  // Suggestions come from what the account has already typed — the same rows
+  // already in the store, so neither of these costs a read.
+  const merchantSuggestions = useMemo(
+    () => suggestMerchants(transactions, merchant),
+    [transactions, merchant],
+  );
+  const suggestTagsFor = useCallback(
+    (query: string) => suggestTags(transactions, query, tags),
+    [transactions, tags],
+  );
 
   const typeCategories = useMemo(
     () => categories.filter((c) => c.type === transactionType),
@@ -68,6 +84,7 @@ export function useAddTransaction() {
     setAmount('0');
     setMerchant('');
     setNote('');
+    setTags([]);
     setRecurring(false);
     setRecurringPeriod(RecurringPeriod.Monthly);
     setDate(new Date());
@@ -126,6 +143,7 @@ export function useAddTransaction() {
         categoryId: selectedCat,
         merchant: merchant.trim(),
         note: note.trim() || undefined,
+        tags: cleanTags(tags),
         date: dateKey,
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
@@ -193,6 +211,10 @@ export function useAddTransaction() {
     setMerchant,
     note,
     setNote,
+    tags,
+    setTags,
+    merchantSuggestions,
+    suggestTags: suggestTagsFor,
     recurring,
     setRecurring,
     recurringPeriod,

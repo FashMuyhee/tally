@@ -21,7 +21,7 @@ function periodStart(period: SearchPeriod): string | null {
 }
 
 /**
- * Merchant/note search over the synced transactions, scoped to a period, plus
+ * Merchant/tag/note search over the synced transactions, scoped to a period, plus
  * the recent-terms list. Matching runs in memory — there is no query round trip
  * between a keystroke and its results.
  */
@@ -41,7 +41,9 @@ export function useTransactionSearch() {
     return transactions.filter((t) => {
       if (from && t.date < from) return false;
       return (
-        t.merchant.toLowerCase().includes(needle) || (t.note ?? '').toLowerCase().includes(needle)
+        t.merchant.toLowerCase().includes(needle) ||
+        (t.note ?? '').toLowerCase().includes(needle) ||
+        (t.tags ?? []).some((tag) => tag.includes(needle))
       );
     });
   }, [query, period, transactions]);

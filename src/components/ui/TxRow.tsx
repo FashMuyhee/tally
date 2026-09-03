@@ -17,6 +17,7 @@ interface TxRowProps {
   date?: string | null;
   time?: string | null;
   isRecurring?: boolean | null;
+  tags?: string[] | null;
   showBorder?: boolean;
 }
 
@@ -36,6 +37,7 @@ function TxRowBase({
   date,
   time,
   isRecurring,
+  tags,
   showBorder = true,
 }: TxRowProps) {
   const isIncome = type === TransactionType.Income;
@@ -68,6 +70,17 @@ function TxRowBase({
           {time ? ` · ${formatTime(time)}` : ''}
           {isRecurring ? ' · Recurring' : ''}
         </Text>
+        {/* Tags earn their place on the row — the note never appeared here,
+            which is exactly why nobody filled it in. */}
+        {!!tags?.length && (
+          <View className="flex-row flex-wrap gap-1 mt-[5px]">
+            {tags.slice(0, 3).map((tag) => (
+              <View key={tag} className="px-[7px] py-[2px] rounded-full bg-accent-soft">
+                <Text className="text-[10px] font-geist-medium text-accent">{tag}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
       <Text
         className={`text-[15px] font-geist-mono-semibold ${isIncome ? 'text-pos' : 'text-text'} tracking-[-0.5px]`}

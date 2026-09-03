@@ -105,6 +105,7 @@ export default function BudgetDetail() {
                   amount={tx.amount}
                   type={tx.type}
                   time={tx.time}
+                  tags={tx.tags}
                   showBorder={i < catTxs.length - 1}
                 />
               ))}
