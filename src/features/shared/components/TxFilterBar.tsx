@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { FilterChip } from '@/components/ui';
 import { FILTER_PERIOD_LABELS, FilterPeriod, TransactionType } from '@/lib';
 import { haptics } from '@/lib';
@@ -28,6 +28,12 @@ interface TxFilterBarProps {
   filter: TxFilterState;
   onChange: (next: TxFilterState) => void;
   showType?: boolean;
+  /**
+   * Tags the visible transactions actually use. Empty on an account that has
+   * never tagged anything, and the row stays out of the way rather than
+   * offering a filter that would match nothing.
+   */
+  tags?: string[];
 }
 
 /**
@@ -35,8 +41,14 @@ interface TxFilterBarProps {
  * preset periods, and a Custom range picker.
  * Stateless — all state is owned by the parent via `filter` / `onChange`.
  */
-export function TxFilterBar({ filter, onChange, showType = true }: TxFilterBarProps) {
+export function TxFilterBar({ filter, onChange, showType = true, tags = [] }: TxFilterBarProps) {
   const [rangeSheetOpen, setRangeSheetOpen] = useState(false);
+
+  function setTag(tag: string) {
+    haptics.select();
+    // Tapping the active tag clears it, the same way the period chips work.
+    onChange({ ...filter, tag: filter.tag === tag ? undefined : tag });
+  }
 
   function setType(type: TxFilterState['type']) {
     haptics.select();
@@ -108,6 +120,23 @@ export function TxFilterBar({ filter, onChange, showType = true }: TxFilterBarPr
           }}
         />
       </ScrollView>
+
+      {tags.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}
+        >
+          {tags.map((tag) => (
+            <FilterChip
+              key={tag}
+              label={`#${tag}`}
+              active={filter.tag === tag}
+              onPress={() => setTag(tag)}
+            />
+          ))}
+        </ScrollView>
+      )}
 
       <DateRangeSheet
         visible={rangeSheetOpen}

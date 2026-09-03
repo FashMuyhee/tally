@@ -26,6 +26,8 @@ export interface TxFilterState {
   period: FilterPeriod;
   /** Populated only when `period === FilterPeriod.Custom`. */
   customRange?: CustomDateRange;
+  /** A single tag to narrow to. Undefined means every tag, and untagged rows. */
+  tag?: string;
 }
 
 /**
@@ -98,6 +100,10 @@ export function useTransactionFilter(transactions: TransactionWithCategory[]) {
         const txDate = new Date(t.date);
         return txDate >= range.start && txDate <= range.end;
       });
+    }
+
+    if (filter.tag) {
+      result = result.filter((t) => (t.tags ?? []).includes(filter.tag!));
     }
 
     return result;

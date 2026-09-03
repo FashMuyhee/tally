@@ -39,6 +39,9 @@ type BarDatum = { label: string; value: number; active?: boolean };
  */
 type CatSegment = { name: string; value: number; color: string; id?: string | null };
 
+/** Spend under one tag in the period, for the tag breakdown. */
+export type TagSegment = { tag: string; value: number; count: number };
+
 /** Noun used when a period is referred to inside a sentence ("this month"). */
 const PERIOD_NOUN: Record<Period, string> = {
   Week: 'week',
@@ -75,6 +78,7 @@ export interface InsightsData {
   lastPeriodSpent: number;
   barData: BarDatum[];
   catSegments: CatSegment[];
+  tagSegments: TagSegment[];
   insightText: string;
   /** Heading label, e.g. "This Month" or "1 – 15 Sep". */
   periodLabel: string;
@@ -335,10 +339,28 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
 
+    // Tags cut across categories, so this is the one breakdown the donut
+    // cannot express — a transaction can carry several.
+    const tagMap = new Map<string, { value: number; count: number }>();
+    periodExpenses.forEach((t) => {
+      for (const tag of t.tags ?? []) {
+        const entry = tagMap.get(tag) ?? { value: 0, count: 0 };
+        entry.value += t.amount ?? 0;
+        entry.count += 1;
+        tagMap.set(tag, entry);
+      }
+    });
+
+    const tagSegments: TagSegment[] = [...tagMap.entries()]
+      .map(([tag, v]) => ({ tag, ...v }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6);
+
     return {
       spent,
       lastPeriodSpent,
       catSegments,
+      tagSegments,
       barData: buildBarData(period, transactions, range),
       insightText: generateInsight(period, spent, lastPeriodSpent, catSegments),
       periodLabel: headingLabel(period, range),
@@ -354,6 +376,9 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
       lastPeriodSpent: 285000,
       barData: PRIVACY_BAR_DATA as any,
       catSegments: PRIVACY_CAT_SEGMENTS,
+      // No decoy tags: inventing "reimbursable" would be a claim about the
+      // account rather than a masked figure.
+      tagSegments: [],
       insightText: PRIVACY_INSIGHT_TEXT,
       periodLabel: 'This Month',
       prevPeriodLabel: PREV_PERIOD_LABEL.Month,

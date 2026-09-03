@@ -8,6 +8,7 @@ import {
   Period,
   PeriodSelector,
   SpendChartCard,
+  TagBreakdownCard,
   InsightsSkeleton,
 } from '@/features/insights/components';
 import { useInsightsData } from '@/features/insights/hooks';
@@ -26,6 +27,7 @@ export default function Insights() {
     lastPeriodSpent,
     barData,
     catSegments,
+    tagSegments,
     insightText,
     periodLabel,
     prevPeriodLabel,
@@ -80,6 +82,8 @@ export default function Insights() {
               </WalkthroughTarget>
 
               {catSegments.length > 0 && <CategoryBreakdownCard segments={catSegments} />}
+
+              <TagBreakdownCard segments={tagSegments} symbol={symbol} />
 
               <InsightCard text={insightText} />
             </>

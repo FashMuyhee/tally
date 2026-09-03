@@ -11,7 +11,7 @@ import { FilterPeriod, haptics } from '@/lib';
 import { WalkthroughTarget } from '@/components/walkthrough';
 
 export default function Activity() {
-  const { filteredGroups, filter, setFilter, loading, transactions } = useActivityFilters();
+  const { filteredGroups, filter, setFilter, loading, transactions, tags } = useActivityFilters();
 
   // "Nothing here" and "nothing matches" are different problems with different
   // fixes, and the screen used to show one bare line for both.
@@ -25,7 +25,7 @@ export default function Activity() {
         <SearchBar />
 
         <WalkthroughTarget id="activity-filters">
-          <TxFilterBar filter={filter} onChange={setFilter} />
+          <TxFilterBar filter={filter} onChange={setFilter} tags={tags} />
         </WalkthroughTarget>
 
         {loading ? (
