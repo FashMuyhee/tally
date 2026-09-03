@@ -20,9 +20,12 @@ interface Props {
 export function TagField({ tags, onChange, suggest }: Props) {
   const { tk } = useTheme();
   const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
 
   const full = tags.length >= MAX_TAGS;
-  const suggestions = full ? [] : suggest(query);
+  // Suggestions only appear once the field is engaged, and no longer sit under
+  // the empty state where a lone standing tag reads as a preselected value.
+  const suggestions = full || !focused ? [] : suggest(query);
   const typed = normaliseTag(query);
   // Only offer to create what is not already an existing tag, or the list shows
   // the same word twice.
@@ -48,6 +51,8 @@ export function TagField({ tags, onChange, suggest }: Props) {
         <TextInput
           value={query}
           onChangeText={setQuery}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder={full ? `${MAX_TAGS} tags is the limit` : 'Add a tag…'}
           placeholderTextColor={tk.text3}
           editable={!full}
