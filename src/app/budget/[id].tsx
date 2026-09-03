@@ -26,8 +26,7 @@ export default function BudgetDetail() {
     pct,
     daysLeft,
     dailyAvg,
-    forecast,
-    forecastReliable,
+    projection,
     isCurrentMonth,
     monthLabel,
     loading,
@@ -87,9 +86,8 @@ export default function BudgetDetail() {
           <BudgetStatsRow
             dailyAvg={dailyAvg}
             remaining={remaining}
-            forecast={forecast}
+            projection={projection}
             limit={limit}
-            forecastReliable={forecastReliable}
             isCurrentMonth={isCurrentMonth}
           />
 

@@ -1,14 +1,7 @@
-import { format, getDaysInMonth, parseISO } from 'date-fns';
+import { endOfMonth, format, getDaysInMonth, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import { useDataStore, useJoinedBudgets, useJoinedTransactions } from '@/stores/useDataStore';
-import { effectiveBudget, TransactionType } from '@/lib';
-
-/**
- * How much of a month has to have passed before a straight-line projection of
- * it is worth showing. Five days is roughly where one unusual purchase stops
- * dominating the average.
- */
-const FORECAST_MIN_DAYS = 5;
+import { effectiveBudget, forecastUpcoming, projectBudgetSpend, TransactionType } from '@/lib';
 
 export function useBudgetDetail(id: string | undefined) {
   const budgets = useJoinedBudgets();
@@ -58,14 +51,36 @@ export function useBudgetDetail(id: string | undefined) {
    */
   const daysLeft = isCurrentMonth ? daysInMonth - daysElapsed + 1 : 0;
   const dailyAvg = spent / Math.max(daysElapsed, 1);
-  const forecast = dailyAvg * daysInMonth;
+
   /**
-   * A projection from two days of data is noise: on the 1st the forecast is
-   * simply the day's spend times the month, so one big purchase reads as a
-   * catastrophe. It is withheld until there is enough of the month behind it
-   * to mean anything.
+   * What is contractually still to come in this category before month end —
+   * read from the recurring templates rather than extrapolated, because they
+   * already say exactly when and how much.
    */
-  const forecastReliable = daysElapsed >= FORECAST_MIN_DAYS;
+  const committed = useMemo(() => {
+    if (!isCurrentMonth || !budget) return 0;
+    const monthEnd = format(endOfMonth(new Date()), 'yyyy-MM-dd');
+    return forecastUpcoming(transactions, daysInMonth)
+      .items.filter(
+        (i) =>
+          i.categoryId === budget.categoryId &&
+          i.type !== TransactionType.Income &&
+          i.date <= monthEnd,
+      )
+      .reduce((s, i) => s + i.amount, 0);
+  }, [transactions, budget, isCurrentMonth, daysInMonth]);
+
+  const projection = useMemo(
+    () =>
+      projectBudgetSpend({
+        monthTransactions: catTxs,
+        committed,
+        daysElapsed,
+        daysInMonth,
+      }),
+    [catTxs, committed, daysElapsed, daysInMonth],
+  );
+
   const monthLabel = format(monthDate, 'MMMM');
 
   return {
@@ -78,8 +93,7 @@ export function useBudgetDetail(id: string | undefined) {
     pct,
     daysLeft,
     dailyAvg,
-    forecast,
-    forecastReliable,
+    projection,
     isCurrentMonth,
     monthLabel,
     loading: !budgetsLoaded && !budget,

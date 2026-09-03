@@ -46,8 +46,8 @@ export {
   DATE_KEY,
   MONTH_KEY,
 } from './recurrence';
-export { createBudgetResolver, effectiveBudget, budgetAlertFor } from './budgets';
-export type { EffectiveBudget, BudgetAlert, BudgetAlertLevel } from './budgets';
+export { createBudgetResolver, effectiveBudget, budgetAlertFor, projectBudgetSpend } from './budgets';
+export type { EffectiveBudget, BudgetAlert, BudgetAlertLevel, BudgetProjection } from './budgets';
 export { materialiseRecurringTransactions, materialiseRepeatingBudgets } from './materialise';
 export { forecastUpcoming, FORECAST_DAYS } from './forecast';
 export type { Forecast, UpcomingItem } from './forecast';

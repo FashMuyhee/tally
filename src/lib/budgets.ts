@@ -169,3 +169,91 @@ export function budgetAlertFor(args: {
 
   return null;
 }
+
+export interface BudgetProjection {
+  /** Actually spent so far this month. */
+  spent: number;
+  /** Recurring expenses in this category still due before the month ends. */
+  committed: number;
+  /** Ordinary day-to-day spend expected across the days still to come. */
+  runRate: number;
+  /** `spent + committed + runRate`. */
+  projected: number;
+  /** The per-day figure behind `runRate`. */
+  dailyRate: number;
+  /** A one-off large enough to distort the rate, held out of it. */
+  excludedOutlier: number;
+  /** False while too little of the month has passed to project anything. */
+  reliable: boolean;
+}
+
+/**
+ * A month's spend has to have enough days behind it before a projection of it
+ * means anything. On the 1st there is one day of evidence.
+ */
+const PROJECTION_MIN_DAYS = 5;
+
+/**
+ * A single transaction worth more than this share of the month's ordinary
+ * spend is a one-off, not a rate. Rent paid on the 1st should not imply rent
+ * every day.
+ */
+const OUTLIER_SHARE = 0.5;
+
+/**
+ * What this category is heading for by month end.
+ *
+ * The old figure was `average daily spend × days in month`, which treats every
+ * naira as though it repeats daily — one ₦100k rent payment on the 1st
+ * projected a ₦3M month. This separates the three things that actually make up
+ * the rest of a month:
+ *
+ * - what has already gone out, which is known;
+ * - what is contractually still coming, which the recurring templates already
+ *   say, so it is counted rather than extrapolated;
+ * - and the ordinary day-to-day, which is the only part worth projecting —
+ *   with a dominating one-off held out of the rate that drives it.
+ */
+export function projectBudgetSpend(args: {
+  /** This category's expenses in this month. */
+  monthTransactions: TransactionDoc[];
+  /** Recurring expenses in this category still due before month end. */
+  committed: number;
+  daysElapsed: number;
+  daysInMonth: number;
+}): BudgetProjection {
+  const { monthTransactions, committed, daysElapsed, daysInMonth } = args;
+
+  const expenses = monthTransactions.filter((t) => t.type !== TransactionType.Income);
+  const spent = expenses.reduce((s, t) => s + (t.amount ?? 0), 0);
+
+  // Anything the recurrence machinery produced is already accounted for by
+  // `committed` going forward, so extrapolating it too would count it twice.
+  const ordinary = expenses.filter((t) => !t.recurringSourceId && !t.isRecurring);
+  const ordinaryTotal = ordinary.reduce((s, t) => s + (t.amount ?? 0), 0);
+
+  let rateBase = ordinaryTotal;
+  let excludedOutlier = 0;
+
+  if (ordinary.length >= 3) {
+    const largest = Math.max(...ordinary.map((t) => t.amount ?? 0));
+    if (ordinaryTotal > 0 && largest / ordinaryTotal > OUTLIER_SHARE) {
+      excludedOutlier = largest;
+      rateBase = ordinaryTotal - largest;
+    }
+  }
+
+  const dailyRate = daysElapsed > 0 ? rateBase / daysElapsed : 0;
+  const daysRemaining = Math.max(daysInMonth - daysElapsed, 0);
+  const runRate = dailyRate * daysRemaining;
+
+  return {
+    spent,
+    committed,
+    runRate,
+    projected: spent + committed + runRate,
+    dailyRate,
+    excludedOutlier,
+    reliable: daysElapsed >= PROJECTION_MIN_DAYS,
+  };
+}
