@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { toast } from 'sonner-native';
 import { updateUser } from '@/db/queries';
-import { debtTotals, haptics, signOut } from '@/lib';
+import { cancelAllScheduled, debtTotals, haptics, signOut } from '@/lib';
 import { useAppStore } from '@/stores';
 import { useDataStore } from '@/stores/useDataStore';
 
@@ -48,9 +48,12 @@ export function useProfileSettings() {
   const { owedToMe, iOwe } = debtTotals(debts);
   const openDebts = owedToMe > 0 || iOwe > 0;
 
+  const notificationPrefs = useAppStore((s) => s.notificationPrefs);
+
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
   const [avatarSheetOpen, setAvatarSheetOpen] = useState(false);
+  const [notificationsSheetOpen, setNotificationsSheetOpen] = useState(false);
 
   function cycleTheme() {
     const next = THEME_CYCLE[(THEME_CYCLE.indexOf(theme as never) + 1) % THEME_CYCLE.length];
@@ -81,6 +84,10 @@ export function useProfileSettings() {
 
   async function doSignOut() {
     try {
+      // A different account signing in on this device should not inherit the
+      // last one's queued reminders. Best-effort — a permission or store
+      // failure is not something to block sign-out on.
+      await cancelAllScheduled().catch(() => {});
       await signOut();
       setAuthUser(null);
       setUser(null);
@@ -101,6 +108,7 @@ export function useProfileSettings() {
     categoryCount,
     budgetCount,
     debtLabel: openDebts ? 'Outstanding' : 'None open',
+    notificationsLabel: notificationPrefs.enabled ? 'On' : 'Off',
     currencyCode: user?.currency ?? 'NGN',
     currencySymbol: user?.currencySymbol ?? '₦',
     themeLabel: THEME_LABELS[theme],
@@ -121,6 +129,10 @@ export function useProfileSettings() {
     openCurrencySheet: () => setCurrencySheetOpen(true),
     closeCurrencySheet: () => setCurrencySheetOpen(false),
     handleCurrencySelect,
+
+    notificationsSheetOpen,
+    openNotificationsSheet: () => setNotificationsSheetOpen(true),
+    closeNotificationsSheet: () => setNotificationsSheetOpen(false),
 
     signOutConfirmOpen,
     openSignOutConfirm: () => setSignOutConfirmOpen(true),

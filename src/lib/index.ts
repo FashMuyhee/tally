@@ -62,3 +62,16 @@ export {
   isOverdue,
 } from './debts';
 export type { DebtBalance, DebtTotals } from './debts';
+export {
+  NotificationCategory,
+  DEFAULT_NOTIFICATION_PREFS,
+  configureNotificationHandler,
+  hasNotificationPermission,
+  requestNotificationPermission,
+  cancelAllScheduled,
+  reconcileBillReminders,
+  reconcileLogReminder,
+  reconcileMonthEndSummary,
+  fireBudgetAlert,
+} from './notifications';
+export type { NotificationPrefs } from './notifications';

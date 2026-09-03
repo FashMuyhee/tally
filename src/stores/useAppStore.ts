@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { User } from '../db/schema';
 import { TransactionType } from '../lib/enums';
+import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs } from '../lib/notifications';
 
 type Theme = 'light' | 'dark' | 'system';
 type TransactionFilter = 'all' | TransactionType.Expense | TransactionType.Income;
@@ -88,6 +89,10 @@ interface AppStore {
   /** Session-only — never persisted. Flips to true on shake, resets on background. */
   privacyMode: boolean;
   setPrivacyMode: (on: boolean) => void;
+
+  /** Local notification preferences. Persisted; see `lib/notifications.ts`. */
+  notificationPrefs: NotificationPrefs;
+  setNotificationPrefs: (patch: Partial<NotificationPrefs>) => void;
 }
 
 export const useAppStore = create<AppStore>()(
@@ -148,23 +153,33 @@ export const useAppStore = create<AppStore>()(
 
       privacyMode: false,
       setPrivacyMode: (privacyMode) => set({ privacyMode }),
+
+      notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
+      setNotificationPrefs: (patch) =>
+        set((s) => ({ notificationPrefs: { ...s.notificationPrefs, ...patch } })),
     }),
     {
       name: 'tally_preferences',
       storage: secureStorage,
-      version: 1,
+      version: 2,
       // v0 stored a single device-wide `walkthroughSeen` boolean. Carry a `true`
       // over to the persisted account so an existing user is not shown the tour
       // again, then let the per-uid list take over.
       migrate: (persisted: any, version) => {
-        if (version === 0 && persisted) {
-          const { walkthroughSeen, ...rest } = persisted;
-          return {
+        let next = persisted;
+        if (version === 0 && next) {
+          const { walkthroughSeen, ...rest } = next;
+          next = {
             ...rest,
             walkthroughSeenUids: walkthroughSeen && rest.user?.uid ? [rest.user.uid] : [],
           };
         }
-        return persisted;
+        // v1 predates the notificationPrefs slice — seed the defaults so a
+        // returning user is not left with an undefined block.
+        if (version < 2 && next) {
+          next = { ...next, notificationPrefs: DEFAULT_NOTIFICATION_PREFS };
+        }
+        return next;
       },
       partialize: (state) => ({
         user: state.user,
@@ -175,6 +190,7 @@ export const useAppStore = create<AppStore>()(
         appLockEnabled: state.appLockEnabled,
         recentSearches: state.recentSearches,
         verificationSkippedAt: state.verificationSkippedAt,
+        notificationPrefs: state.notificationPrefs,
       }),
     },
   ),

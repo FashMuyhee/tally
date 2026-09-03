@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner-native';
-import { budgetAlertFor, formatMoney, haptics } from '@/lib';
+import { budgetAlertFor, fireBudgetAlert, formatMoney, haptics } from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
 
 /**
@@ -39,6 +39,14 @@ export function useBudgetAlert() {
         toast.warning(
           `Saved — ${Math.round(alert.pct * 100)}% of your ${alert.categoryName} budget used, ${formatMoney(alert.remaining, symbol)} left`,
         );
+      }
+
+      // Fire a local push in parallel: the in-app toast already told the user
+      // if they are looking, but the notification is for the moment they are
+      // not. Failures are swallowed — a missing permission or a rate limit is
+      // not something to bubble up over a saved transaction.
+      if (useAppStore.getState().notificationPrefs.budgetAlerts) {
+        void fireBudgetAlert(alert, symbol ?? '₦').catch(() => {});
       }
 
       return true;

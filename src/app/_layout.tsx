@@ -5,7 +5,12 @@ import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { ThemeProvider, useShakeToTogglePrivacy, onAuthStateChanged } from '@/lib';
+import {
+  configureNotificationHandler,
+  onAuthStateChanged,
+  ThemeProvider,
+  useShakeToTogglePrivacy,
+} from '@/lib';
 import { UpdateBanner, PrivacyBanner } from '@/components/ui';
 import { useAppStore } from '@/stores';
 import { getUser } from '@/db/queries';
@@ -13,9 +18,10 @@ import { WalkthroughProvider } from '@/components/walkthrough';
 import { LockProvider } from '@/components/lock';
 import { Toaster } from 'sonner-native';
 import { Platform } from 'react-native';
-import { DataSyncProvider, RecurrenceSync } from '@/components/sync';
+import { DataSyncProvider, NotificationsSync, RecurrenceSync } from '@/components/sync';
 
 SplashScreen.preventAutoHideAsync();
+configureNotificationHandler();
 
 export default function RootLayout() {
   useShakeToTogglePrivacy();
@@ -99,6 +105,7 @@ export default function RootLayout() {
               <WalkthroughProvider>
                 <DataSyncProvider>
                   <RecurrenceSync />
+                  <NotificationsSync />
                   <UpdateBanner />
                   <PrivacyBanner />
                   <Stack screenOptions={{ headerShown: false }}>

@@ -11,6 +11,7 @@ import {
   Trash2Icon as Trash2,
   WalletIcon as Wallet,
   HandCoinsIcon as HandCoins,
+  BellIcon as Bell,
   ZapIcon as Zap,
 } from 'lucide-nativewind';
 import React from 'react';
@@ -21,6 +22,7 @@ import { WalkthroughTarget } from '@/components/walkthrough';
 import {
   AvatarSheet,
   CurrencySheet,
+  NotificationsSheet,
   ResetOverlay,
   SettingsRow,
   SettingsSection,
@@ -78,6 +80,16 @@ export default function Profile() {
               label="Currency"
               value={`${settings.currencySymbol} ${settings.currencyCode}`}
               onPress={settings.openCurrencySheet}
+              last
+            />
+          </SettingsSection>
+
+          <SettingsSection title="Alerts" delay={140}>
+            <SettingsRow
+              icon={<Bell size={16} className="text-text2" strokeWidth={2} />}
+              label="Notifications"
+              value={settings.notificationsLabel}
+              onPress={settings.openNotificationsSheet}
               last
             />
           </SettingsSection>
@@ -149,6 +161,11 @@ export default function Profile() {
         currentCode={settings.currencyCode}
         onSelect={settings.handleCurrencySelect}
         onClose={settings.closeCurrencySheet}
+      />
+
+      <NotificationsSheet
+        visible={settings.notificationsSheetOpen}
+        onClose={settings.closeNotificationsSheet}
       />
 
       <ConfirmSheet
