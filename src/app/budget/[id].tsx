@@ -27,6 +27,8 @@ export default function BudgetDetail() {
     daysLeft,
     dailyAvg,
     forecast,
+    forecastReliable,
+    isCurrentMonth,
     monthLabel,
     loading,
   } = useBudgetDetail(id);
@@ -82,7 +84,14 @@ export default function BudgetDetail() {
             </Text>
           )}
 
-          <BudgetStatsRow dailyAvg={dailyAvg} remaining={remaining} forecast={forecast} />
+          <BudgetStatsRow
+            dailyAvg={dailyAvg}
+            remaining={remaining}
+            forecast={forecast}
+            limit={limit}
+            forecastReliable={forecastReliable}
+            isCurrentMonth={isCurrentMonth}
+          />
 
           <SectionHeader title={`${catTxs.length} Transactions`} action="Filter" />
           {catTxs.length === 0 ? (
