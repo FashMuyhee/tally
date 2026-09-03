@@ -1,12 +1,9 @@
-export { BalanceCard } from './BalanceCard';
-export { BudgetProgressCard } from './BudgetProgressCard';
-export { CategoryRow } from './CategoryRow';
+export { SpendHero } from './SpendHero';
+export { PaceBar } from './PaceBar';
 export { RecentActivityCard } from './RecentActivityCard';
-export { TopCategoriesCard } from './TopCategoriesCard';
 export {
-  BalanceCardSkeleton,
-  BudgetProgressCardSkeleton,
-  TopCategoriesCardSkeleton,
+  SpendHeroSkeleton,
+  PaceBarSkeleton,
   RecentActivityCardSkeleton,
   DashboardSkeleton,
 } from './DashboardSkeletons';

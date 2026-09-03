@@ -14,8 +14,9 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   {
     id: 'dashboard-balance',
     targetId: 'balance-card',
-    title: 'Your Balance at a Glance',
-    description: 'This card shows your total balance, income, spending, and savings — all at once.',
+    title: 'What You Can Spend Today',
+    description:
+      "Your budget, divided by the days left in the month. Tap the card to cycle through what's left this month and your overall balance.",
     emoji: '💰',
     spotlight: { top: 0.08, left: 0.025, width: 0.95, height: 0.2, radius: 20 },
     tooltipPosition: 'bottom',
@@ -24,21 +25,11 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   {
     id: 'dashboard-budget',
     targetId: 'budget-card',
-    title: 'Budget Progress',
-    description: "Track how much of your monthly budget you've used and what's still available.",
+    title: 'Are You On Pace?',
+    description:
+      'The marker is how far through the month you are. Spending past it means you are moving faster than the month is. Tap to open your budgets.',
     emoji: '📊',
     spotlight: { top: 0.29, left: 0.025, width: 0.95, height: 0.16, radius: 20 },
-    tooltipPosition: 'top',
-    tab: null,
-  },
-  {
-    id: 'dashboard-categories',
-    targetId: 'top-categories',
-    title: 'Top Spending Categories',
-    description:
-      'See where your money is going, broken down by the categories you care about most.',
-    emoji: '🏷️',
-    spotlight: { top: 0.43, left: 0.025, width: 0.95, height: 0.3, radius: 20 },
     tooltipPosition: 'top',
     tab: null,
   },

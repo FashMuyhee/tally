@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CategoryType, createBudgetResolver, TransactionType } from '@/lib';
+import { createBudgetResolver, TransactionType } from '@/lib';
 import {
   PRIVACY_BALANCE,
   PRIVACY_INCOME,
@@ -8,26 +8,52 @@ import {
   PRIVACY_TOTAL_BUDGET,
   PRIVACY_BUDGET_USED,
   PRIVACY_BUDGET_REMAINING,
-  PRIVACY_TOP_CATEGORIES,
   PRIVACY_TRANSACTIONS,
 } from '@/lib/privacy-data';
 import { useAppStore } from '@/stores';
 import { useDataStore, useJoinedTransactions } from '@/stores/useDataStore';
-import { format } from 'date-fns';
+import { format, getDate, getDaysInMonth } from 'date-fns';
 
 /** The well-known ID for the default Savings expense category. */
 const SAVINGS_CATEGORY_ID = 'cat_savings';
+
+/**
+ * What is left to spend, per day, for the rest of the month.
+ *
+ * The figure the dashboard leads on: it is actionable in a way a running
+ * balance is not, and it changes every day, which gives the screen a reason to
+ * be opened. An overspent month has nothing safe left, so it floors at zero
+ * rather than reporting a negative allowance.
+ *
+ * Rounded down to whole units — a division lands on ₦267.857142, which is both
+ * unreadable and, at three decimal places, more precision than the number
+ * deserves. Down rather than nearest, so the figure never says more is safe to
+ * spend than actually is.
+ */
+function safeToSpendPerDay(remaining: number, daysLeft: number): number {
+  if (remaining <= 0 || daysLeft <= 0) return 0;
+  return Math.floor(remaining / daysLeft);
+}
 
 export function useDashboardData() {
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
 
-  const categories = useDataStore((s) => s.categories);
   const allBudgets = useDataStore((s) => s.budgets);
   const txsLoaded = useDataStore((s) => s.loaded.transactions);
   const transactions = useJoinedTransactions();
 
   const currentMonth = format(new Date(), 'yyyy-MM');
+
+  // Date-only, so cheap enough to sit outside the memo — and both the real and
+  // the privacy branch need them.
+  const now = new Date();
+  const daysInMonth = getDaysInMonth(now);
+  const dayOfMonth = getDate(now);
+  /** Today counts: money can still be spent today. */
+  const daysLeft = daysInMonth - dayOfMonth + 1;
+  /** How much of the month has gone, for the pace bar to measure spend against. */
+  const monthElapsed = dayOfMonth / daysInMonth;
 
   // One memoised pass over the month's transactions. Previously every one of
   // these derivations re-ran on each render of the dashboard, which stays
@@ -39,14 +65,12 @@ export function useDashboardData() {
     let totalIncome = 0;
     let totalSpent = 0;
     let saved = 0;
-    const spendingMap: Record<string, number> = {};
 
     for (const t of currentMonthTxs) {
       const amount = t.amount ?? 0;
       if (t.type === TransactionType.Income) totalIncome += amount;
       if (t.type === TransactionType.Expense) totalSpent += amount;
       if (t.categoryId === SAVINGS_CATEGORY_ID) saved += amount;
-      if (t.categoryId) spendingMap[t.categoryId] = (spendingMap[t.categoryId] ?? 0) + amount;
     }
 
     // Rollover counts toward what the month is allowed to spend, so the header
@@ -60,30 +84,6 @@ export function useDashboardData() {
       0,
     );
 
-    // cat.budgetAmount is a denormalised copy that only the category editor writes;
-    // budgets created from the budget screen never update it. Prefer this month's
-    // actual budget document and fall back to the category field.
-    const budgetByCategory = new Map(
-      currentMonthBudgets.map((b) => [b.categoryId, limitByBudget.get(b.id) ?? b.amount]),
-    );
-
-    const topCategories = categories
-      .filter((c) => c.type === CategoryType.Expense)
-      .map((cat) => {
-        const spent = spendingMap[cat.id] ?? 0;
-        const budget = budgetByCategory.get(cat.id) ?? cat.budgetAmount ?? 0;
-        // A category with no budget has nothing to measure against, so the bar stays
-        // empty. Dividing by a 0 budget yielded NaN, which rendered as width "NaN%"
-        // and painted a full bar — every seeded category looked maxed out at zero spend.
-        const pct = budget > 0 ? Math.min(spent / budget, 1) : 0;
-        return { ...cat, spent, pct };
-      })
-      // A category nobody has spent against is not a "top" category — listing the
-      // seeded ones at zero made a new account look like it already had activity.
-      .filter((cat) => cat.spent > 0)
-      .sort((a, b) => b.spent - a.spent)
-      .slice(0, 3);
-
     return {
       totalBalance: totalIncome - totalSpent,
       totalIncome,
@@ -92,18 +92,21 @@ export function useDashboardData() {
       saved,
       budgetUsed: totalBudget > 0 ? totalSpent / totalBudget : 0,
       budgetRemaining: totalBudget - totalSpent,
-      topCategories,
-      recentTxs: transactions.slice(0, 4),
+      recentTxs: transactions.slice(0, 3),
       transactionCount: transactions.length,
       budgets: currentMonthBudgets,
     };
-  }, [transactions, allBudgets, categories, currentMonth]);
+  }, [transactions, allBudgets, currentMonth]);
 
   const symbol = user?.currencySymbol ?? '₦';
   const name = user?.name ?? 'there';
 
+  const pace = { daysInMonth, daysLeft, monthElapsed };
+
   if (privacyMode) {
     return {
+      ...pace,
+      safeToSpend: safeToSpendPerDay(PRIVACY_BUDGET_REMAINING, daysLeft),
       name,
       avatarSeed: user?.avatarSeed,
       symbol,
@@ -114,8 +117,7 @@ export function useDashboardData() {
       saved: PRIVACY_SAVED,
       budgetUsed: PRIVACY_BUDGET_USED,
       budgetRemaining: PRIVACY_BUDGET_REMAINING,
-      topCategories: PRIVACY_TOP_CATEGORIES as any,
-      recentTxs: PRIVACY_TRANSACTIONS.slice(0, 4) as any,
+      recentTxs: PRIVACY_TRANSACTIONS.slice(0, 3) as any,
       // Non-zero so privacy mode never drops into the first-run state and
       // reveals that the real account is empty.
       transactionCount: PRIVACY_TRANSACTIONS.length,
@@ -131,6 +133,8 @@ export function useDashboardData() {
     name,
     avatarSeed: user?.avatarSeed,
     symbol,
+    ...pace,
+    safeToSpend: safeToSpendPerDay(derived.budgetRemaining, daysLeft),
     ...derived,
   };
 }

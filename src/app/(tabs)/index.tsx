@@ -3,12 +3,11 @@ import { View, Image } from 'react-native';
 import { Screen } from '@/components/layout';
 import { PageHeader } from '@/components/ui';
 import {
-  BalanceCard,
-  BudgetProgressCard,
   DashboardFirstRun,
   FirstTransactionPrompt,
+  PaceBar,
   RecentActivityCard,
-  TopCategoriesCard,
+  SpendHero,
   UpcomingCard,
   DashboardSkeleton,
 } from '@/features/dashboard/components';
@@ -23,13 +22,13 @@ export default function Dashboard() {
     name,
     symbol,
     totalBalance,
-    totalIncome,
     totalSpent,
-    saved,
+    safeToSpend,
     budgetUsed,
     budgetRemaining,
     totalBudget,
-    topCategories,
+    monthElapsed,
+    daysLeft,
     recentTxs,
     transactionCount,
     avatarSeed,
@@ -66,20 +65,24 @@ export default function Dashboard() {
         ) : (
           <View className="px-4 gap-4">
             <WalkthroughTarget id="balance-card">
-              <BalanceCard
-                balance={totalBalance}
-                income={totalIncome}
-                spent={totalSpent}
-                saved={saved}
+              <SpendHero
+                safeToSpend={safeToSpend}
+                budgetRemaining={budgetRemaining}
+                totalSpent={totalSpent}
+                totalBalance={totalBalance}
+                totalBudget={totalBudget}
+                daysLeft={daysLeft}
                 currencySymbol={symbol}
               />
             </WalkthroughTarget>
 
             <WalkthroughTarget id="budget-card">
-              <BudgetProgressCard
-                budgetRemaining={budgetRemaining}
+              <PaceBar
+                totalSpent={totalSpent}
                 totalBudget={totalBudget}
                 budgetUsed={budgetUsed}
+                monthElapsed={monthElapsed}
+                daysLeft={daysLeft}
                 symbol={symbol}
               />
             </WalkthroughTarget>
@@ -93,10 +96,6 @@ export default function Dashboard() {
                   committed={upcoming.committedThisMonth}
                   symbol={upcoming.symbol}
                 />
-
-                <WalkthroughTarget id="top-categories">
-                  <TopCategoriesCard categories={topCategories} symbol={symbol} />
-                </WalkthroughTarget>
 
                 <RecentActivityCard transactions={recentTxs} />
               </>
