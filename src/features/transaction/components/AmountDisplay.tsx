@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { TransactionType } from '@/lib';
+import { currencySpacer, TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 
 type Props = {
@@ -32,6 +32,7 @@ function AmountDisplayBase({ expression, displayAmount, transactionType }: Props
           className={`text-[28px] font-geist-mono leading-[66px] mb-2 ${isIncome ? 'text-pos' : 'text-neg'}`}
         >
           {symbol}
+          {currencySpacer(symbol)}
         </Text>
         <Text
           className={`text-[60px] font-geist-mono-bold tracking-[-3px] leading-[68px] ${isIncome ? 'text-pos' : 'text-neg'}`}

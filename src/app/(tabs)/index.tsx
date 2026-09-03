@@ -9,9 +9,10 @@ import {
   FirstTransactionPrompt,
   RecentActivityCard,
   TopCategoriesCard,
+  UpcomingCard,
   DashboardSkeleton,
 } from '@/features/dashboard/components';
-import { useDashboardData } from '@/features/dashboard/hooks';
+import { useDashboardData, useUpcoming } from '@/features/dashboard/hooks';
 import { useAvatar } from '@/features/profile/hooks';
 import { getGreeting, haptics } from '@/lib';
 import { WalkthroughTarget } from '@/components/walkthrough';
@@ -35,6 +36,7 @@ export default function Dashboard() {
   } = useDashboardData();
 
   const avatarUrl = useAvatar(name, avatarSeed);
+  const upcoming = useUpcoming();
 
   // Three states, not one. An account with nothing in it gets a single next
   // action; an account with a budget but no spend gets the step after that.
@@ -86,6 +88,12 @@ export default function Dashboard() {
               <FirstTransactionPrompt />
             ) : (
               <>
+                <UpcomingCard
+                  rows={upcoming.rows}
+                  committed={upcoming.committedThisMonth}
+                  symbol={upcoming.symbol}
+                />
+
                 <WalkthroughTarget id="top-categories">
                   <TopCategoriesCard categories={topCategories} symbol={symbol} />
                 </WalkthroughTarget>

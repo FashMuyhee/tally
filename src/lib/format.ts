@@ -98,6 +98,21 @@ export function formatDate(dateStr: string): string {
 }
 
 /**
+ * How far off a due date is, phrased forwards — the counterpart to
+ * `formatDate`, which only ever looks back.
+ *
+ * Days are counted in calendar days, so something due at 1am tomorrow reads as
+ * "Tomorrow" rather than "in 0 days". Past the coming week the relative phrasing
+ * stops helping and the date itself is more use.
+ */
+export function formatDueIn(inDays: number, dateStr: string): string {
+  if (inDays <= 0) return 'Today';
+  if (inDays === 1) return 'Tomorrow';
+  if (inDays <= 6) return `in ${inDays} days`;
+  return new Date(dateStr).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+}
+
+/**
  * Formats a HH:mm time string into a 12-hour AM/PM format.
  */
 export function formatTime(timeStr: string): string {
