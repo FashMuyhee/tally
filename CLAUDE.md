@@ -176,6 +176,7 @@ users/{uid}                    — UserDoc
 users/{uid}/categories/{id}    — CategoryDoc
 users/{uid}/transactions/{id}  — TransactionDoc
 users/{uid}/budgets/{id}       — BudgetDoc
+users/{uid}/debts/{id}         — DebtDoc
 ```
 
 Document fields:
@@ -188,9 +189,11 @@ categories    — id, name, icon (lucide name), color, softColor, type,
                 budgetAmount, sortOrder, isDefault, createdAt
 transactions  — id, type, amount, categoryId, merchant, note, date, time,
                 isRecurring, recurringPeriod, recurringNextDate,
-                recurringSourceId, receipts[], createdAt
+                recurringSourceId, receipts[], tags[], createdAt
 budgets       — id, categoryId, month ("2026-09"), amount, alertThreshold,
                 rollOver, repeatMonthly, createdAt
+debts         — id, direction ("owed_to_me" | "i_owe"), personName, amount,
+                note, dueDate, payments[], settledAt, createdAt
 ```
 
 `src/db/queries/` holds **writes only**. Every read path goes through the
@@ -200,12 +203,25 @@ and editing a record costs no network round trip.
 
 `src/db/client.ts` exposes the Firestore handle and the per-user collection
 refs. `src/components/sync/DataSyncProvider.tsx` opens `onSnapshot` listeners
-for all three collections and pushes results into `useDataStore`; screens read
+for all four collections and pushes results into `useDataStore`; screens read
 from that store and never query Firestore directly on render. Default
 categories are seeded for a new account from `src/db/seed.ts`.
 
 > Firestore's offline persistence is the local cache — there is no SQLite, no
 > drizzle, and no file-based backup/restore in this app.
+
+`transactions.tags` is an array of lowercase labels that cut across
+categories (`work`, `reimbursable`). Normalise with `cleanTags()` on every
+write — spaces become hyphens, duplicates collapse, and the list is capped at
+`MAX_TAGS`. The tag vocabulary is **derived** from the transactions in the
+store (`allTags()`), never stored separately, so a tag exists exactly as long
+as something carries it. Absent on older documents — read as `tags ?? []`.
+
+The transaction form has **one** free-text description ("What was it for?").
+The note is folded behind an "Add a note" affordance and only auto-opens when
+a note already exists — it was the field nothing ever displayed, which is why
+everything ended up in the merchant instead. Do not put it back beside the
+description.
 
 `transactions.receipts` is an array of at most three `ReceiptImage`
 (`{ id, path, url, width, height }`). The files themselves live in **Firebase
@@ -279,6 +295,30 @@ Catch-up is bounded — `MAX_CATCH_UP` occurrences and 24 months per run. A long
 dormant series is picked up over successive launches rather than writing
 hundreds of documents at once.
 
+## Forecasting (`src/lib/forecast.ts`, `src/lib/budgets.ts`)
+
+Two different things are called a forecast, and they work differently.
+
+`forecastUpcoming()` walks the **recurring** machinery forward — same period
+stepping and anchor-day handling as the materialiser, so the dashboard's
+"Coming Up" and the ledger can never disagree. It writes nothing; ids match
+what the materialiser will eventually write. A dormant series whose
+`recurringNextDate` sits in the past is stepped over rather than filling the
+window with dates that have already gone.
+
+`projectBudgetSpend()` answers "where is this category heading". Never
+extrapolate a flat daily average over the month — that treats every naira as
+though it repeats, and one ₦100k rent payment projects a ₦3M month. It splits
+the three parts: what is **spent** (known), what is **committed** (recurring,
+counted not guessed — and occurrences already materialised are held out of the
+rate so they are not counted twice), and a **run rate** for ordinary spending,
+with any single transaction worth more than half the ordinary total treated as
+the one-off it is. Withheld entirely for the first days of a month, when there
+is not enough behind it to mean anything.
+
+Days remaining **count today** everywhere — you can still spend in it, and the
+budget resets on the 1st, not on the last day of the month.
+
 ## Budget Maths (`src/lib/budgets.ts`)
 
 **Rollover is derived at read time, never stored.** `effectiveBudget()` returns
@@ -330,13 +370,14 @@ persisted shape):
 - `recentSearches` + `addRecentSearch` / `clearRecentSearches`
 - `transactionFilter`, `privacyMode`
 
-`src/stores/useDataStore.ts` — transactions, categories and budgets mirrored
+`src/stores/useDataStore.ts` — transactions, categories, budgets and debts mirrored
 from Firestore by `DataSyncProvider`, plus memoised joined selectors
 (`useJoinedTransactions`).
 
 **Gate a screen's skeleton on the collection it actually reads.** `loaded` holds
 one flag per collection (`loaded.transactions`, `loaded.categories`,
-`loaded.budgets`); the app-wide `isLoaded` is only their conjunction. Reaching
+`loaded.budgets`, `loaded.debts`); the app-wide `isLoaded` is only their
+conjunction. Reaching
 for `isLoaded` makes Categories wait on transactions and budgets it never
 touches, which is what made every screen in the app feel like it was loading.
 Where the record is already in the store, gate on **both** — `loading:
@@ -369,6 +410,9 @@ Where the record is already in the store, gate on **both** — `loading:
 | Add Budget            | `/budget/add`                     |
 | Budget Detail         | `/budget/[id]`                    |
 | Edit Budget           | `/budget/[id]/edit`               |
+| Debts                 | `/debts`                          |
+| Add Debt              | `/debts/add`                      |
+| Debt Detail           | `/debts/[id]`                     |
 
 ---
 
@@ -376,18 +420,18 @@ Where the record is already in the store, gate on **both** — `loading:
 
 Each module folder has an `index.ts` barrel. **Always import from the module path, never from the file path.**
 
-| Module            | Import path                                      | Exports                                                                                                                                                            |
-| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| UI components     | `@/components/ui`                                | AppSwitch, Button, Card, CatChip, ConfirmSheet, FilterChip, ModalHeader, Money, PageHeader, PrivacyBanner, Progress, SectionHeader, Shimmer\*, TxRow, UpdateBanner |
-| Chart components  | `@/components/charts`                            | BarChart, DonutChart                                                                                                                                               |
-| Layout components | `@/components/layout`                            | Screen, StyledSafeAreaView, TabBar, TabItem                                                                                                                        |
-| Icon components   | `@/components/icons`                             | TallyIcon                                                                                                                                                          |
-| Walkthrough       | `@/components/walkthrough`                       | WalkthroughProvider, WalkthroughTarget, useWalkthrough                                                                                                             |
-| All components    | `@/components`                                   | re-exports ui, charts, layout, icons, walkthrough, lock                                                                                                            |
-| Feature modules   | `@/features/<domain>/components` and `.../hooks` | per-domain barrels (activity, budget, categories, dashboard, insights, onboarding, profile, shared, transaction)                                                   |
-| DB queries        | `@/db/queries`                                   | all query functions + TS types from budgets, categories, transactions, users                                                                                       |
-| Lib utilities     | `@/lib`                                          | format, tokens, cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy; receipts; recurrence; budgets; materialise      |
-| Stores            | `@/stores`                                       | useAppStore, useDataStore (+ selectors)                                                                                                                            |
+| Module            | Import path                                      | Exports                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| UI components     | `@/components/ui`                                | AppSwitch, Button, Card, CatChip, ConfirmSheet, FilterChip, ModalHeader, Money, PageHeader, PrivacyBanner, Progress, SectionHeader, Shimmer\*, TxRow, UpdateBanner                   |
+| Chart components  | `@/components/charts`                            | BarChart, DonutChart                                                                                                                                                                 |
+| Layout components | `@/components/layout`                            | Screen, StyledSafeAreaView, TabBar, TabItem                                                                                                                                          |
+| Icon components   | `@/components/icons`                             | TallyIcon                                                                                                                                                                            |
+| Walkthrough       | `@/components/walkthrough`                       | WalkthroughProvider, WalkthroughTarget, useWalkthrough                                                                                                                               |
+| All components    | `@/components`                                   | re-exports ui, charts, layout, icons, walkthrough, lock                                                                                                                              |
+| Feature modules   | `@/features/<domain>/components` and `.../hooks` | per-domain barrels (activity, budget, categories, dashboard, insights, onboarding, profile, shared, transaction)                                                                     |
+| DB queries        | `@/db/queries`                                   | all query functions + TS types from budgets, categories, transactions, users                                                                                                         |
+| Lib utilities     | `@/lib`                                          | format, tokens, cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy; receipts; recurrence; budgets; materialise; forecast; tags; debts |
+| Stores            | `@/stores`                                       | useAppStore, useDataStore (+ selectors)                                                                                                                                              |
 
 **Rules:**
 
