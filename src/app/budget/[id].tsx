@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { Card, ModalHeader, Money, SectionHeader, TxRow } from '@/components/ui';
 import { haptics } from '@/lib';
@@ -42,7 +42,10 @@ export default function BudgetDetail() {
   const color = budget.categoryColor ?? '#999';
 
   return (
-    <Screen scroll padBottom={40} contentStyle={{ flex: 1 }}>
+    /* `scroll={false}` with the list in its own ScrollView: the FAB is absolutely
+       positioned, and inside a ScrollView that anchors it to the content, so it
+       slid up the screen as the page scrolled. As a sibling it stays put. */
+    <Screen scroll={false} padBottom={0}>
       <ModalHeader
         right={{
           icon: Pencil,
@@ -54,56 +57,61 @@ export default function BudgetDetail() {
         }}
       />
 
-      <View className="px-5">
-        <BudgetHero
-          icon={budget.categoryIcon ?? 'MoreHorizontal'}
-          color={color}
-          name={budget.categoryName ?? ''}
-          daysLeft={daysLeft}
-          monthLabel={monthLabel}
-        />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40 }}
+      >
+        <View className="px-5">
+          <BudgetHero
+            icon={budget.categoryIcon ?? 'MoreHorizontal'}
+            color={color}
+            name={budget.categoryName ?? ''}
+            daysLeft={daysLeft}
+            monthLabel={monthLabel}
+          />
 
-        <BudgetRing pct={pct} spent={spent} total={limit} color={color} />
+          <BudgetRing pct={pct} spent={spent} total={limit} color={color} />
 
-        {rollover > 0 && (
-          <Text className="text-[12px] font-geist text-text3 text-center -mt-2 mb-4">
-            <Money value={budget.amount} /> budget
-            {'  ·  +'}
-            <Text className="text-pos">
-              <Money value={rollover} /> rolled over
+          {rollover > 0 && (
+            <Text className="text-[12px] font-geist text-text3 text-center -mt-2 mb-4">
+              <Money value={budget.amount} /> budget
+              {'  ·  +'}
+              <Text className="text-pos">
+                <Money value={rollover} /> rolled over
+              </Text>
             </Text>
-          </Text>
-        )}
+          )}
 
-        <BudgetStatsRow dailyAvg={dailyAvg} remaining={remaining} forecast={forecast} />
+          <BudgetStatsRow dailyAvg={dailyAvg} remaining={remaining} forecast={forecast} />
 
-        <SectionHeader title={`${catTxs.length} Transactions`} action="Filter" />
-        {catTxs.length === 0 ? (
-          <Card padding={20}>
-            <Text className="text-[14px] font-geist text-text3 text-center">
-              No transactions this month
-            </Text>
-          </Card>
-        ) : (
-          <Card padding={0}>
-            {catTxs.map((tx, i) => (
-              <TxRow
-                key={tx.id}
-                id={tx.id}
-                merchant={tx.merchant}
-                categoryName={tx.categoryName ?? 'Other'}
-                categoryIcon={tx.categoryIcon ?? 'MoreHorizontal'}
-                categoryColor={tx.categoryColor ?? '#999'}
-                categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
-                amount={tx.amount}
-                type={tx.type}
-                time={tx.time}
-                showBorder={i < catTxs.length - 1}
-              />
-            ))}
-          </Card>
-        )}
-      </View>
+          <SectionHeader title={`${catTxs.length} Transactions`} action="Filter" />
+          {catTxs.length === 0 ? (
+            <Card padding={20}>
+              <Text className="text-[14px] font-geist text-text3 text-center">
+                No transactions this month
+              </Text>
+            </Card>
+          ) : (
+            <Card padding={0}>
+              {catTxs.map((tx, i) => (
+                <TxRow
+                  key={tx.id}
+                  id={tx.id}
+                  merchant={tx.merchant}
+                  categoryName={tx.categoryName ?? 'Other'}
+                  categoryIcon={tx.categoryIcon ?? 'MoreHorizontal'}
+                  categoryColor={tx.categoryColor ?? '#999'}
+                  categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
+                  amount={tx.amount}
+                  type={tx.type}
+                  time={tx.time}
+                  showBorder={i < catTxs.length - 1}
+                />
+              ))}
+            </Card>
+          )}
+        </View>
+      </ScrollView>
       <AddTrxnFab color={color} category={budget.categoryId || ''} />
     </Screen>
   );
