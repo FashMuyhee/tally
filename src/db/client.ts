@@ -23,6 +23,10 @@ export function budgetsRef(uid: string) {
   return collection(userRef(uid), 'budgets');
 }
 
+export function debtsRef(uid: string) {
+  return collection(userRef(uid), 'debts');
+}
+
 export function createBatch() {
   return writeBatch(getDb());
 }

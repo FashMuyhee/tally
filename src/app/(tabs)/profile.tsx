@@ -10,6 +10,7 @@ import {
   TagIcon as Tag,
   Trash2Icon as Trash2,
   WalletIcon as Wallet,
+  HandCoinsIcon as HandCoins,
   ZapIcon as Zap,
 } from 'lucide-nativewind';
 import React from 'react';
@@ -53,6 +54,12 @@ export default function Profile() {
               label="Budgets"
               value={settings.budgetCount > 0 ? `${settings.budgetCount} this month` : 'None set'}
               onPress={() => router.push('/budget' as never)}
+            />
+            <SettingsRow
+              icon={<HandCoins size={16} className="text-text2" strokeWidth={2} />}
+              label="Debts"
+              value={settings.debtLabel}
+              onPress={() => router.push('/debts' as never)}
             />
             <SettingsRow
               icon={<Tag size={16} className="text-text2" strokeWidth={2} />}

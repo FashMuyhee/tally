@@ -84,9 +84,38 @@ export interface BudgetDoc {
   createdAt: string;
 }
 
+/** One repayment against a debt. */
+export interface DebtPayment {
+  id: string;
+  amount: number;
+  date: string;
+  /**
+   * Set when the user chose to record the repayment as a real transaction, so
+   * deleting the debt can leave the ledger alone but still know what it made.
+   */
+  transactionId?: string | null;
+}
+
+export interface DebtDoc {
+  id: string;
+  /** `owed_to_me` is money lent out; `i_owe` is money borrowed. */
+  direction: string;
+  personName: string;
+  /** The original amount, before any repayments. */
+  amount: number;
+  note: string | null;
+  /** `yyyy-MM-dd`, or null when no date was agreed. */
+  dueDate: string | null;
+  payments: DebtPayment[];
+  /** ISO timestamp of when it was cleared, or null while outstanding. */
+  settledAt: string | null;
+  createdAt: string;
+}
+
 export type User = UserDoc & { uid: string };
 export type Category = CategoryDoc;
 export type Budget = BudgetDoc;
+export type Debt = DebtDoc;
 
 export interface TransactionWithCategory extends TransactionDoc {
   categoryName: string | null;

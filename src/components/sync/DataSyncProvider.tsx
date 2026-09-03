@@ -1,21 +1,21 @@
 import React, { useEffect } from 'react';
 import { useAppStore, useDataStore } from '@/stores';
-import { transactionsRef, categoriesRef, budgetsRef } from '@/db/client';
-import { TransactionDoc, CategoryDoc, BudgetDoc } from '@/db/schema';
+import { transactionsRef, categoriesRef, budgetsRef, debtsRef } from '@/db/client';
+import { TransactionDoc, CategoryDoc, BudgetDoc, DebtDoc } from '@/db/schema';
 import { onSnapshot, query, orderBy } from '@react-native-firebase/firestore';
 
 /**
- * Opens the three Firestore snapshot listeners that every screen reads from.
+ * Opens the Firestore snapshot listeners that every screen reads from.
  *
  * Keyed on the uid rather than the user object: `onAuthStateChanged` hands back
  * a fresh object on every token refresh, which used to tear down and re-open
- * all three listeners for the same account.
+ * every listener for the same account.
  */
 export function DataSyncProvider({ children }: { children: React.ReactNode }) {
   const uid = useAppStore((s) => s.authUser?.uid ?? null);
 
   useEffect(() => {
-    const { setTransactions, setCategories, setBudgets, clear } = useDataStore.getState();
+    const { setTransactions, setCategories, setBudgets, setDebts, clear } = useDataStore.getState();
 
     if (!uid) {
       clear();
@@ -59,11 +59,21 @@ export function DataSyncProvider({ children }: { children: React.ReactNode }) {
       (err) => console.log('Budgets sync error', err),
     );
 
+    const unsubDebts = onSnapshot(
+      debtsRef(uid),
+      (snap) => {
+        if (!mounted) return;
+        setDebts(snap.docs.map((d) => d.data() as DebtDoc));
+      },
+      (err) => console.log('Debts sync error', err),
+    );
+
     return () => {
       mounted = false;
       unsubTxs();
       unsubCats();
       unsubBudgets();
+      unsubDebts();
     };
   }, [uid]);
 

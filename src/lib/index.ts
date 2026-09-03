@@ -52,3 +52,13 @@ export { materialiseRecurringTransactions, materialiseRepeatingBudgets } from '.
 export { forecastUpcoming, FORECAST_DAYS } from './forecast';
 export type { Forecast, UpcomingItem } from './forecast';
 export { normaliseTag, cleanTags, allTags, suggestTags, suggestMerchants, MAX_TAGS } from './tags';
+export {
+  DebtDirection,
+  DEBT_DIRECTION_LABELS,
+  DEBT_GROUP_LABELS,
+  isDebtDirection,
+  debtBalance,
+  debtTotals,
+  isOverdue,
+} from './debts';
+export type { DebtBalance, DebtTotals } from './debts';

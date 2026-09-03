@@ -7,14 +7,27 @@ import { Calendar1Icon } from 'lucide-nativewind';
 interface TransactionDateTimePickerProps {
   date: Date;
   onDateChange: (date: Date) => void;
+  /** A due date has no time of day. */
+  hideTime?: boolean;
+  /**
+   * Transactions cannot be logged in the future, but a due date is nothing but
+   * the future, so the cap is lifted for those.
+   */
+  allowFuture?: boolean;
 }
 
 /**
  * Inline date + time picker row used inside the transaction form.
  * Renders a native iOS inline picker or a pressable trigger for Android.
  */
-export function TransactionDateTimePicker({ date, onDateChange }: TransactionDateTimePickerProps) {
+export function TransactionDateTimePicker({
+  date,
+  onDateChange,
+  hideTime = false,
+  allowFuture = false,
+}: TransactionDateTimePickerProps) {
   const { tk } = useTheme();
+  const maximumDate = allowFuture ? undefined : new Date();
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
@@ -59,13 +72,13 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
       );
     }
     return (
-      <View className="w-[45%] h-full">
+      <View className={`${hideTime ? 'w-[60%]' : 'w-[45%]'} h-full`}>
         <DateTimePicker
           value={date}
           mode="date"
           display="calendar"
           onValueChange={onChangeDate}
-          maximumDate={new Date()}
+          maximumDate={maximumDate}
           accentColor={tk.accent}
         />
       </View>
@@ -106,7 +119,7 @@ export function TransactionDateTimePicker({ date, onDateChange }: TransactionDat
         <Calendar1Icon size={16} className="text-text3" strokeWidth={2} />
         <View className="flex-1 ml-[10px] flex-row justify-between items-center">
           {renderDatePicker()}
-          {renderTimePicker()}
+          {!hideTime && renderTimePicker()}
         </View>
         {showTimePicker && (
           <DateTimePicker

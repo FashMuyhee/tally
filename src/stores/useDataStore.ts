@@ -1,12 +1,12 @@
 import { create } from 'zustand';
-import { CategoryDoc, TransactionDoc, BudgetDoc } from '../db/schema';
+import { CategoryDoc, TransactionDoc, BudgetDoc, DebtDoc } from '../db/schema';
 import type { TransactionWithCategory, BudgetWithCategory } from '../db/queries';
 
 /**
  * Which collections have delivered their first snapshot.
  *
  * A single app-wide `isLoaded` meant every screen sat behind a skeleton until
- * all three listeners had answered — opening Categories waited on transactions
+ * every listener had answered — opening Categories waited on transactions
  * and budgets it never reads. Screens now gate on the collection they actually
  * need, so each one paints as soon as its own data is in.
  */
@@ -14,32 +14,44 @@ interface Loaded {
   transactions: boolean;
   categories: boolean;
   budgets: boolean;
+  debts: boolean;
 }
 
-const NOTHING_LOADED: Loaded = { transactions: false, categories: false, budgets: false };
+const NOTHING_LOADED: Loaded = {
+  transactions: false,
+  categories: false,
+  budgets: false,
+  debts: false,
+};
 
 interface DataStore {
   transactions: TransactionDoc[];
   categories: CategoryDoc[];
   budgets: BudgetDoc[];
+  debts: DebtDoc[];
   loaded: Loaded;
   /** True once all three collections have synced. Prefer the per-collection flags. */
   isLoaded: boolean;
   setTransactions: (txs: TransactionDoc[]) => void;
   setCategories: (cats: CategoryDoc[]) => void;
   setBudgets: (buds: BudgetDoc[]) => void;
+  setDebts: (debts: DebtDoc[]) => void;
   clear: () => void;
 }
 
 function withLoaded(loaded: Loaded, key: keyof Loaded) {
   const next = { ...loaded, [key]: true };
-  return { loaded: next, isLoaded: next.transactions && next.categories && next.budgets };
+  return {
+    loaded: next,
+    isLoaded: next.transactions && next.categories && next.budgets && next.debts,
+  };
 }
 
 export const useDataStore = create<DataStore>((set) => ({
   transactions: [],
   categories: [],
   budgets: [],
+  debts: [],
   loaded: NOTHING_LOADED,
   isLoaded: false,
 
@@ -48,10 +60,12 @@ export const useDataStore = create<DataStore>((set) => ({
   setCategories: (categories) =>
     set((s) => ({ categories, ...withLoaded(s.loaded, 'categories') })),
   setBudgets: (budgets) => set((s) => ({ budgets, ...withLoaded(s.loaded, 'budgets') })),
+  setDebts: (debts) => set((s) => ({ debts, ...withLoaded(s.loaded, 'debts') })),
   clear: () =>
     set({
       transactions: [],
       categories: [],
+      debts: [],
       budgets: [],
       loaded: NOTHING_LOADED,
       isLoaded: false,

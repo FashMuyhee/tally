@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { toast } from 'sonner-native';
 import { updateUser } from '@/db/queries';
-import { haptics, signOut } from '@/lib';
+import { debtTotals, haptics, signOut } from '@/lib';
 import { useAppStore } from '@/stores';
 import { useDataStore } from '@/stores/useDataStore';
 
@@ -43,6 +43,10 @@ export function useProfileSettings() {
   const categoryCount = useDataStore((s) => s.categories.length);
   const budgets = useDataStore((s) => s.budgets);
   const budgetCount = budgets.filter((b) => b.month === format(new Date(), 'yyyy-MM')).length;
+
+  const debts = useDataStore((s) => s.debts);
+  const { owedToMe, iOwe } = debtTotals(debts);
+  const openDebts = owedToMe > 0 || iOwe > 0;
 
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
@@ -96,6 +100,7 @@ export function useProfileSettings() {
 
     categoryCount,
     budgetCount,
+    debtLabel: openDebts ? 'Outstanding' : 'None open',
     currencyCode: user?.currency ?? 'NGN',
     currencySymbol: user?.currencySymbol ?? '₦',
     themeLabel: THEME_LABELS[theme],
