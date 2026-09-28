@@ -43,7 +43,8 @@ export function useTransactionSearch() {
       return (
         t.merchant.toLowerCase().includes(needle) ||
         (t.note ?? '').toLowerCase().includes(needle) ||
-        (t.tags ?? []).some((tag) => tag.includes(needle))
+        (t.tags ?? []).some((tag) => tag.includes(needle)) ||
+        (t.items ?? []).some((item) => item.name.toLowerCase().includes(needle))
       );
     });
   }, [query, period, transactions]);

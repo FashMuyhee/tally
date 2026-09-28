@@ -17,6 +17,7 @@ type Props = {
   onMerchantChange: (v: string) => void;
   /** Past merchants matching what has been typed. */
   merchantSuggestions: string[];
+  merchantPlaceholder?: string;
   note: string;
   onNoteChange: (v: string) => void;
   tags: string[];
@@ -44,6 +45,7 @@ export function TransactionFieldsCard({
   merchant,
   onMerchantChange,
   merchantSuggestions,
+  merchantPlaceholder = 'What was it for?',
   note,
   onNoteChange,
   tags,
@@ -75,7 +77,7 @@ export function TransactionFieldsCard({
             onChangeText={onMerchantChange}
             onFocus={() => setMerchantFocused(true)}
             onBlur={() => setMerchantFocused(false)}
-            placeholder="What was it for?"
+            placeholder={merchantPlaceholder}
             placeholderTextColor={tk.text3}
             returnKeyType="done"
             onSubmitEditing={() => Keyboard.dismiss()}

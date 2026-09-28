@@ -9,6 +9,7 @@ import { deleteTransaction } from '@/db/queries';
 import { deleteReceiptFiles, haptics, isRecurringPeriod, RECURRING_PERIOD_LABELS } from '@/lib';
 import { useAppStore } from '@/stores';
 import {
+  ItemBreakdown,
   ReceiptGallery,
   TransactionHero,
   TransactionMetaCard,
@@ -93,6 +94,8 @@ export default function TransactionDetail() {
           time={tx?.time ?? ''}
           categoryId={tx.categoryId || ''}
         />
+
+        <ItemBreakdown items={tx.items ?? []} />
 
         <TransactionMetaCard rows={metaRows} />
 

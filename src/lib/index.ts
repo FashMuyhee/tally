@@ -46,7 +46,12 @@ export {
   DATE_KEY,
   MONTH_KEY,
 } from './recurrence';
-export { createBudgetResolver, effectiveBudget, budgetAlertFor, projectBudgetSpend } from './budgets';
+export {
+  createBudgetResolver,
+  effectiveBudget,
+  budgetAlertFor,
+  projectBudgetSpend,
+} from './budgets';
 export type { EffectiveBudget, BudgetAlert, BudgetAlertLevel, BudgetProjection } from './budgets';
 export { materialiseRecurringTransactions, materialiseRepeatingBudgets } from './materialise';
 export { forecastUpcoming, FORECAST_DAYS } from './forecast';
@@ -75,3 +80,5 @@ export {
   fireBudgetAlert,
 } from './notifications';
 export type { NotificationPrefs } from './notifications';
+export { MAX_ITEMS, parseItemEntry, itemsTotal, newItemId, describeItems } from './items';
+export type { EntryMode, ParsedItem } from './items';

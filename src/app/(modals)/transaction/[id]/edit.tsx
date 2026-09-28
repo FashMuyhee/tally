@@ -5,12 +5,14 @@ import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
 import {
   AmountDisplay,
   CategoryGrid,
+  EntryModeToggle,
+  ItemListEditor,
   Numpad,
   ReceiptPicker,
   TransactionFieldsCard,
 } from '@/features/transaction/components';
 import { useEditTransaction } from '@/features/transaction/hooks';
-import { TransactionType, useTheme } from '@/lib';
+import { formatDisplayAmount, TransactionType, useTheme } from '@/lib';
 
 export default function EditTransaction() {
   const {
@@ -19,6 +21,9 @@ export default function EditTransaction() {
     loading,
     saving,
     scrollRef,
+    entryMode,
+    handleEntryModeChange,
+    itemList,
     expression,
     setExpression,
     setAmount,
@@ -45,6 +50,7 @@ export default function EditTransaction() {
   } = useEditTransaction();
 
   const { tk } = useTheme();
+  const [composing, setComposing] = React.useState(false);
 
   if (loading || !tx) {
     return (
@@ -57,6 +63,10 @@ export default function EditTransaction() {
   }
 
   const txType = tx.type as TransactionType;
+  const isExpense = txType !== TransactionType.Income;
+  const itemised = isExpense && entryMode === 'items';
+  const itemCount = itemList.items.length;
+  const displayType = isExpense ? TransactionType.Expense : TransactionType.Income;
 
   return (
     <StyledSafeAreaView>
@@ -68,15 +78,29 @@ export default function EditTransaction() {
         keyboardShouldPersistTaps="handled"
         className="flex-1 px-5"
         contentContainerStyle={{ paddingBottom: 16 }}
-        bottomOffset={80}
+        bottomOffset={itemised ? 72 : 80}
       >
-        <AmountDisplay
-          expression={expression}
-          displayAmount={displayAmount}
-          transactionType={
-            txType === TransactionType.Income ? TransactionType.Income : TransactionType.Expense
-          }
-        />
+        {isExpense && <EntryModeToggle value={entryMode} onChange={handleEntryModeChange} />}
+
+        {itemised ? (
+          <AmountDisplay
+            label="Total"
+            expression=""
+            caption={
+              itemCount === 0
+                ? 'Adds up as you go'
+                : `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`
+            }
+            displayAmount={formatDisplayAmount(String(itemList.total))}
+            transactionType={displayType}
+          />
+        ) : (
+          <AmountDisplay
+            expression={expression}
+            displayAmount={displayAmount}
+            transactionType={displayType}
+          />
+        )}
 
         <CategoryGrid
           categories={typeCategories}
@@ -84,12 +108,17 @@ export default function EditTransaction() {
           onSelect={handleCategorySelect}
         />
 
-        <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
+        {itemised ? (
+          <ItemListEditor list={itemList} onFocusChange={setComposing} />
+        ) : (
+          <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
+        )}
 
         <TransactionFieldsCard
           merchant={merchant}
           onMerchantChange={setMerchant}
           merchantSuggestions={merchantSuggestions}
+          merchantPlaceholder={itemised ? 'Where did you shop? (optional)' : undefined}
           note={note}
           onNoteChange={setNote}
           tags={tags}
@@ -113,7 +142,7 @@ export default function EditTransaction() {
         />
       </KeyboardAwareScrollView>
 
-      <View className="px-5 pb-safe-offset-3">
+      <View className={composing && itemised ? 'hidden' : 'px-5 pb-safe-offset-3'}>
         <Button
           label={uploading ? 'Uploading photos…' : 'Save changes'}
           onPress={handleSave}

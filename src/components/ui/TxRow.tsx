@@ -18,6 +18,8 @@ interface TxRowProps {
   time?: string | null;
   isRecurring?: boolean | null;
   tags?: string[] | null;
+  /** Lines on an itemised expense; zero or absent on an ordinary one. */
+  itemCount?: number;
   showBorder?: boolean;
 }
 
@@ -38,6 +40,7 @@ function TxRowBase({
   time,
   isRecurring,
   tags,
+  itemCount = 0,
   showBorder = true,
 }: TxRowProps) {
   const isIncome = type === TransactionType.Income;
@@ -69,6 +72,7 @@ function TxRowBase({
           {date ? ` · ${formatDate(date)}` : ''}
           {time ? ` · ${formatTime(time)}` : ''}
           {isRecurring ? ' · Recurring' : ''}
+          {itemCount > 0 ? ` · ${itemCount} ${itemCount === 1 ? 'item' : 'items'}` : ''}
         </Text>
         {/* Tags earn their place on the row — the note never appeared here,
             which is exactly why nobody filled it in. */}

@@ -6,6 +6,7 @@ export type {
   UserDoc,
   CategoryDoc,
   TransactionDoc,
+  LineItem,
   BudgetDoc,
   User,
   Category,

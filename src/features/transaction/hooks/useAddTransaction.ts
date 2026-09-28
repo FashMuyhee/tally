@@ -3,14 +3,18 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { format } from 'date-fns';
 import { toast } from 'sonner-native';
 import { insertTransaction, updateTransaction } from '@/db/queries';
+import type { LineItem } from '@/db/schema';
 import {
   addPeriod,
   anchorDayOf,
   DATE_KEY,
+  describeItems,
   diffReceipts,
   cleanTags,
+  type EntryMode,
   formatDisplayAmount,
   haptics,
+  itemsTotal,
   suggestMerchants,
   suggestTags,
   RecurringPeriod,
@@ -19,6 +23,7 @@ import {
 } from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
 import { useBudgetAlert } from './useBudgetAlert';
+import { useItemList } from './useItemList';
 import { useReceipts } from './useReceipts';
 
 type ActiveType = TransactionType.Expense | TransactionType.Income;
@@ -35,6 +40,8 @@ export function useAddTransaction() {
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [transactionType, setTransactionType] = useState<ActiveType>(TransactionType.Expense);
+  const [entryMode, setEntryMode] = useState<EntryMode>('amount');
+  const itemList = useItemList();
   const [expression, setExpression] = useState('');
   const [amount, setAmount] = useState('0');
   const [pickedCat, setPickedCat] = useState<string | null>(null);
@@ -89,6 +96,7 @@ export function useAddTransaction() {
     setRecurringPeriod(RecurringPeriod.Monthly);
     setDate(new Date());
     receipts.reset();
+    itemList.reset();
   }
 
   const handleCategorySelect = useCallback((id: string) => {
@@ -100,10 +108,45 @@ export function useAddTransaction() {
   function handleTypeChange(type: ActiveType) {
     setTransactionType(type);
     setPickedCat(null);
+    // Income is one figure — nobody itemises a salary.
+    if (type === TransactionType.Income) setEntryMode('amount');
+  }
+
+  /**
+   * Switching to a single amount carries the list's total across, so the figure
+   * the user was looking at is the one on the numpad. The lines themselves are
+   * kept until save, in case they switch straight back.
+   */
+  function handleEntryModeChange(mode: EntryMode) {
+    if (mode === 'amount' && itemList.total > 0) {
+      setExpression(String(itemList.total));
+      setAmount(String(itemList.total));
+    }
+    setEntryMode(mode);
   }
 
   async function handleSave() {
-    const num = parseFloat(amount);
+    const itemised = entryMode === 'items' && transactionType === TransactionType.Expense;
+    let items: LineItem[] = [];
+
+    if (itemised) {
+      const flushed = itemList.flush();
+      if (!flushed.ok) {
+        haptics.error();
+        toast.error(flushed.message);
+        return;
+      }
+      items = flushed.items;
+      if (items.length === 0) {
+        haptics.error();
+        toast.error('Add at least one item to the list');
+        return;
+      }
+    }
+
+    const num = itemised ? itemsTotal(items) : parseFloat(amount);
+    // A list does not need naming — "Batteries + 3 more" says what it was.
+    const description = merchant.trim() || (itemised ? describeItems(items) : '');
 
     if (!num || num <= 0) {
       haptics.error();
@@ -111,7 +154,7 @@ export function useAddTransaction() {
       return;
     }
 
-    if (!merchant.trim()) {
+    if (!description) {
       haptics.error();
       toast.error('Add a merchant name or short title');
       return;
@@ -141,9 +184,10 @@ export function useAddTransaction() {
         type: transactionType,
         amount: num,
         categoryId: selectedCat,
-        merchant: merchant.trim(),
+        merchant: description,
         note: note.trim() || undefined,
         tags: cleanTags(tags),
+        items,
         date: dateKey,
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
@@ -198,6 +242,9 @@ export function useAddTransaction() {
     scrollRef,
     transactionType,
     handleTypeChange,
+    entryMode,
+    handleEntryModeChange,
+    itemList,
     /** Categories for the active type — stable identity, so `CategoryGrid` can memoise. */
     typeCategories,
     expression,

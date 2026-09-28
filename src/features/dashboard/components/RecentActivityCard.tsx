@@ -42,6 +42,7 @@ export function RecentActivityCard({ transactions }: Props) {
               time={tx.time}
               isRecurring={tx.isRecurring || !!tx.recurringSourceId}
               tags={tx.tags}
+              itemCount={tx.items?.length}
               showBorder={i < transactions.length - 1}
             />
           ))

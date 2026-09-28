@@ -2,10 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
-import { TransactionType } from '@/lib';
+import { formatDisplayAmount, formatMoney, TransactionType } from '@/lib';
+import { useAppStore } from '@/stores';
 import {
   AmountDisplay,
   CategoryGrid,
+  EntryModeToggle,
+  ItemListEditor,
   Numpad,
   ReceiptPicker,
   TransactionFieldsCard,
@@ -20,6 +23,9 @@ export default function AddTransaction() {
     scrollRef,
     transactionType,
     handleTypeChange,
+    entryMode,
+    handleEntryModeChange,
+    itemList,
     typeCategories,
     expression,
     setExpression,
@@ -48,8 +54,23 @@ export default function AddTransaction() {
   } = useAddTransaction();
 
   const { category: catId } = useLocalSearchParams<{ category?: string }>();
+  const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
 
   const isIncome = transactionType === TransactionType.Income;
+  const itemised = !isIncome && entryMode === 'items';
+  const itemCount = itemList.items.length;
+  const [composing, setComposing] = React.useState(false);
+  // While an item is being typed the save button would sit on top of the price
+  // row; it comes back the moment the keyboard is done with the list.
+  const showSave = !(itemised && composing);
+
+  const saveLabel = uploading
+    ? 'Uploading photos…'
+    : isIncome
+      ? 'Add Income'
+      : itemised && itemList.total > 0
+        ? `Add Expense · ${formatMoney(itemList.total, symbol)}`
+        : 'Add Expense';
 
   React.useEffect(() => {
     if (catId) {
@@ -70,13 +91,29 @@ export default function AddTransaction() {
         keyboardDismissMode="on-drag"
         className="flex-1 px-5"
         contentContainerStyle={{ paddingBottom: 16 }}
-        bottomOffset={80}
+        bottomOffset={itemised ? 72 : 80}
       >
-        <AmountDisplay
-          expression={expression}
-          displayAmount={displayAmount}
-          transactionType={transactionType}
-        />
+        {!isIncome && <EntryModeToggle value={entryMode} onChange={handleEntryModeChange} />}
+
+        {itemised ? (
+          <AmountDisplay
+            label="Total"
+            expression=""
+            caption={
+              itemCount === 0
+                ? 'Adds up as you go'
+                : `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`
+            }
+            displayAmount={formatDisplayAmount(String(itemList.total))}
+            transactionType={transactionType}
+          />
+        ) : (
+          <AmountDisplay
+            expression={expression}
+            displayAmount={displayAmount}
+            transactionType={transactionType}
+          />
+        )}
 
         <CategoryGrid
           categories={typeCategories}
@@ -84,12 +121,17 @@ export default function AddTransaction() {
           onSelect={handleCategorySelect}
         />
 
-        <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
+        {itemised ? (
+          <ItemListEditor list={itemList} onFocusChange={setComposing} />
+        ) : (
+          <Numpad expression={expression} onExpressionChange={setExpression} onValue={setAmount} />
+        )}
 
         <TransactionFieldsCard
           merchant={merchant}
           onMerchantChange={setMerchant}
           merchantSuggestions={merchantSuggestions}
+          merchantPlaceholder={itemised ? 'Where did you shop? (optional)' : undefined}
           note={note}
           onNoteChange={setNote}
           tags={tags}
@@ -113,16 +155,13 @@ export default function AddTransaction() {
         />
       </KeyboardAwareScrollView>
 
-      <KeyboardStickyView offset={{ closed: 0, opened: 12 }}>
-        <View className="px-5 pb-safe-offset-3 bg-bg">
-          <Button
-            label={uploading ? 'Uploading photos…' : isIncome ? 'Add Income' : 'Add Expense'}
-            onPress={handleSave}
-            size="large"
-            loading={saving}
-          />
-        </View>
-      </KeyboardStickyView>
+      {showSave && (
+        <KeyboardStickyView offset={{ closed: 0, opened: 12 }}>
+          <View className="px-5 pb-safe-offset-3 bg-bg">
+            <Button label={saveLabel} onPress={handleSave} size="large" loading={saving} />
+          </View>
+        </KeyboardStickyView>
+      )}
     </StyledSafeAreaView>
   );
 }

@@ -223,6 +223,22 @@ a note already exists — it was the field nothing ever displayed, which is why
 everything ended up in the merchant instead. Do not put it back beside the
 description.
 
+`transactions.items` is the breakdown of an **itemised expense** —
+`LineItem { id, name, quantity, amount }`, where `amount` is the line total,
+not the unit price. The transaction's own `amount` is always their sum and is
+still the only figure budgets, charts and totals read; items are a breakdown,
+never a second source of truth. Absent or empty on an ordinary transaction —
+read as `tx.items ?? []`. A list saved with no description is named from its
+items (`describeItems()` → `Batteries + 2 more`); the edit form treats that
+name as blank so it is re-derived rather than frozen.
+
+The add and edit forms switch between `Amount` (numpad) and `Item list` for
+expenses (`EntryModeToggle`). The item builder (`ItemListEditor` +
+`useItemList`) is keyboard-first: name → Enter → price → Enter, and a line
+typed in one go (`Batteries 2 pcs, 3400`) is parsed by `parseItemEntry()` in
+`src/lib/items.ts`. Submit handlers read `e.nativeEvent.text`, never state —
+Enter can arrive before the last keystroke has rendered.
+
 `transactions.receipts` is an array of at most three `ReceiptImage`
 (`{ id, path, url, width, height }`). The files themselves live in **Firebase
 Storage** at `receipts/{uid}/{txId}/{id}.jpg` — `path` is what a delete needs,

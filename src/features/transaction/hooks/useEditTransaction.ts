@@ -4,11 +4,15 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { format } from 'date-fns';
 import { toast } from 'sonner-native';
 import { updateTransaction, type TransactionWithCategory } from '@/db/queries';
+import type { LineItem } from '@/db/schema';
 import {
   addPeriod,
   anchorDayOf,
   DATE_KEY,
   cleanTags,
+  describeItems,
+  type EntryMode,
+  itemsTotal,
   deleteReceiptFiles,
   diffReceipts,
   formatDisplayAmount,
@@ -22,6 +26,7 @@ import {
 import { useAppStore, useDataStore } from '@/stores';
 import { useJoinedTransactions } from '@/stores/useDataStore';
 import { useBudgetAlert } from './useBudgetAlert';
+import { useItemList } from './useItemList';
 import { useReceipts } from './useReceipts';
 
 /**
@@ -35,6 +40,17 @@ function toDateTime(tx: TransactionWithCategory): Date {
     d.setHours(h, m);
   }
   return d;
+}
+
+/**
+ * The description as the user typed it. A list saved without one was named
+ * from its items — `Batteries + 2 more` — and loading that back as if typed
+ * would freeze it: remove a line and the row would still say "+ 2 more". Left
+ * blank, it is derived again from whatever the list holds at save.
+ */
+function typedMerchant(tx: TransactionWithCategory): string {
+  const merchant = tx.merchant ?? '';
+  return tx.items?.length && merchant === describeItems(tx.items) ? '' : merchant;
 }
 
 /**
@@ -62,7 +78,7 @@ export function useEditTransaction() {
   const [expression, setExpression] = useState(() => (tx ? String(tx.amount) : ''));
   const [amount, setAmount] = useState(() => (tx ? String(tx.amount) : '0'));
   const [selectedCat, setSelectedCat] = useState<string | null>(() => tx?.categoryId ?? null);
-  const [merchant, setMerchant] = useState(() => tx?.merchant ?? '');
+  const [merchant, setMerchant] = useState(() => (tx ? typedMerchant(tx) : ''));
   const [note, setNote] = useState(() => tx?.note ?? '');
   const [tags, setTags] = useState<string[]>(() => tx?.tags ?? []);
   const [recurring, setRecurring] = useState(() => !!tx?.isRecurring);
@@ -70,6 +86,11 @@ export function useEditTransaction() {
     isRecurringPeriod(tx?.recurringPeriod) ? tx.recurringPeriod : RecurringPeriod.Monthly,
   );
   const [date, setDate] = useState(() => (tx ? toDateTime(tx) : new Date()));
+  const [entryMode, setEntryMode] = useState<EntryMode>(() =>
+    tx?.items?.length ? 'items' : 'amount',
+  );
+  const itemList = useItemList(tx?.items ?? []);
+  const resetItems = itemList.reset;
   const [uploading, setUploading] = useState(false);
   const receipts = useReceipts(tx?.receipts ?? []);
   const hydrateReceipts = receipts.hydrate;
@@ -88,7 +109,7 @@ export function useEditTransaction() {
     setAmount(String(tx.amount));
     setExpression(String(tx.amount));
     setSelectedCat(tx.categoryId);
-    setMerchant(tx.merchant ?? '');
+    setMerchant(typedMerchant(tx));
     setNote(tx.note ?? '');
     setTags(tx.tags ?? []);
     setRecurring(!!tx.isRecurring);
@@ -97,7 +118,18 @@ export function useEditTransaction() {
     );
     setDate(toDateTime(tx));
     hydrateReceipts(tx.receipts ?? []);
-  }, [tx, hydrateReceipts]);
+    setEntryMode(tx.items?.length ? 'items' : 'amount');
+    resetItems(tx.items ?? []);
+  }, [tx, hydrateReceipts, resetItems]);
+
+  /** Same hand-off as the add form: the list's total becomes the numpad figure. */
+  function handleEntryModeChange(mode: EntryMode) {
+    if (mode === 'amount' && itemList.total > 0) {
+      setExpression(String(itemList.total));
+      setAmount(String(itemList.total));
+    }
+    setEntryMode(mode);
+  }
 
   const displayAmount = formatDisplayAmount(amount);
 
@@ -128,7 +160,26 @@ export function useEditTransaction() {
   }, []);
 
   async function handleSave() {
-    const num = parseFloat(amount);
+    const itemised = entryMode === 'items';
+    let items: LineItem[] = [];
+
+    if (itemised) {
+      const flushed = itemList.flush();
+      if (!flushed.ok) {
+        haptics.error();
+        toast.error(flushed.message);
+        return;
+      }
+      items = flushed.items;
+      if (items.length === 0) {
+        haptics.error();
+        toast.error('Add at least one item, or switch to a single amount');
+        return;
+      }
+    }
+
+    const num = itemised ? itemsTotal(items) : parseFloat(amount);
+    const description = merchant.trim() || (itemised ? describeItems(items) : '');
 
     if (!num || num <= 0) {
       haptics.error();
@@ -136,7 +187,7 @@ export function useEditTransaction() {
       return;
     }
 
-    if (!merchant.trim()) {
+    if (!description) {
       haptics.error();
       toast.error('Add a merchant name or short title');
       return;
@@ -187,9 +238,11 @@ export function useEditTransaction() {
       await updateTransaction(uid, id!, {
         amount: num,
         categoryId: selectedCat,
-        merchant: merchant.trim(),
+        merchant: description,
         note: note.trim() || null,
         tags: cleanTags(tags),
+        // Saving as a single amount is what turns a list back into one figure.
+        items,
         date: dateKey,
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
@@ -228,6 +281,9 @@ export function useEditTransaction() {
     loading: !txsLoaded && !tx,
     saving,
     scrollRef,
+    entryMode,
+    handleEntryModeChange,
+    itemList,
     expression,
     setExpression,
     amount,

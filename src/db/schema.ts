@@ -36,6 +36,19 @@ export interface ReceiptImage {
   height: number;
 }
 
+/**
+ * One line of an itemised expense — "Batteries, 2 pcs, ₦3,400".
+ *
+ * `amount` is the line total, the figure printed on a receipt, not the unit
+ * price; the transaction's own `amount` is the sum of its lines.
+ */
+export interface LineItem {
+  id: string;
+  name: string;
+  quantity: number;
+  amount: number;
+}
+
 export interface TransactionDoc {
   id: string;
   type: string;
@@ -66,6 +79,12 @@ export interface TransactionDoc {
    * documents written before tags existed — read as `?? []`.
    */
   tags?: string[];
+  /**
+   * The lines of an itemised expense. Their sum is `amount`, which is still the
+   * figure every total, budget and chart reads — items are a breakdown, never a
+   * second source of truth. Absent or empty on an ordinary transaction.
+   */
+  items?: LineItem[];
   createdAt: string;
 }
 

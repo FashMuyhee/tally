@@ -8,6 +8,9 @@ type Props = {
   displayAmount: string;
   /** Controls the amount colour — red for expense, green for income. */
   transactionType: TransactionType.Expense | TransactionType.Income;
+  label?: string;
+  /** Shown in place of the expression — "3 items" on an itemised expense. */
+  caption?: string;
 };
 
 /**
@@ -15,17 +18,27 @@ type Props = {
  * Renders the live calculator expression (if any) and the formatted amount.
  * Colour reflects the transaction type for instant visual feedback.
  */
-function AmountDisplayBase({ expression, displayAmount, transactionType }: Props) {
+function AmountDisplayBase({
+  expression,
+  displayAmount,
+  transactionType,
+  label = 'Amount',
+  caption,
+}: Props) {
   const isIncome = transactionType === TransactionType.Income;
   const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
 
   return (
     <View className="items-center py-5">
       <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-2">
-        Amount
+        {label}
       </Text>
-      {expression.length > 0 && (
-        <Text className="text-[14px] font-geist-mono text-text3 mb-1">{expression}</Text>
+      {caption ? (
+        <Text className="text-[14px] font-geist text-text3 mb-1">{caption}</Text>
+      ) : (
+        expression.length > 0 && (
+          <Text className="text-[14px] font-geist-mono text-text3 mb-1">{expression}</Text>
+        )
       )}
       <View className="flex-row items-end">
         <Text

@@ -95,6 +95,7 @@ export default function SearchModal() {
                   amount={tx.amount}
                   type={tx.type}
                   time={tx.time}
+                  itemCount={tx.items?.length}
                   showBorder={i < results.length - 1}
                 />
               ))}
@@ -132,7 +133,7 @@ export default function SearchModal() {
                 Search your transactions
               </Text>
               <Text className="text-[13px] font-geist text-text3 text-center opacity-70">
-                Look up a merchant or a note. Recent searches show up here.
+                Look up a merchant, a note, or an item. Recent searches show up here.
               </Text>
             </View>
           ))}

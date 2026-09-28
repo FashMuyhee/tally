@@ -1,6 +1,6 @@
 import { deleteDoc, doc, setDoc, updateDoc } from '@react-native-firebase/firestore';
 import { createBatch, transactionsRef } from '../client';
-import type { ReceiptImage, TransactionDoc, TransactionWithCategory } from '../schema';
+import type { LineItem, ReceiptImage, TransactionDoc, TransactionWithCategory } from '../schema';
 
 /**
  * Writes only. Reads all come from `DataSyncProvider`'s snapshot listeners via
@@ -26,6 +26,7 @@ export async function insertTransaction(
     recurringNextDate?: string | null;
     receipts?: ReceiptImage[];
     tags?: string[];
+    items?: LineItem[];
   },
 ) {
   const record: TransactionDoc = {
@@ -43,6 +44,7 @@ export async function insertTransaction(
     recurringSourceId: null,
     receipts: data.receipts ?? [],
     tags: data.tags ?? [],
+    items: data.items ?? [],
     createdAt: new Date().toISOString(),
   };
   await setDoc(doc(transactionsRef(uid), data.id), record);
@@ -68,6 +70,7 @@ export async function updateTransaction(
     recurringNextDate?: string | null;
     receipts?: ReceiptImage[];
     tags?: string[];
+    items?: LineItem[];
   },
 ) {
   await updateDoc(doc(transactionsRef(uid), id), data);
