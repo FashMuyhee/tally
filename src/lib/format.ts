@@ -34,6 +34,58 @@ export function formatMoney(value: number, symbol = '\u20A6', short = false): st
   return `${value < 0 ? '-' : ''}${symbol}${spacer}${digits}`;
 }
 
+const fractionDigitsByCode = new Map<string, number>();
+const groupingByDigits = new Map<number, Intl.NumberFormat>();
+
+/**
+ * Minor-unit digits for an ISO currency code — 2 for NGN, 0 for JPY. Unknown
+ * or missing codes fall back to 2 rather than throwing on a stale profile.
+ */
+export function currencyFractionDigits(code?: string | null): number {
+  if (!code) return 2;
+  const cached = fractionDigitsByCode.get(code);
+  if (cached !== undefined) return cached;
+  let digits = 2;
+  try {
+    digits =
+      new Intl.NumberFormat('en-NG', { style: 'currency', currency: code }).resolvedOptions()
+        .maximumFractionDigits ?? 2;
+  } catch {
+    // An unrecognised code: keep the default.
+  }
+  fractionDigitsByCode.set(code, digits);
+  return digits;
+}
+
+export interface MoneyParts {
+  negative: boolean;
+  /** Grouped whole units, e.g. "45,077". */
+  whole: string;
+  /** Minor units without the separator, e.g. "00"; empty when `decimals` is 0. */
+  fraction: string;
+}
+
+/**
+ * An amount split into the pieces a display figure styles separately — the
+ * whole units large, the fraction small. The symbol is left to the caller:
+ * it is per-account, and the app's own setting, not the locale's.
+ */
+export function moneyParts(value: number, decimals = 2): MoneyParts {
+  let fmt = groupingByDigits.get(decimals);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat('en-NG', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    groupingByDigits.set(decimals, fmt);
+  }
+  const formatted = fmt.format(Math.abs(value));
+  const [whole, fraction = ''] = formatted.split('.');
+  // -0.001 rounds to "0.00", which must not print with a minus in front of it.
+  const negative = value < 0 && /[1-9]/.test(formatted);
+  return { negative, whole, fraction };
+}
+
 /**
  * Formats a number as a currency string.
  * Example: 1500 -> ₦1,500

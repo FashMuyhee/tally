@@ -14,9 +14,9 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
   {
     id: 'dashboard-balance',
     targetId: 'balance-card',
-    title: 'What You Can Spend Today',
+    title: 'Your Month at a Glance',
     description:
-      "Your budget, divided by the days left in the month. Tap the card to cycle through what's left this month and your overall balance.",
+      'What came in, less what went out. Swipe the card to see money in and money out on their own.',
     emoji: '💰',
     spotlight: { top: 0.08, left: 0.025, width: 0.95, height: 0.2, radius: 20 },
     tooltipPosition: 'bottom',
@@ -27,7 +27,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
     targetId: 'budget-card',
     title: 'Are You On Pace?',
     description:
-      'The marker is how far through the month you are. Spending past it means you are moving faster than the month is. Tap to open your budgets.',
+      'Leads with what is left, or how far over you are. The darker part of the bar is the month gone so far — spend past the Today marker and you are ahead of pace. Tap for each category.',
     emoji: '📊',
     spotlight: { top: 0.29, left: 0.025, width: 0.95, height: 0.16, radius: 20 },
     tooltipPosition: 'top',

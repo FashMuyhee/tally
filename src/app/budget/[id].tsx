@@ -3,7 +3,7 @@ import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
-import { Card, ModalHeader, Money, SectionHeader, TxRow } from '@/components/ui';
+import { Card, ModalHeader, Money, SectionHeader, TransactionRow } from '@/components/ui';
 import { haptics } from '@/lib';
 import {
   BudgetHero,
@@ -99,23 +99,29 @@ export default function BudgetDetail() {
               </Text>
             </Card>
           ) : (
-            <Card padding={0}>
+            <Card padding={0} className="overflow-hidden">
               {catTxs.map((tx, i) => (
-                <TxRow
-                  key={tx.id}
-                  id={tx.id}
-                  merchant={tx.merchant}
-                  categoryName={tx.categoryName ?? 'Other'}
-                  categoryIcon={tx.categoryIcon ?? 'MoreHorizontal'}
-                  categoryColor={tx.categoryColor ?? '#999'}
-                  categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
-                  amount={tx.amount}
-                  type={tx.type}
-                  time={tx.time}
-                  tags={tx.tags}
-                  itemCount={tx.items?.length}
-                  showBorder={i < catTxs.length - 1}
-                />
+                <React.Fragment key={tx.id}>
+                  {i > 0 && <View className="h-px bg-border ml-[68px]" />}
+                  <TransactionRow
+                    id={tx.id}
+                    merchant={tx.merchant}
+                    categoryName={tx.categoryName ?? 'Other'}
+                    categoryIcon={tx.categoryIcon ?? 'MoreHorizontal'}
+                    categoryColor={tx.categoryColor ?? '#999'}
+                    categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
+                    amount={tx.amount}
+                    type={tx.type}
+                    date={tx.date}
+                    time={tx.time}
+                    isRecurring={tx.isRecurring || !!tx.recurringSourceId}
+                    tags={tx.tags}
+                    itemCount={tx.items?.length}
+                    // A month of one category, not grouped by day — without the
+                    // date every row read as a bare time of day.
+                    showDate
+                  />
+                </React.Fragment>
               ))}
             </Card>
           )}

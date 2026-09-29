@@ -1,5 +1,6 @@
 import type { TransactionDoc } from '@/db/schema';
 import { TransactionType } from './enums';
+import { formatMoney } from './format';
 
 export interface FlowTotals {
   /** Money out, as a positive figure. */
@@ -48,4 +49,13 @@ export function flowTotals(transactions: Pick<TransactionDoc, 'type' | 'amount'>
     expenseCount,
     incomeCount,
   };
+}
+
+/**
+ * A net figure read aloud. On screen a day that went out prints plain and one
+ * that came out ahead gets a "+", which a screen reader cannot hear — so the
+ * direction has to be said in words.
+ */
+export function spokenNet(net: number, symbol?: string): string {
+  return `${formatMoney(Math.abs(net), symbol)} ${net > 0 ? 'up' : 'out'} on the day`;
 }

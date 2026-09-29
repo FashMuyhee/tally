@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { Card, CatChip, Money, SectionHeader } from '@/components/ui';
-import { formatDueIn, haptics, RECURRING_PERIOD_SHORT, TransactionType } from '@/lib';
+import { formatDueIn, haptics, RECURRING_PERIOD_SHORT, TABULAR, TransactionType } from '@/lib';
 import type { UpcomingRow } from '../hooks/useUpcoming';
 
 type Props = {
@@ -24,7 +24,7 @@ export function UpcomingCard({ rows, committed, symbol }: Props) {
   return (
     <Animated.View entering={FadeInRight.delay(200).duration(300)}>
       <SectionHeader title="Coming Up" />
-      <Card padding={0}>
+      <Card padding={0} radius={24} className="overflow-hidden">
         {rows.map((row, i) => (
           <UpcomingRowItem
             key={row.id}
@@ -36,7 +36,7 @@ export function UpcomingCard({ rows, committed, symbol }: Props) {
         {committed > 0 && (
           <View className="flex-row justify-between items-center px-4 py-3 border-t border-border bg-surface2">
             <Text className="text-[12px] font-geist text-text3">Committed this month</Text>
-            <Text className="text-[13px] font-geist-mono-semibold text-text tracking-[-0.3px]">
+            <Text className="text-[13px] font-geist-semibold text-text" style={TABULAR}>
               <Money value={committed} symbol={symbol} short />
             </Text>
           </View>
@@ -88,11 +88,12 @@ function UpcomingRowItem({
       </View>
       <View className="items-end">
         <Text
-          className={`text-[15px] font-geist-mono-semibold ${
+          className={`text-[15px] font-geist-semibold tracking-[-0.2px] ${
             isIncome ? 'text-pos' : 'text-text'
-          } tracking-[-0.5px]`}
+          }`}
+          style={TABULAR}
         >
-          {isIncome ? '+' : '-'}
+          {isIncome ? '+' : ''}
           <Money value={row.amount} symbol={symbol} />
         </Text>
         <Text

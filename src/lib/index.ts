@@ -3,6 +3,7 @@ export * from './format';
 export * from './tokens';
 export * from './cn';
 export * from './haptics';
+export * from './typography';
 export { ThemeProvider, useTheme } from './theme';
 export {
   signUp,
@@ -82,5 +83,5 @@ export {
 export type { NotificationPrefs } from './notifications';
 export { MAX_ITEMS, parseItemEntry, itemsTotal, newItemId, describeItems } from './items';
 export type { EntryMode, ParsedItem } from './items';
-export { flowTotals } from './totals';
+export { flowTotals, spokenNet } from './totals';
 export type { FlowTotals } from './totals';

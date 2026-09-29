@@ -1,19 +1,20 @@
-import React from 'react';
-import { View, Image } from 'react-native';
-import { Screen } from '@/components/layout';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Image, RefreshControl } from 'react-native';
+import { Screen, useTabBarInset } from '@/components/layout';
 import { PageHeader } from '@/components/ui';
 import {
+  BalanceCarousel,
+  BudgetProgressCard,
   DashboardFirstRun,
-  FirstTransactionPrompt,
-  PaceBar,
-  RecentActivityCard,
-  SpendHero,
-  UpcomingCard,
   DashboardSkeleton,
+  FirstTransactionPrompt,
+  TopCategoriesCard,
+  TransactionList,
+  UpcomingCard,
 } from '@/features/dashboard/components';
 import { useDashboardData, useUpcoming } from '@/features/dashboard/hooks';
 import { useAvatar } from '@/features/profile/hooks';
-import { getGreeting, haptics } from '@/lib';
+import { currencyFractionDigits, getGreeting, haptics, useTheme } from '@/lib';
 import { WalkthroughTarget } from '@/components/walkthrough';
 
 export default function Dashboard() {
@@ -21,21 +22,48 @@ export default function Dashboard() {
     loading,
     name,
     symbol,
-    totalBalance,
+    currency,
+    totalIncome,
     totalSpent,
+    incomeCount,
+    expenseCount,
+    lastMonthToDate,
     safeToSpend,
-    budgetUsed,
-    budgetRemaining,
     totalBudget,
+    overBudgetNames,
+    budgetCount,
+    topCategories,
     monthElapsed,
     daysLeft,
+    dayOfMonth,
+    monthLabel,
+    lastMonthLabel,
     recentTxs,
     transactionCount,
     avatarSeed,
   } = useDashboardData();
 
+  const { tk } = useTheme();
   const avatarUrl = useAvatar(name, avatarSeed);
   const upcoming = useUpcoming();
+  const bottomInset = useTabBarInset();
+
+  // Bumped by pull to refresh, which replays the figures' count-up. The data
+  // itself is live from the snapshot listeners, so there is nothing to fetch —
+  // but a pull is also how someone asks "is this current?", and seeing the
+  // numbers settle again answers it. A re-render also picks up a new day.
+  const [replayKey, setReplayKey] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const onRefresh = useCallback(() => {
+    haptics.tap();
+    setRefreshing(true);
+    setReplayKey((k) => k + 1);
+    refreshTimer.current = setTimeout(() => setRefreshing(false), 650);
+  }, []);
+
+  useEffect(() => () => clearTimeout(refreshTimer.current), []);
 
   // Three states, not one. An account with nothing in it gets a single next
   // action; an account with a budget but no spend gets the step after that.
@@ -44,7 +72,15 @@ export default function Dashboard() {
 
   return (
     <View className="flex-1 bg-bg">
-      <Screen scroll padBottom={120}>
+      <Screen
+        scroll
+        padBottom={bottomInset}
+        refreshControl={
+          loading || isFirstRun ? undefined : (
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={tk.text3} />
+          )
+        }
+      >
         <PageHeader
           title={name}
           subtitle={getGreeting()}
@@ -63,42 +99,66 @@ export default function Dashboard() {
         ) : isFirstRun ? (
           <DashboardFirstRun name={name} />
         ) : (
-          <View className="px-4 gap-4">
-            <WalkthroughTarget id="balance-card">
-              <SpendHero
-                safeToSpend={safeToSpend}
-                budgetRemaining={budgetRemaining}
-                totalSpent={totalSpent}
-                totalBalance={totalBalance}
-                totalBudget={totalBudget}
-                daysLeft={daysLeft}
-                currencySymbol={symbol}
-              />
-            </WalkthroughTarget>
+          <View className="px-4">
+            {/* The overview: what the month has done, then what is left of the
+                plan. Grouped tighter than the sections below so they read as
+                one answer to "how am I doing?". */}
+            <View className="gap-3">
+              <WalkthroughTarget id="balance-card">
+                <BalanceCarousel
+                  income={totalIncome}
+                  spent={totalSpent}
+                  incomeCount={incomeCount}
+                  expenseCount={expenseCount}
+                  dayOfMonth={dayOfMonth}
+                  lastMonth={lastMonthToDate}
+                  lastMonthLabel={lastMonthLabel}
+                  symbol={symbol}
+                  decimals={currencyFractionDigits(currency)}
+                  replayKey={replayKey}
+                />
+              </WalkthroughTarget>
 
-            <WalkthroughTarget id="budget-card">
-              <PaceBar
-                totalSpent={totalSpent}
-                totalBudget={totalBudget}
-                budgetUsed={budgetUsed}
-                monthElapsed={monthElapsed}
-                daysLeft={daysLeft}
-                symbol={symbol}
-              />
-            </WalkthroughTarget>
+              <WalkthroughTarget id="budget-card">
+                <BudgetProgressCard
+                  spent={totalSpent}
+                  limit={totalBudget}
+                  monthElapsed={monthElapsed}
+                  daysLeft={daysLeft}
+                  monthLabel={monthLabel}
+                  safePerDay={safeToSpend}
+                  overBudgetNames={overBudgetNames}
+                  budgetCount={budgetCount}
+                  symbol={symbol}
+                  replayKey={replayKey}
+                />
+              </WalkthroughTarget>
+            </View>
 
             {awaitingFirstTransaction ? (
               <FirstTransactionPrompt />
             ) : (
-              <>
+              <View className="gap-7 mt-7">
                 <UpcomingCard
                   rows={upcoming.rows}
                   committed={upcoming.committedThisMonth}
                   symbol={upcoming.symbol}
                 />
 
-                <RecentActivityCard transactions={recentTxs} />
-              </>
+                <TransactionList
+                  transactions={recentTxs}
+                  symbol={symbol}
+                  truncated={transactionCount > recentTxs.length}
+                />
+
+                <TopCategoriesCard
+                  categories={topCategories}
+                  totalSpent={totalSpent}
+                  monthLabel={monthLabel}
+                  symbol={symbol}
+                  replayKey={replayKey}
+                />
+              </View>
             )}
           </View>
         )}

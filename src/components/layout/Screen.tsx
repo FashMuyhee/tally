@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View, ViewStyle } from 'react-native';
+import { RefreshControlProps, ScrollView, View, ViewStyle } from 'react-native';
 import { StyledSafeAreaView } from './StyledSafeAreaView';
 
 type Edge = 'top' | 'bottom' | 'left' | 'right';
@@ -14,6 +14,8 @@ interface ScreenProps {
   /** When true, strips the 'top' safe-area edge on Android.
    *  Pass this on modal screens so the OS sheet handle area isn't double-inset. */
   noTopEdgeAndroid?: boolean;
+  /** A `<RefreshControl>` for pull to refresh. Only applies when `scroll` is on. */
+  refreshControl?: React.ReactElement<RefreshControlProps>;
 }
 
 /** Standard screen wrapper handling safe area insets and optional scroll. */
@@ -25,6 +27,7 @@ export function Screen({
   padBottom = 100,
   edges,
   noTopEdgeAndroid = false,
+  refreshControl,
 }: ScreenProps) {
   const resolvedEdges: Edge[] = edges ?? ['top', 'left', 'right'];
 
@@ -33,6 +36,7 @@ export function Screen({
       showsVerticalScrollIndicator={false}
       className="bg-bg h-screen"
       contentContainerStyle={[{ paddingBottom: padBottom }, contentStyle]}
+      refreshControl={refreshControl}
     >
       {children}
     </ScrollView>

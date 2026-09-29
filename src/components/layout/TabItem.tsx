@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { LucideIcon } from 'lucide-nativewind';
 import { cn } from '@/lib';
+import { PressableScale } from '@/components/ui';
 
 interface TabItemProps {
   label: string;
@@ -11,15 +12,20 @@ interface TabItemProps {
 }
 
 /**
- * A single tab item used in the TabBar.
+ * A single tab item used in the TabBar. At least 48pt tall, so the whole pill
+ * segment is the target and not just the icon.
  */
 export function TabItem({ label, Icon, active, onPress }: TabItemProps) {
   return (
-    <Pressable
-      key={`tab_item_${label}`}
+    <PressableScale
+      scaleTo={0.92}
+      style={{ flex: 1 }}
       onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
       className={cn(
-        'flex-1 items-center py-[6px] rounded-[20px] ',
+        'min-h-[48px] items-center justify-center rounded-[20px]',
         active ? 'bg-accent-soft' : 'bg-transparent',
       )}
     >
@@ -32,6 +38,6 @@ export function TabItem({ label, Icon, active, onPress }: TabItemProps) {
       >
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

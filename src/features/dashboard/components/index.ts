@@ -1,10 +1,13 @@
-export { SpendHero } from './SpendHero';
-export { PaceBar } from './PaceBar';
-export { RecentActivityCard } from './RecentActivityCard';
+export { BalanceCarousel } from './BalanceCarousel';
+export { BalanceCard } from './BalanceCard';
+export type { BalancePage } from './BalanceCard';
+export { BudgetProgressCard } from './BudgetProgressCard';
+export { TransactionList } from './TransactionList';
+export { TopCategoriesCard } from './TopCategoriesCard';
 export {
-  SpendHeroSkeleton,
-  PaceBarSkeleton,
-  RecentActivityCardSkeleton,
+  BalanceCarouselSkeleton,
+  BudgetProgressCardSkeleton,
+  TransactionListSkeleton,
   DashboardSkeleton,
 } from './DashboardSkeletons';
 export { CoiledArrow } from './CoiledArrow';

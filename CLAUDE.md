@@ -76,9 +76,10 @@ tally/
 │   │       ├── [id].tsx
 │   │       └── [id]/edit.tsx
 │   ├── components/
-│   │   ├── ui/          # AppSwitch, Button, Card, CatChip, ConfirmSheet, FilterChip,
-│   │   │                #   ModalHeader, Money, PageHeader, PrivacyBanner, Progress,
-│   │   │                #   SectionHeader, Shimmer, TxRow, UpdateBanner
+│   │   ├── ui/          # AnimatedCurrency, AppSwitch, Button, Card, CatChip,
+│   │   │                #   ConfirmSheet, FilterChip, ModalHeader, Money, PageHeader,
+│   │   │                #   PressableScale, PrivacyBanner, Progress, SectionHeader,
+│   │   │                #   Shimmer, TransactionRow, UpdateBanner
 │   │   ├── charts/      # BarChart, DonutChart
 │   │   ├── layout/      # Screen, StyledSafeAreaView, TabBar, TabItem
 │   │   ├── icons/       # TallyIcon ("t." logomark)
@@ -124,7 +125,10 @@ tally/
 ### Fonts
 
 - UI: **Geist** (Regular, Medium, SemiBold, Bold) — `fontFamily: 'Geist-SemiBold'` etc.
-- Numbers/amounts: **Geist Mono** (Regular, SemiBold, Bold) — always used for currency
+- Numbers/amounts: **Geist** with tabular figures (`style={TABULAR}` from `@/lib`)
+  on the Home screen and in every transaction row and day header (Home, Activity,
+  Search, budget detail). Other screens still use **Geist Mono** (Regular,
+  SemiBold, Bold); new amount UI should follow the Geist + `TABULAR` style.
 - All font files live in `assets/fonts/`
 
 ### Color Tokens (`src/lib/tokens.ts`)
@@ -160,7 +164,12 @@ Defined in `CAT_COLORS` and `CAT_SOFT_COLORS` in `tokens.ts`:
 - Default: NGN `₦`; the symbol is per-account (`user.currencySymbol`) — never hardcode it
 - Changing currency swaps the symbol only, it does not convert amounts
 - All amounts stored in **full units** (not kobo) as Firestore numbers
-- Display: Geist Mono, tight tracking, `fontVariantNumeric: 'tabular-nums'`
+- Display: tabular figures always. `TABULAR` (`{ fontVariant: ['tabular-nums'] }`)
+  is a style, not a class — NativeWind drops `font-variant-numeric`, so Tailwind's
+  `tabular-nums` never reaches the native text view. Geist ships `tnum`.
+- Display figures (the Home balance) use `<AnimatedCurrency>`: symbol in the
+  system face (it has ₦), whole units large, fraction small — split by
+  `moneyParts()`; minor-unit digits come from `currencyFractionDigits(user.currency)`
 - Render with `<Money value={n} short? symbol? />` from `@/components/ui` — see
   Coding Standards for why a raw `` `${symbol}${n}` `` template breaks on ₦ and ₵
 - Short format: `248.5k`, `1.2M` via `formatAmountShort()`
@@ -268,6 +277,39 @@ before receipts existed have no such field, so always read it as
 - Biometric app lock lives in `src/components/lock/`, gated by `appLockEnabled`.
 - Shaking the device toggles **privacy mode**, which swaps real figures for the
   decoys in `src/lib/privacy-data.ts`. It is session-only, never persisted.
+
+---
+
+## Home Screen (`src/app/(tabs)/index.tsx`, `src/features/dashboard/`)
+
+Top to bottom: `BalanceCarousel` and `BudgetProgressCard` as one tight group,
+then Coming Up, `TransactionList`, and `TopCategoriesCard`.
+
+- **The carousel is "Net this month", not a balance.** The app has never known
+  a bank balance; the figure is this month's income minus spending. Pages: Net
+  (with an income/spend split bar), Money in, Money out — each compares against
+  the same day last month, clamped to that month's length.
+- The card inverts against the app (`bg-text`), so everything on it takes the
+  **other** theme's tokens via `useInverseTokens()`.
+- **The carousel card is not a tap target.** A pull to refresh that starts on
+  it drags the card along under the finger, so the release lands inside it and
+  fires `onPress`. Tap-to-advance lives on the dots only.
+- A width change must re-snap the scroll offset to the current page, or the
+  page renders shifted onto its neighbour.
+- `BudgetProgressCard` leads with the outcome (`₦5.1k over` / `₦12k left`). The
+  bar scales to `max(spent, limit)` so an overspend is a segment past a notch;
+  the track is two-tone (elapsed month darker) and the `Today` marker sits at
+  expected-spend-by-today.
+- Recent activity is grouped by day inside one card. A day header only shows a
+  total when the day has more than one row **and** is not cut off by the list's
+  limit — otherwise it would disagree with the same day on Activity.
+- Transaction rows, day headers and search totals print money out plain and
+  money in with a `+` (in `text-pos`) — one convention in every list.
+- Pull to refresh bumps a `replayKey` that replays the count-up and bar fills;
+  data is live from the snapshot listeners, so there is nothing to fetch.
+- Motion runs on the UI thread (translate/opacity only; bars use a
+  translate-clip `useWipeIn`, not width) and every animation checks
+  `useReducedMotion()`.
 
 ---
 
@@ -436,22 +478,22 @@ Where the record is already in the store, gate on **both** — `loading:
 
 Each module folder has an `index.ts` barrel. **Always import from the module path, never from the file path.**
 
-| Module            | Import path                                      | Exports                                                                                                                                                                              |
-| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| UI components     | `@/components/ui`                                | AppSwitch, Button, Card, CatChip, ConfirmSheet, FilterChip, ModalHeader, Money, PageHeader, PrivacyBanner, Progress, SectionHeader, Shimmer\*, TxRow, UpdateBanner                   |
-| Chart components  | `@/components/charts`                            | BarChart, DonutChart                                                                                                                                                                 |
-| Layout components | `@/components/layout`                            | Screen, StyledSafeAreaView, TabBar, TabItem                                                                                                                                          |
-| Icon components   | `@/components/icons`                             | TallyIcon                                                                                                                                                                            |
-| Walkthrough       | `@/components/walkthrough`                       | WalkthroughProvider, WalkthroughTarget, useWalkthrough                                                                                                                               |
-| All components    | `@/components`                                   | re-exports ui, charts, layout, icons, walkthrough, lock                                                                                                                              |
-| Feature modules   | `@/features/<domain>/components` and `.../hooks` | per-domain barrels (activity, budget, categories, dashboard, insights, onboarding, profile, shared, transaction)                                                                     |
-| DB queries        | `@/db/queries`                                   | all query functions + TS types from budgets, categories, transactions, users                                                                                                         |
-| Lib utilities     | `@/lib`                                          | format, tokens, cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy; receipts; recurrence; budgets; materialise; forecast; tags; debts |
-| Stores            | `@/stores`                                       | useAppStore, useDataStore (+ selectors)                                                                                                                                              |
+| Module            | Import path                                      | Exports                                                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI components     | `@/components/ui`                                | AnimatedCurrency, AppSwitch, Button, Card, CatChip, ConfirmSheet, FilterChip, ModalHeader, Money, PageHeader, PressableScale, PrivacyBanner, Progress, SectionHeader, Shimmer\*, TransactionRow, UpdateBanner                                         |
+| Chart components  | `@/components/charts`                            | BarChart, DonutChart                                                                                                                                                                                                                                  |
+| Layout components | `@/components/layout`                            | Screen, StyledSafeAreaView, TabBar, TabItem, useTabBarInset                                                                                                                                                                                           |
+| Icon components   | `@/components/icons`                             | TallyIcon                                                                                                                                                                                                                                             |
+| Walkthrough       | `@/components/walkthrough`                       | WalkthroughProvider, WalkthroughTarget, useWalkthrough                                                                                                                                                                                                |
+| All components    | `@/components`                                   | re-exports ui, charts, layout, icons, walkthrough, lock                                                                                                                                                                                               |
+| Feature modules   | `@/features/<domain>/components` and `.../hooks` | per-domain barrels (activity, budget, categories, dashboard, insights, onboarding, profile, shared, transaction)                                                                                                                                      |
+| DB queries        | `@/db/queries`                                   | all query functions + TS types from budgets, categories, transactions, users                                                                                                                                                                          |
+| Lib utilities     | `@/lib`                                          | format (incl. moneyParts, currencyFractionDigits), tokens, typography (TABULAR), cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy; receipts; recurrence; budgets; materialise; forecast; tags; debts |
+| Stores            | `@/stores`                                       | useAppStore, useDataStore (+ selectors)                                                                                                                                                                                                               |
 
 **Rules:**
 
-- `import { Card, TxRow } from '@/components/ui'` ✓
+- `import { Card, TransactionRow } from '@/components/ui'` ✓
 - `import { Card } from '@/components/ui/Card'` ✗ — never import from the file directly
 - Combine all imports from the same barrel into one destructured statement
 
@@ -463,7 +505,7 @@ Each module folder has an `index.ts` barrel. **Always import from the module pat
 - **Strict Utility-First Styling** — use Tailwind (NativeWind v5) classes exclusively for layout, spacing, and typography. No `StyleSheet.create()`.
 - **Style Props Restriction** — Inline `style` props are reserved ONLY for dynamic values (animations, database-driven colors, or specific reanimated shared values).
 - **Design Tokens** — use the CSS variable system defined in `global.css` (e.g., `bg-bg`, `text-text3`, `border-border2`). Avoid manual `useTheme().tk` lookups for styling.
-- **Typography** — always use `font-geist-*` or `font-geist-mono-*` classes. Standardize text colors using `text-text`, `text-text2`, or `text-text3`.
+- **Typography** — always use `font-geist-*` or `font-geist-mono-*` classes; add `style={TABULAR}` to any amount set in Geist. Standardize text colors using `text-text`, `text-text2`, or `text-text3`.
 - **Money is rendered with `<Money>` inside a `<Text>`, and `formatMoney()` in
   plain strings (toasts, labels, exports) — never a raw template string.** Geist and Geist Mono ship **no glyph for ₦ (U+20A6) or ₵ (U+20B5)**; the substituted glyph is laid out with a zero advance and prints on top of the next digit. `<Money>` inserts a no-break space for exactly those symbols and defaults the symbol to the signed-in account's, so amounts never hardcode ₦.
 - **Icon colours do not honour `dark:` class variants** in `lucide-nativewind`. On surfaces that invert (e.g. the balance card), pass an explicit `color` derived from `useTheme().isDark`.

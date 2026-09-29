@@ -53,7 +53,10 @@ export default function AddTransaction() {
     handleSave,
   } = useAddTransaction();
 
-  const { category: catId } = useLocalSearchParams<{ category?: string }>();
+  const { category: catId, type: typeParam } = useLocalSearchParams<{
+    category?: string;
+    type?: string;
+  }>();
   const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
 
   const isIncome = transactionType === TransactionType.Income;
@@ -77,6 +80,12 @@ export default function AddTransaction() {
       handleCategorySelect(catId);
     }
   }, [catId]);
+
+  // Opened from somewhere that already knows which kind it is — the
+  // dashboard's empty "Money in" page asks for income.
+  React.useEffect(() => {
+    if (typeParam === TransactionType.Income) handleTypeChange(TransactionType.Income);
+  }, [typeParam]);
 
   return (
     <StyledSafeAreaView>

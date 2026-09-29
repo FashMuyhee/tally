@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { SearchIcon as Search, XIcon as X } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Card, FilterChip, Money, SectionHeader, TxRow } from '@/components/ui';
-import { cn, useTheme, type FlowTotals } from '@/lib';
+import { Card, FilterChip, Money, SectionHeader, TransactionRow } from '@/components/ui';
+import { cn, TABULAR, useTheme, type FlowTotals } from '@/lib';
 import { StyledSafeAreaView } from '@/components';
 import { SEARCH_PERIODS, useTransactionSearch } from '@/features/shared/hooks';
 
@@ -97,25 +97,29 @@ export default function SearchModal() {
             </Card>
 
             <SectionHeader title="Results" />
-            <Card padding={0}>
+            <Card padding={0} className="overflow-hidden">
               {results.map((tx, i) => (
-                <TxRow
-                  key={tx.id}
-                  id={tx.id}
-                  merchant={tx.merchant}
-                  categoryName={tx.categoryName ?? 'Other'}
-                  categoryIcon={tx.categoryIcon ?? 'MoreHorizontal'}
-                  categoryColor={tx.categoryColor ?? '#999'}
-                  categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
-                  amount={tx.amount}
-                  type={tx.type}
-                  date={tx.date}
-                  time={tx.time}
-                  isRecurring={tx.isRecurring || !!tx.recurringSourceId}
-                  tags={tx.tags}
-                  itemCount={tx.items?.length}
-                  showBorder={i < results.length - 1}
-                />
+                <React.Fragment key={tx.id}>
+                  {i > 0 && <View className="h-px bg-border ml-[68px]" />}
+                  <TransactionRow
+                    id={tx.id}
+                    merchant={tx.merchant}
+                    categoryName={tx.categoryName ?? 'Other'}
+                    categoryIcon={tx.categoryIcon ?? 'MoreHorizontal'}
+                    categoryColor={tx.categoryColor ?? '#999'}
+                    categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
+                    amount={tx.amount}
+                    type={tx.type}
+                    date={tx.date}
+                    time={tx.time}
+                    isRecurring={tx.isRecurring || !!tx.recurringSourceId}
+                    tags={tx.tags}
+                    itemCount={tx.items?.length}
+                    // Matches span any date and are not grouped under day
+                    // headers, so each row carries its own.
+                    showDate
+                  />
+                </React.Fragment>
               ))}
             </Card>
           </View>
@@ -176,6 +180,8 @@ function SearchHeadline({ totals }: { totals: FlowTotals }) {
   const onlyIncome = totals.incomeCount > 0 && totals.expenseCount === 0;
 
   const label = mixed ? 'Net' : onlyIncome ? 'Received' : 'Spent';
+  // Signed so the "+" rule below can read it; printed unsigned, like the rows —
+  // money out plain, money in with a "+".
   const value = mixed ? totals.net : onlyIncome ? totals.received : -totals.spent;
 
   return (
@@ -185,12 +191,13 @@ function SearchHeadline({ totals }: { totals: FlowTotals }) {
       </Text>
       <Text
         className={cn(
-          'text-[18px] font-geist-mono-bold tracking-[-0.5px]',
+          'text-[18px] font-geist-bold tracking-[-0.4px]',
           value > 0 ? 'text-pos' : 'text-text',
         )}
+        style={TABULAR}
       >
         {value > 0 ? '+' : ''}
-        <Money value={value} />
+        <Money value={Math.abs(value)} />
       </Text>
     </View>
   );
@@ -219,12 +226,13 @@ function FlowStat({
       </Text>
       <Text
         className={cn(
-          'text-[14px] font-geist-mono-semibold tracking-[-0.3px]',
+          'text-[14px] font-geist-semibold tracking-[-0.2px]',
           tone === 'pos' ? 'text-pos' : 'text-neg',
         )}
+        style={TABULAR}
       >
         {value > 0 ? '+' : ''}
-        <Money value={value} />
+        <Money value={Math.abs(value)} />
       </Text>
     </View>
   );
