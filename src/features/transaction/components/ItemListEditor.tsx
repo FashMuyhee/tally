@@ -8,7 +8,7 @@ import {
   XIcon as X,
 } from 'lucide-nativewind';
 import React, { useEffect, useRef } from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { InputAccessoryView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { Money } from '@/components/ui';
 import type { LineItem } from '@/db/schema';
@@ -16,11 +16,12 @@ import { cn, currencySpacer, haptics, useTheme } from '@/lib';
 import { useAppStore } from '@/stores';
 import type { ItemList } from '../hooks/useItemList';
 
-// iOS's decimal pad has no return key, and Enter is the whole gesture here.
-const PRICE_KEYBOARD = Platform.select({
-  ios: 'numbers-and-punctuation',
-  default: 'decimal-pad',
-} as const);
+/**
+ * iOS's decimal pad has no return key, and Enter is the whole gesture here, so
+ * the price field carries a bar above the keyboard that does the same job.
+ * Android's decimal pad has its own Enter key and needs nothing extra.
+ */
+const PRICE_ACCESSORY_ID = 'item-list-price';
 
 type Props = {
   list: ItemList;
@@ -301,12 +302,13 @@ export function ItemListEditor({ list, autoFocus, onFocusChange }: Props) {
             <TextInput
               ref={priceRef}
               value={list.amount}
-              onChangeText={(v) => list.setAmount(v.replace(/[^\d.,]/g, ''))}
-              onSubmitEditing={(e) => handleAdd(e.nativeEvent.text.replace(/[^\d.,]/g, ''))}
+              onChangeText={(v) => list.setAmount(cleanPrice(v))}
+              onSubmitEditing={(e) => handleAdd(cleanPrice(e.nativeEvent.text))}
               onFocus={handleFocus}
               onBlur={handleBlur}
               submitBehavior="submit"
-              keyboardType={PRICE_KEYBOARD}
+              keyboardType="decimal-pad"
+              inputAccessoryViewID={Platform.OS === 'ios' ? PRICE_ACCESSORY_ID : undefined}
               returnKeyType="done"
               placeholder="Price"
               placeholderTextColor={tk.text3}
@@ -344,6 +346,40 @@ export function ItemListEditor({ list, autoFocus, onFocusChange }: Props) {
           </Pressable>
         </View>
       </View>
+
+      {Platform.OS === 'ios' && (
+        <InputAccessoryView nativeID={PRICE_ACCESSORY_ID}>
+          <View className="flex-row items-center justify-between gap-3 px-4 py-2 bg-surface2 border-t border-border">
+            <Text className="flex-1 text-[13px] font-geist text-text3" numberOfLines={1}>
+              {list.name.trim()
+                ? `${list.name.trim()}${list.quantity > 1 ? ` × ${list.quantity}` : ''}`
+                : 'Price'}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={!canAdd}
+              onPress={() => handleAdd()}
+              className={cn(
+                'flex-row items-center gap-[6px] px-[14px] h-9 rounded-full active:opacity-70',
+                canAdd ? 'bg-text' : 'bg-surface3',
+              )}
+            >
+              <Text
+                className={cn('text-[14px] font-geist-semibold', canAdd ? 'text-bg' : 'text-text3')}
+              >
+                {editing ? 'Update item' : 'Add item'}
+              </Text>
+            </Pressable>
+          </View>
+        </InputAccessoryView>
+      )}
     </View>
   );
+}
+
+/** Digits and one decimal point — pasted text can carry anything else. */
+function cleanPrice(raw: string): string {
+  const digits = raw.replace(/[^\d.]/g, '');
+  const dot = digits.indexOf('.');
+  return dot === -1 ? digits : digits.slice(0, dot + 1) + digits.slice(dot + 1).replace(/\./g, '');
 }
