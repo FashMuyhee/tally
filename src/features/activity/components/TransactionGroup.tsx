@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { formatDate, useTheme, TransactionType } from '@/lib';
+import { cn, flowTotals, formatDate, useTheme } from '@/lib';
 import { Card, Money, TxRow } from '@/components/ui';
 import { TransactionWithCategory } from '@/db/queries';
 
@@ -12,14 +12,13 @@ interface TransactionGroupProps {
 
 /**
  * Renders a group of transactions for a specific date.
- * Includes a header with the date and total daily expenditure.
+ * The header shows what the day did to the balance — income less spending —
+ * so a payday reads as a gain rather than hiding the salary it was paid in.
  */
-function TransactionGroupBase({ date, transactions, currencySymbol = '₦' }: TransactionGroupProps) {
+function TransactionGroupBase({ date, transactions, currencySymbol }: TransactionGroupProps) {
   useTheme();
 
-  const dayTotal = transactions
-    .filter((t) => t.type === TransactionType.Expense)
-    .reduce((sum, t) => sum + (t.amount || 0), 0);
+  const { net } = flowTotals(transactions);
 
   return (
     <View className="mb-5">
@@ -27,9 +26,15 @@ function TransactionGroupBase({ date, transactions, currencySymbol = '₦' }: Tr
         <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px]">
           {formatDate(date)}
         </Text>
-        {dayTotal > 0 && (
-          <Text className="text-[13px] font-geist-mono-semibold text-text3">
-            <Money value={-dayTotal} symbol={currencySymbol} />
+        {net !== 0 && (
+          <Text
+            className={cn(
+              'text-[13px] font-geist-mono-semibold',
+              net > 0 ? 'text-pos' : 'text-text3',
+            )}
+          >
+            {net > 0 ? '+' : ''}
+            <Money value={net} symbol={currencySymbol} />
           </Text>
         )}
       </View>

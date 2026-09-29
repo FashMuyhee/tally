@@ -3,7 +3,7 @@ import { SearchIcon as Search, XIcon as X } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Card, FilterChip, Money, SectionHeader, TxRow } from '@/components/ui';
-import { useTheme } from '@/lib';
+import { cn, useTheme, type FlowTotals } from '@/lib';
 import { StyledSafeAreaView } from '@/components';
 import { SEARCH_PERIODS, useTransactionSearch } from '@/features/shared/hooks';
 
@@ -16,7 +16,7 @@ export default function SearchModal() {
     period,
     setPeriod,
     results,
-    totalAmount,
+    totals,
     recentSearches,
     clearRecentSearches,
     handleSubmit,
@@ -61,14 +61,29 @@ export default function SearchModal() {
           <View className="px-4 gap-[14px]">
             {/* Summary card */}
             <Card padding={16}>
-              <View className="flex-row justify-between items-center mb-2.5">
-                <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px]">
+              <View className="flex-row justify-between items-start mb-3">
+                <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mt-[2px]">
                   {results.length} Match{results.length !== 1 ? 'es' : ''}
                 </Text>
-                <Text className="text-[16px] font-geist-mono-semibold text-text">
-                  <Money value={totalAmount} />
-                </Text>
+                <SearchHeadline totals={totals} />
               </View>
+
+              {totals.expenseCount > 0 && totals.incomeCount > 0 && (
+                <View className="flex-row gap-2 mb-3">
+                  <FlowStat
+                    label="Spent"
+                    count={totals.expenseCount}
+                    value={-totals.spent}
+                    tone="neg"
+                  />
+                  <FlowStat
+                    label="Received"
+                    count={totals.incomeCount}
+                    value={totals.received}
+                    tone="pos"
+                  />
+                </View>
+              )}
               <View className="flex-row gap-2">
                 {SEARCH_PERIODS.map((p) => (
                   <FilterChip
@@ -145,5 +160,69 @@ export default function SearchModal() {
         )}
       </ScrollView>
     </StyledSafeAreaView>
+  );
+}
+
+/**
+ * The one figure that sums the matches. A set of only expenses or only income
+ * says so; a mixed set shows the net, because adding unsigned amounts across
+ * both directions produced a number no row on screen could account for.
+ */
+function SearchHeadline({ totals }: { totals: FlowTotals }) {
+  const mixed = totals.expenseCount > 0 && totals.incomeCount > 0;
+  const onlyIncome = totals.incomeCount > 0 && totals.expenseCount === 0;
+
+  const label = mixed ? 'Net' : onlyIncome ? 'Received' : 'Spent';
+  const value = mixed ? totals.net : onlyIncome ? totals.received : -totals.spent;
+
+  return (
+    <View className="items-end">
+      <Text className="text-[10px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-[2px]">
+        {label}
+      </Text>
+      <Text
+        className={cn(
+          'text-[18px] font-geist-mono-bold tracking-[-0.5px]',
+          value > 0 ? 'text-pos' : 'text-text',
+        )}
+      >
+        {value > 0 ? '+' : ''}
+        <Money value={value} />
+      </Text>
+    </View>
+  );
+}
+
+function FlowStat({
+  label,
+  count,
+  value,
+  tone,
+}: {
+  label: string;
+  count: number;
+  value: number;
+  tone: 'pos' | 'neg';
+}) {
+  return (
+    <View
+      className={cn(
+        'flex-1 rounded-xl px-3 py-2.5',
+        tone === 'pos' ? 'bg-pos-soft' : 'bg-neg-soft',
+      )}
+    >
+      <Text className="text-[11px] font-geist-medium text-text3 mb-[2px]">
+        {label} · {count}
+      </Text>
+      <Text
+        className={cn(
+          'text-[14px] font-geist-mono-semibold tracking-[-0.3px]',
+          tone === 'pos' ? 'text-pos' : 'text-neg',
+        )}
+      >
+        {value > 0 ? '+' : ''}
+        <Money value={value} />
+      </Text>
+    </View>
   );
 }

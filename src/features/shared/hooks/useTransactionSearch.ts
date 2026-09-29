@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DATE_KEY, TransactionType } from '@/lib';
+import { DATE_KEY, flowTotals } from '@/lib';
 import { useAppStore } from '@/stores';
 import { useJoinedTransactions } from '@/stores/useDataStore';
 
@@ -49,13 +49,9 @@ export function useTransactionSearch() {
     });
   }, [query, period, transactions]);
 
-  const totalAmount = useMemo(
-    () =>
-      results
-        .filter((t) => t.type === TransactionType.Expense)
-        .reduce((sum, t) => sum + t.amount, 0),
-    [results],
-  );
+  // Split by direction, not summed: amounts are unsigned, so adding a salary to
+  // a rent payment gave a "total" that matched neither the rows nor reality.
+  const totals = useMemo(() => flowTotals(results), [results]);
 
   // Remember a term once it has actually found something, so the recents list
   // reflects searches that worked rather than every keystroke on the way there.
@@ -74,7 +70,7 @@ export function useTransactionSearch() {
     period,
     setPeriod,
     results,
-    totalAmount,
+    totals,
     recentSearches,
     clearRecentSearches,
     /** Commits the current term to recents when the keyboard's search key is hit. */

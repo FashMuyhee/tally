@@ -82,3 +82,5 @@ export {
 export type { NotificationPrefs } from './notifications';
 export { MAX_ITEMS, parseItemEntry, itemsTotal, newItemId, describeItems } from './items';
 export type { EntryMode, ParsedItem } from './items';
+export { flowTotals } from './totals';
+export type { FlowTotals } from './totals';
