@@ -109,7 +109,10 @@ export default function SearchModal() {
                   categorySoftColor={tx.categorySoftColor ?? 'rgba(128,128,128,0.1)'}
                   amount={tx.amount}
                   type={tx.type}
+                  date={tx.date}
                   time={tx.time}
+                  isRecurring={tx.isRecurring || !!tx.recurringSourceId}
+                  tags={tx.tags}
                   itemCount={tx.items?.length}
                   showBorder={i < results.length - 1}
                 />
