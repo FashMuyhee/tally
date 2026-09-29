@@ -4,7 +4,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Tally',
   slug: 'tally',
-  version: '0.0.2',
+  version: '0.0.3',
   runtimeVersion: {
     policy: 'appVersion',
   },
