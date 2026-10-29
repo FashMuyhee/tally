@@ -25,6 +25,7 @@ export default function Dashboard() {
     currency,
     totalIncome,
     totalSpent,
+    budgetSpent,
     incomeCount,
     expenseCount,
     lastMonthToDate,
@@ -121,7 +122,7 @@ export default function Dashboard() {
 
               <WalkthroughTarget id="budget-card">
                 <BudgetProgressCard
-                  spent={totalSpent}
+                  spent={budgetSpent}
                   limit={totalBudget}
                   monthElapsed={monthElapsed}
                   daysLeft={daysLeft}

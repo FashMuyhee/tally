@@ -124,12 +124,17 @@ export function useDashboardData() {
     // figure has to match what the budget screens show.
     const resolver = createBudgetResolver(allBudgets, transactions);
     let totalBudget = 0;
+    let budgetSpent = 0;
     const overBudgetNames: string[] = [];
     for (const b of currentMonthBudgets) {
       const limit = resolver.effective(b).total ?? b.amount ?? 0;
       totalBudget += limit;
-      const spend = byCategory.get(b.categoryId ?? null);
-      if (spend && spend.amount > limit) overBudgetNames.push(spend.name);
+      const spend = resolver.spendFor(b.categoryId, currentMonth);
+      budgetSpent += spend;
+      if (spend > limit)
+        overBudgetNames.push(
+          transactions.find((t) => t.categoryId === b.categoryId)?.categoryName ?? 'Category',
+        );
     }
 
     return {
@@ -140,8 +145,9 @@ export function useDashboardData() {
       saved,
       incomeCount,
       expenseCount,
-      budgetUsed: totalBudget > 0 ? totalSpent / totalBudget : 0,
-      budgetRemaining: totalBudget - totalSpent,
+      budgetSpent,
+      budgetUsed: totalBudget > 0 ? budgetSpent / totalBudget : 0,
+      budgetRemaining: totalBudget - budgetSpent,
       budgetCount: currentMonthBudgets.length,
       overBudgetNames,
       topCategories: [...byCategory.values()].sort((a, b) => b.amount - a.amount),
@@ -183,6 +189,7 @@ export function useDashboardData() {
       saved: PRIVACY_SAVED,
       incomeCount: decoyTxs.filter((t) => t.type === TransactionType.Income).length,
       expenseCount: decoyTxs.filter((t) => t.type === TransactionType.Expense).length,
+      budgetSpent: PRIVACY_TOTAL_BUDGET * PRIVACY_BUDGET_USED,
       budgetUsed: PRIVACY_BUDGET_USED,
       budgetRemaining: PRIVACY_BUDGET_REMAINING,
       budgetCount: 4,

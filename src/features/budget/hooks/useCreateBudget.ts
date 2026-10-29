@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner-native';
 import { insertBudget } from '@/db/queries';
-import { CategoryType, haptics } from '@/lib';
+import { CategoryType, haptics, isBudgetMonth } from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
 
 /**
@@ -16,7 +16,10 @@ export function useCreateBudget() {
   const budgets = useDataStore((s) => s.budgets);
   const categoriesLoaded = useDataStore((s) => s.loaded.categories);
   const budgetsLoaded = useDataStore((s) => s.loaded.budgets);
-  const currentMonth = format(new Date(), 'yyyy-MM');
+  const { month } = useLocalSearchParams<{ month?: string }>();
+  const [currentMonth, setCurrentMonth] = useState(() =>
+    isBudgetMonth(month) ? month : format(new Date(), 'yyyy-MM'),
+  );
 
   const [pickedCatId, setPickedCatId] = useState<string | null>(null);
   const [amount, setAmount] = useState('');
@@ -94,6 +97,7 @@ export function useCreateBudget() {
     saving,
     loading: !categoriesLoaded || !budgetsLoaded,
     currentMonth,
+    setCurrentMonth,
     handleSave,
   };
 }

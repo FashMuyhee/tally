@@ -1,3 +1,4 @@
+export * from './budget-month';
 export * from './enums';
 export * from './format';
 export * from './tokens';
@@ -55,7 +56,7 @@ export {
 } from './budgets';
 export type { EffectiveBudget, BudgetAlert, BudgetAlertLevel, BudgetProjection } from './budgets';
 export { materialiseRecurringTransactions, materialiseRepeatingBudgets } from './materialise';
-export { forecastUpcoming, FORECAST_DAYS } from './forecast';
+export { forecastUpcoming, forecastBudgetExpenses, FORECAST_DAYS } from './forecast';
 export type { Forecast, UpcomingItem } from './forecast';
 export { normaliseTag, cleanTags, allTags, suggestTags, suggestMerchants, MAX_TAGS } from './tags';
 export {

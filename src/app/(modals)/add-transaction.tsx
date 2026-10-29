@@ -47,6 +47,8 @@ export default function AddTransaction() {
     setRecurringPeriod,
     date,
     setDate,
+    budgetMonth,
+    setBudgetMonth,
     receipts,
     saving,
     uploading,
@@ -148,6 +150,8 @@ export default function AddTransaction() {
           suggestTags={suggestTags}
           date={date}
           onDateChange={setDate}
+          budgetMonth={budgetMonth}
+          onBudgetMonthChange={setBudgetMonth}
           recurring={recurring}
           onRecurringChange={setRecurring}
           recurringPeriod={recurringPeriod}

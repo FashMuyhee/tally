@@ -1,4 +1,3 @@
-import { Category } from '@/db';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
@@ -6,11 +5,15 @@ import { TouchableOpacity } from 'react-native';
 
 type Props = {
   category?: string;
+  budgetMonth?: string;
   color: string | null;
 };
 
-export const AddTrxnFab = ({ category, color }: Props) => {
-  const onPress = () => router.push(`/(modals)/add-transaction?category=${category}` as never);
+export const AddTrxnFab = ({ category, color, budgetMonth }: Props) => {
+  const onPress = () =>
+    router.push(
+      `/(modals)/add-transaction?category=${category ?? ''}${budgetMonth ? `&budgetMonth=${budgetMonth}` : ''}` as never,
+    );
   return (
     <TouchableOpacity
       activeOpacity={0.8}

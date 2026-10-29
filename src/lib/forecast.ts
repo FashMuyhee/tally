@@ -1,6 +1,15 @@
-import { addDays, differenceInCalendarDays, endOfMonth, format, parseISO } from 'date-fns';
+import {
+  addDays,
+  addMonths,
+  differenceInCalendarMonths,
+  differenceInCalendarDays,
+  endOfMonth,
+  format,
+  parseISO,
+} from 'date-fns';
 import { occurrenceId } from '@/db/queries';
 import type { TransactionDoc } from '@/db/schema';
+import { occurrenceBudgetMonth, transactionBudgetMonth } from './budget-month';
 import { TransactionType } from './enums';
 import {
   addPeriod,
@@ -25,6 +34,7 @@ export interface UpcomingItem {
   type: string;
   categoryId: string | null;
   date: string;
+  budgetMonth?: string | null;
   period: RecurringPeriod;
   /** Whole days from now — 0 is today, 1 tomorrow. */
   inDays: number;
@@ -65,6 +75,7 @@ export function forecastUpcoming(
   const monthEnd = format(endOfMonth(from), DATE_KEY);
 
   const items: UpcomingItem[] = [];
+  const existingIds = new Set(transactions.map((t) => t.id));
 
   for (const template of transactions.filter(isTemplate)) {
     const period = template.recurringPeriod as RecurringPeriod;
@@ -85,14 +96,17 @@ export function forecastUpcoming(
     const { due } = dueOccurrences(cursor, period, horizon, anchorDay);
 
     for (const date of due) {
+      const id = occurrenceId(template.id, date);
+      if (existingIds.has(id)) continue;
       items.push({
-        id: occurrenceId(template.id, date),
+        id,
         sourceId: template.id,
         merchant: template.merchant,
         amount: template.amount ?? 0,
         type: template.type,
         categoryId: template.categoryId,
         date,
+        budgetMonth: occurrenceBudgetMonth(template, date),
         period,
         inDays: differenceInCalendarDays(parseISO(date), from),
       });
@@ -113,8 +127,30 @@ export function forecastUpcoming(
       continue;
     }
     committed += item.amount;
-    if (item.date <= monthEnd) committedThisMonth += item.amount;
+    if (transactionBudgetMonth(item) === monthEnd.slice(0, 7)) committedThisMonth += item.amount;
   }
 
   return { items, committed, expected, committedThisMonth };
+}
+
+export function forecastBudgetExpenses(
+  transactions: TransactionDoc[],
+  month: string,
+  from: Date = new Date(),
+): UpcomingItem[] {
+  const monthStart = parseISO(`${month}-01`);
+  let horizon = Math.max(0, differenceInCalendarDays(endOfMonth(monthStart), from));
+  for (const template of transactions.filter(isTemplate)) {
+    const offset = differenceInCalendarMonths(
+      parseISO(`${transactionBudgetMonth(template)}-01`),
+      parseISO(`${template.date.slice(0, 7)}-01`),
+    );
+    horizon = Math.max(
+      horizon,
+      differenceInCalendarDays(endOfMonth(addMonths(monthStart, -offset)), from),
+    );
+  }
+  return forecastUpcoming(transactions, horizon, from).items.filter(
+    (item) => item.type !== TransactionType.Income && transactionBudgetMonth(item) === month,
+  );
 }

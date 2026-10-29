@@ -50,6 +50,8 @@ export interface LineItem {
 }
 
 export interface TransactionDoc {
+  /** Budget allocation, yyyy-MM. Absent or null follows the actual transaction date. */
+  budgetMonth?: string | null;
   id: string;
   type: string;
   amount: number;

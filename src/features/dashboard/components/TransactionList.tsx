@@ -90,6 +90,8 @@ export function TransactionList({ transactions, symbol, truncated }: Props) {
                       amount={tx.amount}
                       type={tx.type}
                       time={tx.time}
+                      budgetMonth={tx.budgetMonth}
+                      date={tx.date}
                       isRecurring={tx.isRecurring || !!tx.recurringSourceId}
                       tags={tx.tags}
                       itemCount={tx.items?.length}

@@ -12,3 +12,4 @@ export { CategoryRadioPicker } from './CategoryRadioPicker';
 export { BudgetSwitchRow } from './BudgetSwitchRow';
 export { BudgetsSkeleton } from './BudgetsSkeleton';
 export { BudgetDetailSkeleton } from './BudgetDetailSkeleton';
+export { BudgetMoneyCard } from './BudgetMoneyCard';

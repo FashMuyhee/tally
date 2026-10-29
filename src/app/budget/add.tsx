@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { Button, ModalHeader } from '@/components/ui';
+import { Button, ModalHeader, MonthSelector } from '@/components/ui';
 import { StyledSafeAreaView } from '@/components';
 import {
   AlertThresholdPicker,
@@ -33,6 +33,7 @@ export default function AddBudget() {
     saving,
     loading,
     currentMonth,
+    setCurrentMonth,
     handleSave,
   } = useCreateBudget();
 
@@ -63,6 +64,7 @@ export default function AddBudget() {
           <Text className="text-[14px] font-geist text-text3 text-center">
             Every expense category already has a budget for {monthLabel}.
           </Text>
+          <MonthSelector value={currentMonth} onChange={setCurrentMonth} />
           <Pressable
             onPress={() => router.back()}
             className="mt-2 px-5 py-3 bg-surface2 rounded-2xl"
@@ -85,6 +87,9 @@ export default function AddBudget() {
         contentContainerStyle={{ paddingBottom: 16 }}
         bottomOffset={80}
       >
+        <View className="px-5">
+          <MonthSelector value={currentMonth} onChange={setCurrentMonth} />
+        </View>
         <BudgetAmountHero
           amount={numericAmount}
           monthLabel={monthLabel}

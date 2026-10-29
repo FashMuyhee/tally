@@ -1,8 +1,8 @@
 import { format } from 'date-fns';
-import { useMemo } from 'react';
-import { useDataStore, useJoinedBudgets, useJoinedTransactions } from '@/stores/useDataStore';
+import { useMemo, useState } from 'react';
+import { useDataStore, useJoinedBudgets, useJoinedTransactions } from '@/stores';
 import type { BudgetWithCategory } from '@/db/queries';
-import { createBudgetResolver, TransactionType } from '@/lib';
+import { createBudgetResolver, transactionBudgetMonth, TransactionType } from '@/lib';
 
 /** Shape of a budget enriched with live spending data. */
 export type BudgetWithSpend = BudgetWithCategory & {
@@ -21,10 +21,11 @@ export function useBudgetList() {
   const allBudgets = useJoinedBudgets();
   const transactions = useJoinedTransactions();
   const budgetsLoaded = useDataStore((s) => s.loaded.budgets);
+  const transactionsLoaded = useDataStore((s) => s.loaded.transactions);
+  const categoriesLoaded = useDataStore((s) => s.loaded.categories);
 
-  const currentMonth = format(new Date(), 'yyyy-MM');
+  const [currentMonth, setCurrentMonth] = useState(() => format(new Date(), 'yyyy-MM'));
 
-  // Filter budgets to only those matching current month
   const budgets = useMemo(() => {
     return allBudgets.filter((b) => b.month === currentMonth);
   }, [allBudgets, currentMonth]);
@@ -37,7 +38,7 @@ export function useBudgetList() {
   const spendByCategory = useMemo(() => {
     const map = new Map<string | null, number>();
     for (const t of transactions) {
-      if (!t.date?.startsWith(currentMonth)) continue;
+      if (transactionBudgetMonth(t) !== currentMonth) continue;
       if (t.type === TransactionType.Income) continue;
       map.set(t.categoryId, (map.get(t.categoryId) ?? 0) + (t.amount ?? 0));
     }
@@ -63,5 +64,35 @@ export function useBudgetList() {
   const totalBudget = budgetsWithSpend.reduce((s, b) => s + b.limit, 0);
   const totalSpent = budgetsWithSpend.reduce((s, b) => s + b.spent, 0);
 
-  return { budgetsWithSpend, totalBudget, totalSpent, loading: !budgetsLoaded, currentMonth };
+  const { assignedIncome, assignedSpent, earlyIncome, earlySpent } = useMemo(() => {
+    let assignedIncome = 0;
+    let assignedSpent = 0;
+    let earlyIncome = 0;
+    let earlySpent = 0;
+    for (const transaction of transactions) {
+      if (transactionBudgetMonth(transaction) !== currentMonth) continue;
+      const early = transaction.date.slice(0, 7) < currentMonth;
+      if (transaction.type === TransactionType.Income) {
+        assignedIncome += transaction.amount;
+        if (early) earlyIncome += transaction.amount;
+      } else {
+        assignedSpent += transaction.amount;
+        if (early) earlySpent += transaction.amount;
+      }
+    }
+    return { assignedIncome, assignedSpent, earlyIncome, earlySpent };
+  }, [transactions, currentMonth]);
+
+  return {
+    assignedIncome,
+    assignedSpent,
+    earlyIncome,
+    earlySpent,
+    setCurrentMonth,
+    budgetsWithSpend,
+    totalBudget,
+    totalSpent,
+    loading: !budgetsLoaded || !transactionsLoaded || !categoriesLoaded,
+    currentMonth,
+  };
 }

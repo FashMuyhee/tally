@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { format } from 'date-fns';
@@ -15,6 +16,7 @@ import {
   formatDisplayAmount,
   haptics,
   itemsTotal,
+  isBudgetMonth,
   suggestMerchants,
   suggestTags,
   RecurringPeriod,
@@ -34,6 +36,7 @@ type ActiveType = TransactionType.Expense | TransactionType.Income;
  * Validates amount and merchant before inserting into the DB.
  */
 export function useAddTransaction() {
+  const { budgetMonth: monthParam } = useLocalSearchParams<{ budgetMonth?: string }>();
   const authUser = useAppStore((s) => s.authUser);
   const categories = useDataStore((s) => s.categories);
   const transactions = useDataStore((s) => s.transactions);
@@ -51,6 +54,9 @@ export function useAddTransaction() {
   const [recurring, setRecurring] = useState(false);
   const [recurringPeriod, setRecurringPeriod] = useState<RecurringPeriod>(RecurringPeriod.Monthly);
   const [date, setDate] = useState(new Date());
+  const [budgetMonth, setBudgetMonth] = useState<string | null>(() =>
+    isBudgetMonth(monthParam) ? monthParam : null,
+  );
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const receipts = useReceipts();
@@ -95,6 +101,7 @@ export function useAddTransaction() {
     setRecurring(false);
     setRecurringPeriod(RecurringPeriod.Monthly);
     setDate(new Date());
+    setBudgetMonth(isBudgetMonth(monthParam) ? monthParam : null);
     receipts.reset();
     itemList.reset();
   }
@@ -189,6 +196,7 @@ export function useAddTransaction() {
         tags: cleanTags(tags),
         items,
         date: dateKey,
+        budgetMonth,
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
         recurringPeriod: recurring ? recurringPeriod : null,
@@ -218,6 +226,7 @@ export function useAddTransaction() {
         categoryId: selectedCat,
         categoryName: categories.find((c) => c.id === selectedCat)?.name ?? 'this category',
         date: dateKey,
+        budgetMonth,
         amount: num,
         type: transactionType,
         excludeTransactionId: txId,
@@ -268,6 +277,8 @@ export function useAddTransaction() {
     setRecurringPeriod,
     date,
     setDate,
+    budgetMonth,
+    setBudgetMonth,
     receipts,
     saving,
     /** True only while receipt photos are in flight — the save itself is done. */

@@ -9,11 +9,17 @@ type Props = {
   daysLeft: number;
   /** Month the budget covers, e.g. "September". */
   monthLabel: string;
+  isFutureMonth?: boolean;
 };
 
-export function BudgetHero({ icon, color, name, daysLeft, monthLabel }: Props) {
-  const reset =
-    daysLeft === 0 ? 'ended' : daysLeft === 1 ? 'resets in 1 day' : `resets in ${daysLeft} days`;
+export function BudgetHero({ icon, color, name, daysLeft, monthLabel, isFutureMonth }: Props) {
+  const reset = isFutureMonth
+    ? 'planning ahead'
+    : daysLeft === 0
+      ? 'ended'
+      : daysLeft === 1
+        ? 'resets in 1 day'
+        : `resets in ${daysLeft} days`;
 
   return (
     <View className="items-center pb-2 gap-2">

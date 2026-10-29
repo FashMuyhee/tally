@@ -5,18 +5,19 @@ import { EmptyState } from '@/components/ui';
 
 interface Props {
   monthLabel: string;
+  month: string;
 }
 
 /** Empty state shown when no budgets exist for the current month. */
-export function BudgetEmptyState({ monthLabel }: Props) {
+export function BudgetEmptyState({ monthLabel, month }: Props) {
   return (
     <EmptyState
       icon={PiggyBank}
       title={`No budgets for ${monthLabel}`}
-      description="A budget is a limit you set on one category for the month. Tally counts every expense against it and shows you what is left, so you find out before you overspend rather than after."
+      description="Set a limit for your first category. Income and expenses assigned to this month will be ready when you are."
       action={{
         label: 'Create a budget',
-        onPress: () => router.push('/budget/add' as never),
+        onPress: () => router.push(`/budget/add?month=${month}` as never),
       }}
       inset={48}
     />

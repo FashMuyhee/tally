@@ -112,6 +112,7 @@ export default function SearchModal() {
                     type={tx.type}
                     date={tx.date}
                     time={tx.time}
+                    budgetMonth={tx.budgetMonth}
                     isRecurring={tx.isRecurring || !!tx.recurringSourceId}
                     tags={tx.tags}
                     itemCount={tx.items?.length}

@@ -11,27 +11,41 @@ type Props = {
   limit: number;
   /** A finished month has an outcome, not a projection. */
   isCurrentMonth: boolean;
+  isFutureMonth?: boolean;
 };
 
-export function BudgetStatsRow({ dailyAvg, remaining, projection, limit, isCurrentMonth }: Props) {
+export function BudgetStatsRow({
+  dailyAvg,
+  remaining,
+  projection,
+  limit,
+  isCurrentMonth,
+  isFutureMonth,
+}: Props) {
   const { projected, committed, runRate, excludedOutlier, reliable, spent } = projection;
 
   // A projection means nothing on its own — ₦325k reads as fine until you know
   // the budget is ₦40k — so it is coloured against the limit it will blow.
   const willOverspend = limit > 0 && projected > limit;
 
-  const projectionCell = !isCurrentMonth
-    ? { label: 'Total', value: <Money value={spent} short />, color: undefined }
-    : !reliable
-      ? { label: 'Projected', value: <Text>—</Text>, color: 'text-text3' }
-      : {
-          label: 'Projected',
-          value: <Money value={projected} short />,
-          color: willOverspend ? 'text-neg' : 'text-pos',
-        };
+  const projectionCell = isFutureMonth
+    ? { label: 'Spent + due', value: <Money value={spent + committed} short />, color: undefined }
+    : !isCurrentMonth
+      ? { label: 'Total', value: <Money value={spent} short />, color: undefined }
+      : !reliable
+        ? { label: 'Projected', value: <Text>—</Text>, color: 'text-text3' }
+        : {
+            label: 'Projected',
+            value: <Money value={projected} short />,
+            color: willOverspend ? 'text-neg' : 'text-pos',
+          };
 
   const stats = [
-    { label: 'Daily avg', value: <Money value={dailyAvg} short />, color: undefined },
+    {
+      label: 'Daily avg',
+      value: isFutureMonth ? <Text>—</Text> : <Money value={dailyAvg} short />,
+      color: undefined,
+    },
     {
       label: 'Left',
       value: <Money value={remaining} short />,
@@ -56,6 +70,14 @@ export function BudgetStatsRow({ dailyAvg, remaining, projection, limit, isCurre
         ))}
       </View>
 
+      {isFutureMonth && (
+        <View className="px-4 pb-3">
+          <Text className="text-[11px] font-geist text-text3 text-center">
+            Assigned spending plus upcoming recurring expenses. A daily projection starts once the
+            month is underway.
+          </Text>
+        </View>
+      )}
       {isCurrentMonth && !reliable && (
         <View className="px-4 pb-3 -mt-1">
           <Text className="text-[11px] font-geist text-text3 text-center">

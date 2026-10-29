@@ -56,6 +56,8 @@ function TransactionGroupBase({ date, transactions, currencySymbol }: Transactio
               amount={tx.amount}
               type={tx.type}
               time={tx.time}
+              budgetMonth={tx.budgetMonth}
+              date={tx.date}
               isRecurring={tx.isRecurring || !!tx.recurringSourceId}
               tags={tx.tags}
               itemCount={tx.items?.length}

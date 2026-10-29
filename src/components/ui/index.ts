@@ -16,3 +16,4 @@ export { Money } from './Money';
 export { AnimatedCurrency } from './AnimatedCurrency';
 export { PressableScale } from './PressableScale';
 export { TransactionRow } from './TransactionRow';
+export { MonthSelector } from './MonthSelector';

@@ -86,6 +86,7 @@ export function useEditTransaction() {
     isRecurringPeriod(tx?.recurringPeriod) ? tx.recurringPeriod : RecurringPeriod.Monthly,
   );
   const [date, setDate] = useState(() => (tx ? toDateTime(tx) : new Date()));
+  const [budgetMonth, setBudgetMonth] = useState<string | null>(() => tx?.budgetMonth ?? null);
   const [entryMode, setEntryMode] = useState<EntryMode>(() =>
     tx?.items?.length ? 'items' : 'amount',
   );
@@ -117,6 +118,7 @@ export function useEditTransaction() {
       isRecurringPeriod(tx.recurringPeriod) ? tx.recurringPeriod : RecurringPeriod.Monthly,
     );
     setDate(toDateTime(tx));
+    setBudgetMonth(tx.budgetMonth ?? null);
     hydrateReceipts(tx.receipts ?? []);
     setEntryMode(tx.items?.length ? 'items' : 'amount');
     resetItems(tx.items ?? []);
@@ -244,6 +246,7 @@ export function useEditTransaction() {
         // Saving as a single amount is what turns a list back into one figure.
         items,
         date: dateKey,
+        budgetMonth,
         time: `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
         isRecurring: recurring,
         recurringPeriod: recurring ? recurringPeriod : null,
@@ -257,6 +260,7 @@ export function useEditTransaction() {
         categoryId: selectedCat,
         categoryName: categories.find((c) => c.id === selectedCat)?.name ?? 'this category',
         date: dateKey,
+        budgetMonth,
         amount: num,
         type: tx?.type ?? '',
         excludeTransactionId: id!,
@@ -305,6 +309,8 @@ export function useEditTransaction() {
     setRecurringPeriod,
     date,
     setDate,
+    budgetMonth,
+    setBudgetMonth,
     receipts,
     /** True only while receipt photos are in flight — the save itself is done. */
     uploading,

@@ -1,3 +1,4 @@
+import { format, parseISO } from 'date-fns';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PencilIcon as Pencil, Trash2Icon as Trash2 } from 'lucide-nativewind';
 import React, { useState } from 'react';
@@ -6,7 +7,13 @@ import { toast } from 'sonner-native';
 import { Screen } from '@/components/layout';
 import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import { deleteTransaction } from '@/db/queries';
-import { deleteReceiptFiles, haptics, isRecurringPeriod, RECURRING_PERIOD_LABELS } from '@/lib';
+import {
+  transactionBudgetMonth,
+  deleteReceiptFiles,
+  haptics,
+  isRecurringPeriod,
+  RECURRING_PERIOD_LABELS,
+} from '@/lib';
 import { useAppStore } from '@/stores';
 import {
   ItemBreakdown,
@@ -50,6 +57,11 @@ export default function TransactionDetail() {
   }
 
   const metaRows = [
+    {
+      label: 'Budget month',
+      value: format(parseISO(`${transactionBudgetMonth(tx)}-01`), 'MMMM yyyy'),
+      onPress: handleEdit,
+    },
     {
       label: 'Category',
       value: tx?.categoryName ?? 'Other',

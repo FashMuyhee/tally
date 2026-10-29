@@ -28,6 +28,7 @@ export default function BudgetDetail() {
     dailyAvg,
     projection,
     isCurrentMonth,
+    isFutureMonth,
     monthLabel,
     loading,
   } = useBudgetDetail(id);
@@ -69,6 +70,7 @@ export default function BudgetDetail() {
             name={budget.categoryName ?? ''}
             daysLeft={daysLeft}
             monthLabel={monthLabel}
+            isFutureMonth={isFutureMonth}
           />
 
           <BudgetRing pct={pct} spent={spent} total={limit} color={color} />
@@ -80,6 +82,7 @@ export default function BudgetDetail() {
               <Text className="text-pos">
                 <Money value={rollover} /> rolled over
               </Text>
+              {isFutureMonth ? '\nRollover updates as earlier months change.' : ''}
             </Text>
           )}
 
@@ -89,6 +92,7 @@ export default function BudgetDetail() {
             projection={projection}
             limit={limit}
             isCurrentMonth={isCurrentMonth}
+            isFutureMonth={isFutureMonth}
           />
 
           <SectionHeader title={`${catTxs.length} Transactions`} action="Filter" />
@@ -114,6 +118,7 @@ export default function BudgetDetail() {
                     type={tx.type}
                     date={tx.date}
                     time={tx.time}
+                    budgetMonth={tx.budgetMonth}
                     isRecurring={tx.isRecurring || !!tx.recurringSourceId}
                     tags={tx.tags}
                     itemCount={tx.items?.length}
@@ -127,7 +132,7 @@ export default function BudgetDetail() {
           )}
         </View>
       </ScrollView>
-      <AddTrxnFab color={color} category={budget.categoryId || ''} />
+      <AddTrxnFab color={color} category={budget.categoryId || ''} budgetMonth={budget.month} />
     </Screen>
   );
 }

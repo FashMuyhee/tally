@@ -21,6 +21,7 @@ export function useBudgetAlert() {
       categoryId: string | null;
       categoryName: string;
       date: string;
+      budgetMonth?: string | null;
       amount: number;
       type: string;
       excludeTransactionId: string;

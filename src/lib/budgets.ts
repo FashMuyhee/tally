@@ -1,4 +1,5 @@
 import type { BudgetDoc, TransactionDoc } from '@/db/schema';
+import { transactionBudgetMonth } from './budget-month';
 import { TransactionType } from './enums';
 import { previousMonthKey } from './recurrence';
 
@@ -39,7 +40,7 @@ export function createBudgetResolver(budgets: BudgetDoc[], transactions: Transac
   for (const t of transactions) {
     if (t.type === TransactionType.Income) continue;
     if (!t.date) continue;
-    const k = key(t.categoryId, t.date.slice(0, 7));
+    const k = key(t.categoryId, transactionBudgetMonth(t));
     spendIndex.set(k, (spendIndex.get(k) ?? 0) + (t.amount ?? 0));
   }
 
@@ -129,6 +130,7 @@ export function budgetAlertFor(args: {
   categoryId: string | null;
   /** Date of the saved transaction, `yyyy-MM-dd`. */
   date: string;
+  budgetMonth?: string | null;
   amount: number;
   type: string;
   excludeTransactionId: string;
@@ -137,7 +139,7 @@ export function budgetAlertFor(args: {
 
   if (type === TransactionType.Income) return null;
 
-  const month = date.slice(0, 7);
+  const month = transactionBudgetMonth({ date, budgetMonth: args.budgetMonth });
   const budget = budgets.find((b) => b.categoryId === categoryId && b.month === month);
   if (!budget) return null;
 
@@ -221,6 +223,7 @@ export function projectBudgetSpend(args: {
   committed: number;
   daysElapsed: number;
   daysInMonth: number;
+  rateMonth?: string;
 }): BudgetProjection {
   const { monthTransactions, committed, daysElapsed, daysInMonth } = args;
 
@@ -229,7 +232,12 @@ export function projectBudgetSpend(args: {
 
   // Anything the recurrence machinery produced is already accounted for by
   // `committed` going forward, so extrapolating it too would count it twice.
-  const ordinary = expenses.filter((t) => !t.recurringSourceId && !t.isRecurring);
+  const ordinary = expenses.filter(
+    (t) =>
+      !t.recurringSourceId &&
+      !t.isRecurring &&
+      (!args.rateMonth || t.date.startsWith(args.rateMonth)),
+  );
   const ordinaryTotal = ordinary.reduce((s, t) => s + (t.amount ?? 0), 0);
 
   let rateBase = ordinaryTotal;

@@ -1,3 +1,4 @@
+import { occurrenceBudgetMonth } from './budget-month';
 import type { BudgetDoc, TransactionDoc } from '@/db/schema';
 import {
   commitRecurringOccurrences,
@@ -71,6 +72,7 @@ export async function materialiseRecurringTransactions(
         ...template,
         id,
         date,
+        budgetMonth: occurrenceBudgetMonth(template, date),
         isRecurring: false,
         recurringPeriod: null,
         recurringNextDate: null,

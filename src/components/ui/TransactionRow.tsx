@@ -2,7 +2,16 @@ import { router } from 'expo-router';
 import { RepeatIcon as Repeat } from 'lucide-nativewind';
 import React from 'react';
 import { Text, View } from 'react-native';
-import { formatDate, formatMoney, formatTime, haptics, TABULAR, TransactionType } from '@/lib';
+import { format, parseISO } from 'date-fns';
+import {
+  isBudgetMonth,
+  formatDate,
+  formatMoney,
+  formatTime,
+  haptics,
+  TABULAR,
+  TransactionType,
+} from '@/lib';
 import { CatChip } from './CatChip';
 import { Money } from './Money';
 import { PressableScale } from './PressableScale';
@@ -17,6 +26,7 @@ interface Props {
   amount: number;
   type: string;
   date?: string | null;
+  budgetMonth?: string | null;
   time?: string | null;
   isRecurring?: boolean | null;
   tags?: string[] | null;
@@ -46,6 +56,7 @@ function TransactionRowBase({
   amount,
   type,
   date,
+  budgetMonth,
   time,
   isRecurring,
   tags,
@@ -53,6 +64,10 @@ function TransactionRowBase({
   showDate = false,
   symbol,
 }: Props) {
+  const assignment =
+    isBudgetMonth(budgetMonth) && budgetMonth !== date?.slice(0, 7)
+      ? `${format(parseISO(`${budgetMonth}-01`), 'MMM yyyy')} budget`
+      : null;
   const isIncome = type === TransactionType.Income;
   const when = [showDate && date ? formatDate(date) : null, time ? formatTime(time) : null]
     .filter(Boolean)
@@ -64,6 +79,7 @@ function TransactionRowBase({
     merchant,
     `${formatMoney(amount, symbol)} ${isIncome ? 'received' : 'spent'}`,
     categoryName,
+    assignment,
     when,
     items,
     isRecurring ? 'recurring' : null,
@@ -100,6 +116,7 @@ function TransactionRowBase({
           {isRecurring && <Repeat size={11} className="text-text3 mr-1" strokeWidth={2.4} />}
           <Text className="text-[12.5px] font-geist text-text3 shrink" numberOfLines={1}>
             {categoryName}
+            {assignment ? ` · ${assignment}` : ''}
             {when ? ` · ${when}` : ''}
             {items ? ` · ${items}` : ''}
             {firstTag ? <Text className="text-accent">{` · #${firstTag}`}</Text> : null}

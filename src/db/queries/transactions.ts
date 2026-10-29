@@ -1,4 +1,5 @@
 import { deleteDoc, doc, setDoc, updateDoc } from '@react-native-firebase/firestore';
+import { isBudgetMonth } from '@/lib/budget-month';
 import { createBatch, transactionsRef } from '../client';
 import type { LineItem, ReceiptImage, TransactionDoc, TransactionWithCategory } from '../schema';
 
@@ -20,6 +21,7 @@ export async function insertTransaction(
     merchant: string;
     note?: string | null;
     date: string;
+    budgetMonth?: string | null;
     time?: string | null;
     isRecurring?: boolean;
     recurringPeriod?: string | null;
@@ -29,6 +31,8 @@ export async function insertTransaction(
     items?: LineItem[];
   },
 ) {
+  if (data.budgetMonth != null && !isBudgetMonth(data.budgetMonth))
+    throw new Error('Invalid budget month');
   const record: TransactionDoc = {
     id: data.id,
     type: data.type,
@@ -37,6 +41,7 @@ export async function insertTransaction(
     merchant: data.merchant,
     note: data.note ?? null,
     date: data.date,
+    budgetMonth: data.budgetMonth ?? null,
     time: data.time ?? null,
     isRecurring: data.isRecurring ?? false,
     recurringPeriod: data.recurringPeriod ?? null,
@@ -64,6 +69,7 @@ export async function updateTransaction(
     merchant?: string;
     note?: string | null;
     date?: string;
+    budgetMonth?: string | null;
     time?: string | null;
     isRecurring?: boolean;
     recurringPeriod?: string | null;
@@ -73,6 +79,8 @@ export async function updateTransaction(
     items?: LineItem[];
   },
 ) {
+  if (data.budgetMonth != null && !isBudgetMonth(data.budgetMonth))
+    throw new Error('Invalid budget month');
   await updateDoc(doc(transactionsRef(uid), id), data);
 }
 
