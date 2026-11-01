@@ -1,11 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AppState } from 'react-native';
-import {
-  createBudgetResolver,
-  transactionsForBudgetMonth,
-  flowTotals,
-  TransactionType,
-} from '@/lib';
+import { useMemo } from 'react';
+import { useToday } from '@/hooks';
+import { budgetMonthSummary, transactionsForBudgetMonth, flowTotals, TransactionType } from '@/lib';
 import {
   PRIVACY_BALANCE,
   PRIVACY_INCOME,
@@ -17,8 +12,7 @@ import {
   PRIVACY_CAT_SEGMENTS,
   PRIVACY_TRANSACTIONS,
 } from '@/lib/privacy-data';
-import { useAppStore } from '@/stores';
-import { useDataStore, useJoinedTransactions } from '@/stores/useDataStore';
+import { useAppStore, useDataStore, useJoinedTransactions } from '@/stores';
 import { format, getDate, getDaysInMonth, subMonths } from 'date-fns';
 
 /** The well-known ID for the default Savings expense category. */
@@ -62,24 +56,11 @@ export function useDashboardData() {
   const privacyMode = useAppStore((s) => s.privacyMode);
 
   const allBudgets = useDataStore((s) => s.budgets);
-  const txsLoaded = useDataStore((s) => s.loaded.transactions);
+  const loaded = useDataStore((s) => s.loaded);
+  const loading = !loaded.transactions || !loaded.budgets || !loaded.categories;
   const transactions = useJoinedTransactions();
 
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const timer = setTimeout(
-      () => setNow(new Date()),
-      Math.max(0, midnight.getTime() - Date.now()) + 100,
-    );
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setNow(new Date());
-    });
-    return () => {
-      clearTimeout(timer);
-      subscription.remove();
-    };
-  }, [now]);
+  const now = useToday();
   const currentMonth = format(now, 'yyyy-MM');
   const previousMonth = format(subMonths(now, 1), 'yyyy-MM');
   const daysInMonth = getDaysInMonth(now);
@@ -98,12 +79,14 @@ export function useDashboardData() {
 
     const assigned = transactionsForBudgetMonth(transactions, currentMonth);
     const previousAssigned = transactionsForBudgetMonth(transactions, previousMonth);
+    const summary = budgetMonthSummary(allBudgets, transactions, currentMonth);
     const {
       received: totalIncome,
       spent: totalSpent,
+      net: totalBalance,
       incomeCount,
       expenseCount,
-    } = flowTotals(assigned);
+    } = summary.flow;
     const earlyCount = assigned.filter((t) => t.date.slice(0, 7) < currentMonth).length;
     const currentDatedSpent = flowTotals(
       assigned.filter((t) => t.date.startsWith(currentMonth)),
@@ -137,15 +120,11 @@ export function useDashboardData() {
 
     // Rollover counts toward what the month is allowed to spend, so the header
     // figure has to match what the budget screens show.
-    const resolver = createBudgetResolver(allBudgets, transactions);
-    let totalBudget = 0;
-    let budgetSpent = 0;
+    const { resolver, totalBudget, unbudgetedSpent, budgetRemaining, budgetUsed } = summary;
     const overBudgetNames: string[] = [];
     for (const b of currentMonthBudgets) {
       const limit = resolver.effective(b).total ?? b.amount ?? 0;
-      totalBudget += limit;
       const spend = resolver.spendFor(b.categoryId, currentMonth);
-      budgetSpent += spend;
       if (spend > limit)
         overBudgetNames.push(
           transactions.find((t) => t.categoryId === b.categoryId)?.categoryName ?? 'Category',
@@ -155,16 +134,16 @@ export function useDashboardData() {
     return {
       earlyCount,
       currentDatedSpent,
-      totalBalance: totalIncome - totalSpent,
+      totalBalance,
       totalIncome,
       totalSpent,
       totalBudget,
       saved,
       incomeCount,
       expenseCount,
-      budgetSpent,
-      budgetUsed: totalBudget > 0 ? budgetSpent / totalBudget : 0,
-      budgetRemaining: totalBudget - budgetSpent,
+      unbudgetedSpent,
+      budgetUsed,
+      budgetRemaining,
       budgetCount: currentMonthBudgets.length,
       overBudgetNames,
       topCategories: [...byCategory.values()].sort((a, b) => b.amount - a.amount),
@@ -209,7 +188,7 @@ export function useDashboardData() {
       saved: PRIVACY_SAVED,
       incomeCount: decoyTxs.filter((t) => t.type === TransactionType.Income).length,
       expenseCount: decoyTxs.filter((t) => t.type === TransactionType.Expense).length,
-      budgetSpent: PRIVACY_TOTAL_BUDGET * PRIVACY_BUDGET_USED,
+      unbudgetedSpent: 0,
       budgetUsed: PRIVACY_BUDGET_USED,
       budgetRemaining: PRIVACY_BUDGET_REMAINING,
       budgetCount: 4,
@@ -229,13 +208,13 @@ export function useDashboardData() {
       // reveals that the real account is empty.
       transactionCount: decoyTxs.length,
       budgets: [],
-      loading: !txsLoaded,
+      loading,
       error: null,
     };
   }
 
   return {
-    loading: !txsLoaded,
+    loading,
     error: null,
     name,
     avatarSeed: user?.avatarSeed,

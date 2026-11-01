@@ -2,13 +2,19 @@ import Constants from 'expo-constants';
 import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { Platform } from 'react-native';
 import { toast } from 'sonner-native';
 import { updateUser } from '@/db/queries';
 import { cancelAllScheduled, debtTotals, haptics, signOut } from '@/lib';
-import { useAppStore } from '@/stores';
-import { useDataStore } from '@/stores/useDataStore';
+import { useAppStore, useDataStore } from '@/stores';
 
-const APP_VERSION = Constants.expoConfig?.version ?? '—';
+const APP_VERSION =
+  Platform.select({
+    android: Constants.expoConfig?.android?.version,
+    ios: Constants.expoConfig?.ios?.version,
+  }) ??
+  Constants.expoConfig?.version ??
+  '—';
 
 const THEME_LABELS: Record<string, string> = {
   light: 'Light',

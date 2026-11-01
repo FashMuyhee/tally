@@ -118,7 +118,7 @@ export default function CategoryDetail() {
           <View className="mx-5 mb-5">
             <Card padding={20}>
               <Text className="text-[11px] font-geist-semibold text-text3 uppercase tracking-[0.8px] mb-4">
-                Last 6 months
+                Last 6 budget months
               </Text>
               <BarChart
                 data={chartData}

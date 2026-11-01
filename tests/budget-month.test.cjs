@@ -48,7 +48,8 @@ const {
   nextBudgetMonth,
   transactionsForBudgetMonth,
 } = load('src/lib/budget-month/index.ts');
-const { createBudgetResolver, budgetAlertFor, projectBudgetSpend } = load('src/lib/budgets.ts');
+const { createBudgetResolver, budgetAlertFor, projectBudgetSpend, budgetMonthSummary } =
+  load('src/lib/budgets.ts');
 const { forecastUpcoming, forecastBudgetExpenses } = load('src/lib/forecast.ts');
 const { materialiseRecurringTransactions } = load('src/lib/materialise.ts');
 const tx = (id, amount, extra = {}) => ({
@@ -236,4 +237,170 @@ test('dashboard month flow counts early salary and expenses once, and excludes m
   assert.equal(december.received, 500000);
   assert.equal(december.spent, 2500);
   assert.equal(flowTotals(transactionsForBudgetMonth(ledger, '2026-10')).net, 0);
+});
+
+const { expensesForInsights, insightsBarData, insightsDateRange, previousInsightsDateRange } =
+  load('src/lib/insights.ts');
+const { flowTotals } = load('src/lib/totals.ts');
+const novemberNow = new Date(2026, 10, 1, 12);
+const reconciliationLedger = [
+  tx('early-income', 500000, { type: 'income', date: '2026-10-27', budgetMonth: '2026-11' }),
+  tx('nov-income', 50000, { type: 'income', date: '2026-11-01' }),
+  tx('early-food', 24050, { date: '2026-10-29', budgetMonth: '2026-11' }),
+  tx('nov-food', 11950, { date: '2026-11-01' }),
+  tx('early-other', 54100, { categoryId: 'other', date: '2026-10-31', budgetMonth: '2026-11' }),
+  tx('nov-other', 4000, { categoryId: 'other', date: '2026-11-01' }),
+  tx('nov-subscription', 2500, { categoryId: 'subscriptions', date: '2026-11-01' }),
+  tx('early-shopping', 68150, {
+    categoryId: 'shopping',
+    date: '2026-10-30',
+    budgetMonth: '2026-11',
+  }),
+  tx('oct-only', 11522, { categoryId: 'shopping', date: '2026-10-30' }),
+  tx('dec-only', 10000, { date: '2026-11-01', budgetMonth: '2026-12' }),
+];
+
+test('October expenses assigned to November reduce income left even without a category budget', () => {
+  const assigned = transactionsForBudgetMonth(reconciliationLedger, '2026-11');
+  const flow = flowTotals(assigned);
+  assert.equal(flow.received, 550000);
+  assert.equal(flow.spent, 164750);
+  assert.equal(flow.net, 385250);
+  const budgets = [
+    budget('2026-11', { amount: 180000 }),
+    budget('2026-11', { categoryId: 'other', amount: 80000 }),
+    budget('2026-11', { categoryId: 'subscriptions', amount: 60000 }),
+    budget('2026-11', { categoryId: 'allowances', amount: 100000 }),
+    budget('2026-11', { categoryId: 'internet', amount: 50000 }),
+  ];
+  const resolver = createBudgetResolver(budgets, reconciliationLedger);
+  const budgetedSpent = budgets.reduce(
+    (sum, b) => sum + resolver.spendFor(b.categoryId, b.month),
+    0,
+  );
+  assert.equal(budgetedSpent, 96600);
+  assert.equal(flow.spent - budgetedSpent, 68150);
+  assert.equal(
+    budgets.reduce((sum, b) => sum + resolver.effective(b).total, 0) - budgetedSpent,
+    373400,
+  );
+  const summary = budgetMonthSummary(budgets, reconciliationLedger, '2026-11');
+  assert.equal(summary.flow.net, 385250);
+  assert.equal(summary.flow.spent, 164750);
+  assert.equal(summary.earlyFlow.spent, 146300);
+  assert.equal(summary.unbudgetedSpent, 68150);
+  assert.equal(summary.totalBudget, 470000);
+  assert.equal(summary.budgetRemaining, 305250);
+  assert.equal(summary.budgetUsed, 164750 / 470000);
+  assert.equal(
+    flowTotals(transactionsForBudgetMonth(reconciliationLedger, '2026-10')).spent,
+    11522,
+  );
+});
+
+test('monthly Insights, comparison and chart reconcile with the overview across early assignments', () => {
+  const range = insightsDateRange('Month', undefined, novemberNow);
+  const previous = previousInsightsDateRange('Month', undefined, novemberNow);
+  assert.equal(flowTotals(expensesForInsights(reconciliationLedger, 'Month', range)).spent, 164750);
+  assert.equal(
+    flowTotals(expensesForInsights(reconciliationLedger, 'Month', previous)).spent,
+    11522,
+  );
+  const bars = insightsBarData('Month', reconciliationLedger, range, novemberNow);
+  assert.equal(bars.find((b) => b.label === 'Early').value, 146300);
+  assert.equal(bars.find((b) => b.label === 'W1').value, 18450);
+  assert.equal(
+    bars.reduce((sum, b) => sum + b.value, 0),
+    164750,
+  );
+  assert.equal(reconciliationLedger.find((t) => t.id === 'early-shopping').date, '2026-10-30');
+});
+
+test('Week and Custom Insights retain actual dates instead of budget-month assignments', () => {
+  const customRange = { start: new Date(2026, 10, 1), end: new Date(2026, 10, 1, 23, 59, 59) };
+  const customExpenses = expensesForInsights(reconciliationLedger, 'Custom', customRange);
+  assert.equal(flowTotals(customExpenses).spent, 28450);
+  assert.equal(
+    insightsBarData('Custom', reconciliationLedger, customRange, novemberNow)[0].value,
+    28450,
+  );
+  const weekRange = insightsDateRange('Week', undefined, novemberNow);
+  const weekSpent = flowTotals(expensesForInsights(reconciliationLedger, 'Week', weekRange)).spent;
+  assert.equal(weekSpent, 186272);
+  assert.equal(
+    insightsBarData('Week', reconciliationLedger, weekRange, novemberNow).reduce(
+      (s, b) => s + b.value,
+      0,
+    ),
+    weekSpent,
+  );
+});
+
+test('Year Insights groups December purchases under January when assigned to the next year', () => {
+  const ledger = [
+    tx('dec-only', 5, { date: '2026-12-30' }),
+    tx('early-jan', 20.1, { date: '2026-12-31', budgetMonth: '2027-01' }),
+    tx('jan', 10.2, { date: '2027-01-01' }),
+    tx('next-year', 100, { date: '2027-12-31', budgetMonth: '2028-01' }),
+  ];
+  const now = new Date(2027, 0, 1, 12);
+  const range = insightsDateRange('Year', undefined, now);
+  assert.equal(flowTotals(expensesForInsights(ledger, 'Year', range)).spent, 30.3);
+  const bars = insightsBarData('Year', ledger, range, now);
+  assert.equal(bars.find((b) => b.label === 'Jan').value, 30.3);
+  assert.equal(
+    bars.reduce((sum, b) => sum + b.value, 0),
+    30.3,
+  );
+  const previous = previousInsightsDateRange('Year', undefined, now);
+  assert.equal(flowTotals(expensesForInsights(ledger, 'Year', previous)).spent, 5);
+});
+
+test('unbudgeted expenses can exhaust the overall plan and balance without changing category bars', () => {
+  const ledger = [
+    tx('salary', 100, { type: 'income', date: '2026-10-25', budgetMonth: '2026-11' }),
+    tx('food', 20, { date: '2026-10-26', budgetMonth: '2026-11' }),
+    tx('unbudgeted', 90, { categoryId: null, date: '2026-10-27', budgetMonth: '2026-11' }),
+  ];
+  const summary = budgetMonthSummary([budget('2026-11')], ledger, '2026-11');
+  assert.equal(summary.flow.net, -10);
+  assert.equal(summary.budgetRemaining, -10);
+  assert.equal(summary.budgetUsed, 1.1);
+  assert.equal(summary.unbudgetedSpent, 90);
+  assert.equal(summary.resolver.spendFor('food', '2026-11'), 20);
+  const october = budgetMonthSummary([budget('2026-10')], ledger, '2026-10');
+  assert.equal(october.flow.net, 0);
+  assert.equal(october.budgetRemaining, 100);
+});
+
+test('editing an assignment moves its effect on income left and overall budget to the selected month', () => {
+  const budgets = [budget('2026-10'), budget('2026-11')];
+  const ledger = [
+    tx('salary', 500, { type: 'income', date: '2026-10-25', budgetMonth: '2026-11' }),
+    tx('expense', 80, { date: '2026-10-26' }),
+  ];
+  assert.equal(budgetMonthSummary(budgets, ledger, '2026-11').flow.net, 500);
+  assert.equal(budgetMonthSummary(budgets, ledger, '2026-10').budgetRemaining, 20);
+  const moved = ledger.map((t) => (t.id === 'expense' ? { ...t, budgetMonth: '2026-11' } : t));
+  assert.equal(budgetMonthSummary(budgets, moved, '2026-11').flow.net, 420);
+  assert.equal(budgetMonthSummary(budgets, moved, '2026-11').budgetRemaining, 20);
+  assert.equal(budgetMonthSummary(budgets, moved, '2026-10').budgetRemaining, 100);
+});
+
+test('monthly chart includes every day exactly once, including Mondays at the start of later weeks', () => {
+  const ledger = Array.from({ length: 30 }, (_, i) =>
+    tx(`day-${i + 1}`, 1, {
+      date: `2026-11-${String(i + 1).padStart(2, '0')}`,
+    }),
+  );
+  const range = insightsDateRange('Month', undefined, novemberNow);
+  const bars = insightsBarData('Month', ledger, range, novemberNow);
+  assert.deepEqual(
+    bars.map((b) => b.value),
+    [1, 7, 7, 7, 7, 1],
+  );
+  assert.equal(
+    bars.reduce((sum, b) => sum + b.value, 0),
+    30,
+  );
 });

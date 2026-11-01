@@ -16,7 +16,7 @@ export function BudgetSummaryCard({ totalBudget, totalSpent }: Props) {
   return (
     <View className="mb-6 px-1">
       <View className="flex-row justify-between items-center mb-3 gap-3">
-        <Text className="text-[13px] font-geist-semibold text-text2">Category budgets</Text>
+        <Text className="text-[13px] font-geist-semibold text-text2">Overall budget</Text>
         <Text
           className={`text-[13px] font-geist-semibold ${over ? 'text-neg' : 'text-text'}`}
           style={TABULAR}

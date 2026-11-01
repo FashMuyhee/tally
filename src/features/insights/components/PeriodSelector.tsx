@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { cn, haptics } from '@/lib';
+import { cn, haptics, type InsightsPeriod } from '@/lib';
 
 export const PERIODS = ['Week', 'Month', 'Year', 'Custom'] as const;
-export type Period = (typeof PERIODS)[number];
+export type Period = InsightsPeriod;
 
 type Props = {
   active: Period;

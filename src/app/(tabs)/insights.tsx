@@ -13,7 +13,7 @@ import {
 } from '@/features/insights/components';
 import { useInsightsData } from '@/features/insights/hooks';
 import { DateRangeSheet } from '@/features/shared/components';
-import type { CustomDateRange } from '@/features/shared/hooks/useTransactionFilter';
+import type { CustomDateRange } from '@/features/shared/hooks';
 import { WalkthroughTarget } from '@/components/walkthrough';
 
 export default function Insights() {
@@ -24,6 +24,7 @@ export default function Insights() {
   const {
     symbol,
     spent,
+    earlySpent,
     lastPeriodSpent,
     barData,
     catSegments,
@@ -73,6 +74,8 @@ export default function Insights() {
               <WalkthroughTarget id="insights-chart">
                 <SpendChartCard
                   spent={spent}
+                  earlySpent={earlySpent}
+                  budgetBased={activePeriod === 'Month' || activePeriod === 'Year'}
                   lastPeriodSpent={lastPeriodSpent}
                   symbol={symbol}
                   data={barData}

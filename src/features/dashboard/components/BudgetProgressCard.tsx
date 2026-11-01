@@ -17,11 +17,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Card, Money, PressableScale } from '@/components/ui';
+import { UnbudgetedSpendingNote } from '@/features/budget/components';
 import { formatMoney, haptics, TABULAR, useTheme } from '@/lib';
 import { useAppStore } from '@/stores';
 
 interface Props {
   spent: number;
+  unbudgetedSpent: number;
   limit: number;
   monthElapsed: number;
   daysLeft: number;
@@ -51,6 +53,7 @@ type Status = 'over' | 'ahead' | 'onTrack';
  */
 export function BudgetProgressCard({
   spent,
+  unbudgetedSpent,
   limit,
   monthElapsed,
   daysLeft,
@@ -88,6 +91,11 @@ export function BudgetProgressCard({
             </View>
             <ChevronRight size={16} className="text-text3" strokeWidth={2} />
           </View>
+          {unbudgetedSpent > 0 && (
+            <View className="mt-3">
+              <UnbudgetedSpendingNote amount={unbudgetedSpent} />
+            </View>
+          )}
         </Card>
       </PressableScale>
     );
@@ -111,12 +119,17 @@ export function BudgetProgressCard({
   const footer =
     overBudgetNames.length > 0
       ? `Over in ${overBudgetNames[0]}${overBudgetNames.length > 1 ? ` +${overBudgetNames.length - 1}` : ''}`
-      : `${budgetCount} ${budgetCount === 1 ? 'category' : 'categories'} within limit`;
+      : unbudgetedSpent > 0
+        ? 'Spending outside your plan'
+        : `${budgetCount} ${budgetCount === 1 ? 'category' : 'categories'} within limit`;
 
   const spoken = hidden
     ? `${monthLabel} budget, ${statusLabel}. Amounts hidden.`
     : `${monthLabel} budget. ${isOver ? `${short(spent - limit)} over` : `${short(limit - spent)} left`}. ` +
-      `${short(spent)} spent of ${short(limit)}. ${statusLabel}.`;
+      `${short(spent)} spent of ${short(limit)} in the overall budget. ${statusLabel}.` +
+      (unbudgetedSpent > 0
+        ? ` ${short(unbudgetedSpent)} spent without a category budget, included in income left and overall budget progress.`
+        : '');
 
   return (
     <PressableScale
@@ -183,10 +196,16 @@ export function BudgetProgressCard({
           replayKey={replayKey}
         />
 
+        {unbudgetedSpent > 0 && (
+          <View className="mt-4">
+            <UnbudgetedSpendingNote amount={unbudgetedSpent} />
+          </View>
+        )}
+
         <View className="flex-row items-center justify-between mt-4 pt-3 border-t border-border">
           <View className="flex-row items-center flex-1 pr-3 gap-2">
             <View
-              className={`w-[6px] h-[6px] rounded-full ${overBudgetNames.length > 0 ? 'bg-neg' : 'bg-pos'}`}
+              className={`w-[6px] h-[6px] rounded-full ${overBudgetNames.length > 0 ? 'bg-neg' : unbudgetedSpent > 0 ? 'bg-warn' : 'bg-pos'}`}
             />
             <Text className="text-[12.5px] font-geist text-text2 shrink" numberOfLines={1}>
               {footer}

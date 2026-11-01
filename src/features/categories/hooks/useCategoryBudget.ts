@@ -4,6 +4,7 @@ import { toast } from 'sonner-native';
 import { insertBudget, updateBudget } from '@/db/queries';
 import { createBudgetResolver, haptics } from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
+import { useToday } from '@/hooks';
 
 /**
  * This month's budget for one category, plus the editor that changes it.
@@ -14,6 +15,7 @@ import { useAppStore, useDataStore } from '@/stores';
  * full-screen card. Everything here writes and stays put.
  */
 export function useCategoryBudget(categoryId: string | undefined) {
+  const now = useToday();
   const authUser = useAppStore((s) => s.authUser);
   const currency = useAppStore((s) => s.user?.currency);
 
@@ -22,8 +24,8 @@ export function useCategoryBudget(categoryId: string | undefined) {
   const categories = useDataStore((s) => s.categories);
   const budgetsLoaded = useDataStore((s) => s.loaded.budgets);
 
-  const month = format(new Date(), 'yyyy-MM');
-  const monthLabel = format(new Date(), 'MMMM');
+  const month = format(now, 'yyyy-MM');
+  const monthLabel = format(now, 'MMMM');
 
   const category = useMemo(
     () => categories.find((c) => c.id === categoryId) ?? null,

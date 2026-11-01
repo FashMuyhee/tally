@@ -4,8 +4,8 @@ import { toast } from 'sonner-native';
 import { deleteCategory } from '@/db/queries';
 import type { Category } from '@/db/schema';
 import { haptics } from '@/lib';
-import { useAppStore } from '@/stores';
-import { useDataStore } from '@/stores/useDataStore';
+import { useAppStore, useDataStore } from '@/stores';
+import { useToday } from '@/hooks';
 import { useCategoryTxCounts } from './useCategoryTxCounts';
 
 /**
@@ -16,6 +16,7 @@ import { useCategoryTxCounts } from './useCategoryTxCounts';
  * categories and counted transactions over the network on every mutation.
  */
 export function useCategoryList() {
+  const month = format(useToday(), 'yyyy-MM');
   const authUser = useAppStore((s) => s.authUser);
 
   const categories = useDataStore((s) => s.categories);
@@ -32,9 +33,8 @@ export function useCategoryList() {
    * "No budget". This month's budget document wins over it.
    */
   const budgetByCategory = useMemo(() => {
-    const month = format(new Date(), 'yyyy-MM');
     return new Map(budgets.filter((b) => b.month === month).map((b) => [b.categoryId, b.amount]));
-  }, [budgets]);
+  }, [budgets, month]);
 
   const { expenseCategories, incomeCategories } = useMemo(
     () => ({

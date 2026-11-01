@@ -1,7 +1,8 @@
 import type { BudgetDoc, TransactionDoc } from '@/db/schema';
-import { transactionBudgetMonth } from './budget-month';
+import { transactionBudgetMonth, transactionsForBudgetMonth } from './budget-month';
 import { TransactionType } from './enums';
 import { previousMonthKey } from './recurrence';
+import { flowTotals } from './totals';
 
 /**
  * How far back a rollover chain is followed.
@@ -90,6 +91,33 @@ export function createBudgetResolver(budgets: BudgetDoc[], transactions: Transac
   }
 
   return { effective, spendFor };
+}
+
+export function budgetMonthSummary(
+  budgets: BudgetDoc[],
+  transactions: TransactionDoc[],
+  month: string,
+) {
+  const assigned = transactionsForBudgetMonth(transactions, month);
+  const monthBudgets = budgets.filter((b) => b.month === month);
+  const budgetedCategories = new Set(monthBudgets.map((b) => b.categoryId));
+  const resolver = createBudgetResolver(budgets, transactions);
+  const totalBudget = monthBudgets.reduce((sum, b) => sum + resolver.effective(b).total, 0);
+  const flow = flowTotals(assigned);
+  const earlyFlow = flowTotals(assigned.filter((t) => t.date.slice(0, 7) < month));
+  const unbudgetedSpent = flowTotals(
+    assigned.filter((t) => !budgetedCategories.has(t.categoryId)),
+  ).spent;
+
+  return {
+    flow,
+    earlyFlow,
+    resolver,
+    totalBudget,
+    unbudgetedSpent,
+    budgetRemaining: totalBudget - flow.spent,
+    budgetUsed: totalBudget > 0 ? flow.spent / totalBudget : 0,
+  };
 }
 
 /** Single-budget convenience wrapper. Prefer the resolver when looping. */

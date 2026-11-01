@@ -1,29 +1,16 @@
 import { useMemo } from 'react';
+import { format } from 'date-fns';
+import type { CustomDateRange } from '@/features/shared/hooks';
 import {
-  startOfWeek,
-  endOfWeek,
-  startOfMonth,
-  endOfMonth,
-  startOfYear,
-  endOfYear,
-  startOfDay,
-  endOfDay,
-  subWeeks,
-  subMonths,
-  format,
-  parseISO,
-  isWithinInterval,
-  differenceInCalendarDays,
-  eachDayOfInterval,
-  eachWeekOfInterval,
-  eachMonthOfInterval,
-} from 'date-fns';
-import type { CustomDateRange } from '@/features/shared/hooks/useTransactionFilter';
-import type { TransactionWithCategory } from '@/db/queries';
-import { TransactionType } from '@/lib';
-import { useAppStore } from '@/stores';
-import { useDataStore, useJoinedTransactions } from '@/stores/useDataStore';
-import { Period } from '../components';
+  expensesForInsights,
+  flowTotals,
+  insightsBarData,
+  insightsDateRange,
+  previousInsightsDateRange,
+} from '@/lib';
+import { useToday } from '@/hooks';
+import { useAppStore, useDataStore, useJoinedTransactions } from '@/stores';
+import type { Period } from '../components';
 import {
   PRIVACY_SPENT,
   PRIVACY_BAR_DATA,
@@ -75,6 +62,7 @@ function headingLabel(period: Period, range: { start: Date; end: Date }): string
 export interface InsightsData {
   symbol: string;
   spent: number;
+  earlySpent: number;
   lastPeriodSpent: number;
   barData: BarDatum[];
   catSegments: CatSegment[];
@@ -87,183 +75,6 @@ export interface InsightsData {
   /** Whether the account has any transaction at all, in any period. */
   hasAnyTransactions: boolean;
   loading: boolean;
-}
-
-function getDateRange(period: Period, customRange?: CustomDateRange): { start: Date; end: Date } {
-  const now = new Date();
-  switch (period) {
-    case 'Week':
-      return {
-        start: startOfWeek(now, { weekStartsOn: 1 }),
-        end: endOfWeek(now, { weekStartsOn: 1 }),
-      };
-    case 'Month':
-      return { start: startOfMonth(now), end: endOfMonth(now) };
-    case 'Year':
-      return { start: startOfYear(now), end: endOfYear(now) };
-    case 'Custom':
-      // Until a range is picked, fall back to the current month so the screen
-      // still shows something meaningful rather than an empty chart.
-      return customRange ?? { start: startOfMonth(now), end: endOfMonth(now) };
-  }
-}
-
-function getPrevDateRange(
-  period: Period,
-  customRange?: CustomDateRange,
-): { start: Date; end: Date } {
-  const now = new Date();
-  switch (period) {
-    case 'Week': {
-      const prev = subWeeks(now, 1);
-      return {
-        start: startOfWeek(prev, { weekStartsOn: 1 }),
-        end: endOfWeek(prev, { weekStartsOn: 1 }),
-      };
-    }
-    case 'Month': {
-      const prev = subMonths(now, 1);
-      return { start: startOfMonth(prev), end: endOfMonth(prev) };
-    }
-    case 'Year': {
-      const prev = new Date(now.getFullYear() - 1, 0, 1);
-      return { start: startOfYear(prev), end: endOfYear(prev) };
-    }
-    case 'Custom': {
-      if (!customRange) return { start: new Date(0), end: new Date(0) };
-      // The equally-sized window immediately preceding the selected range.
-      const span = customRange.end.getTime() - customRange.start.getTime();
-      const prevEnd = new Date(customRange.start.getTime() - 1);
-      return { start: new Date(prevEnd.getTime() - span), end: prevEnd };
-    }
-  }
-}
-
-function filterExpenses(txs: TransactionWithCategory[], start: Date, end: Date) {
-  return txs.filter((t) => {
-    if (t.type !== TransactionType.Expense) return false;
-    const d = parseISO(t.date);
-    return isWithinInterval(d, { start, end });
-  });
-}
-
-function buildBarData(
-  period: Period,
-  txs: TransactionWithCategory[],
-  range: { start: Date; end: Date },
-): BarDatum[] {
-  const now = new Date();
-
-  if (period === 'Week') {
-    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const todayStr = format(now, 'yyyy-MM-dd');
-    return days.map((label, i) => {
-      const day = new Date(weekStart);
-      day.setDate(weekStart.getDate() + i);
-      const dateStr = format(day, 'yyyy-MM-dd');
-      const value = txs
-        .filter((t) => t.type === TransactionType.Expense && t.date === dateStr)
-        .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-      return { label, value, ...(dateStr === todayStr && { active: true }) };
-    });
-  }
-
-  if (period === 'Month') {
-    const monthStart = startOfMonth(now);
-    const monthEnd = endOfMonth(now);
-    const weeks: { label: string; start: Date; end: Date }[] = [];
-    let cursor = new Date(monthStart);
-    let weekNum = 1;
-    while (cursor <= monthEnd) {
-      const rawEnd = endOfWeek(cursor, { weekStartsOn: 1 });
-      const weekEnd = rawEnd < monthEnd ? rawEnd : new Date(monthEnd);
-      weeks.push({ label: `W${weekNum}`, start: new Date(cursor), end: weekEnd });
-      cursor = new Date(weekEnd);
-      cursor.setDate(cursor.getDate() + 1);
-      weekNum++;
-    }
-    const currentWeekLabel = `W${weeks.findIndex((w) => isWithinInterval(now, { start: w.start, end: w.end })) + 1}`;
-    return weeks.map((w) => {
-      const value = txs
-        .filter((t) => {
-          if (t.type !== TransactionType.Expense) return false;
-          const d = parseISO(t.date);
-          return isWithinInterval(d, { start: w.start, end: w.end });
-        })
-        .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-      return { label: w.label, value, ...(w.label === currentWeekLabel && { active: true }) };
-    });
-  }
-
-  if (period === 'Year') {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    const year = now.getFullYear();
-    const currentMonth = now.getMonth();
-    return months.map((label, i) => {
-      const monthStr = `${year}-${String(i + 1).padStart(2, '0')}`;
-      const value = txs
-        .filter((t) => t.type === TransactionType.Expense && t.date.startsWith(monthStr))
-        .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-      return { label, value, ...(i === currentMonth && { active: true }) };
-    });
-  }
-
-  return buildCustomBarData(txs, range.start, range.end);
-}
-
-/**
- * Buckets a custom range into readable bars: days for a short window, weeks for
- * up to a quarter, months beyond that — so a two-year range does not render
- * hundreds of unreadable bars.
- */
-function buildCustomBarData(txs: TransactionWithCategory[], start: Date, end: Date): BarDatum[] {
-  const sumBetween = (from: Date, to: Date) =>
-    txs
-      .filter((t) => {
-        if (t.type !== TransactionType.Expense) return false;
-        return isWithinInterval(parseISO(t.date), { start: from, end: to });
-      })
-      .reduce((sum, t) => sum + (t.amount ?? 0), 0);
-
-  const spanDays = differenceInCalendarDays(end, start) + 1;
-
-  if (spanDays <= 14) {
-    return eachDayOfInterval({ start, end }).map((day) => ({
-      label: format(day, 'd MMM'),
-      value: sumBetween(startOfDay(day), endOfDay(day)),
-    }));
-  }
-
-  if (spanDays <= 92) {
-    return eachWeekOfInterval({ start, end }, { weekStartsOn: 1 }).map((weekStart) => {
-      // Clamp partial buckets to the selected range's edges.
-      const from = weekStart < start ? start : weekStart;
-      const rawEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
-      const to = rawEnd > end ? end : rawEnd;
-      return { label: format(from, 'd MMM'), value: sumBetween(from, to) };
-    });
-  }
-
-  return eachMonthOfInterval({ start, end }).map((monthStart) => {
-    const from = monthStart < start ? start : monthStart;
-    const rawEnd = endOfMonth(monthStart);
-    const to = rawEnd > end ? end : rawEnd;
-    return { label: format(monthStart, 'MMM'), value: sumBetween(from, to) };
-  });
 }
 
 function generateInsight(
@@ -298,26 +109,29 @@ function generateInsight(
 }
 
 export function useInsightsData(period: Period, customRange?: CustomDateRange): InsightsData {
+  const now = useToday();
   const user = useAppStore((s) => s.user);
   const privacyMode = useAppStore((s) => s.privacyMode);
 
   const transactions = useJoinedTransactions();
   const txsLoaded = useDataStore((s) => s.loaded.transactions);
+  const categoriesLoaded = useDataStore((s) => s.loaded.categories);
 
-  // Memoised because buildBarData walks the whole transaction list once per bar
+  // Memoised because insightsBarData walks the whole transaction list once per bar
   // (twelve times for the Year period) and the insights tab stays mounted.
   const derived = useMemo(() => {
-    const range = getDateRange(period, customRange);
-    const { start, end } = range;
-    const { start: prevStart, end: prevEnd } = getPrevDateRange(period, customRange);
+    const range = insightsDateRange(period, customRange, now);
+    const { start: prevStart, end: prevEnd } = previousInsightsDateRange(period, customRange, now);
 
-    const periodExpenses = filterExpenses(transactions, start, end);
-    const spent = periodExpenses.reduce((sum, t) => sum + (t.amount ?? 0), 0);
+    const periodExpenses = expensesForInsights(transactions, period, range);
+    const spent = flowTotals(periodExpenses).spent;
+    const earlySpent = flowTotals(
+      periodExpenses.filter((t) => t.date.slice(0, 7) < format(range.start, 'yyyy-MM')),
+    ).spent;
 
-    const lastPeriodSpent = filterExpenses(transactions, prevStart, prevEnd).reduce(
-      (sum, t) => sum + (t.amount ?? 0),
-      0,
-    );
+    const lastPeriodSpent = flowTotals(
+      expensesForInsights(transactions, period, { start: prevStart, end: prevEnd }),
+    ).spent;
 
     const catMap = new Map<string, CatSegment>();
     periodExpenses.forEach((t) => {
@@ -358,14 +172,15 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
 
     return {
       spent,
+      earlySpent,
       lastPeriodSpent,
       catSegments,
       tagSegments,
-      barData: buildBarData(period, transactions, range),
+      barData: insightsBarData(period, transactions, range, now),
       insightText: generateInsight(period, spent, lastPeriodSpent, catSegments),
       periodLabel: headingLabel(period, range),
     };
-  }, [transactions, period, customRange]);
+  }, [transactions, period, customRange, now]);
 
   const symbol = user?.currencySymbol ?? '₦';
 
@@ -373,6 +188,7 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
     return {
       symbol,
       spent: PRIVACY_SPENT,
+      earlySpent: 0,
       lastPeriodSpent: 285000,
       barData: PRIVACY_BAR_DATA as any,
       catSegments: PRIVACY_CAT_SEGMENTS,
@@ -394,6 +210,6 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
     ...derived,
     prevPeriodLabel: PREV_PERIOD_LABEL[period],
     hasAnyTransactions: transactions.length > 0,
-    loading: !txsLoaded,
+    loading: !txsLoaded || !categoriesLoaded,
   };
 }

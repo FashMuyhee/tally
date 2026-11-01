@@ -1,4 +1,11 @@
 export * from './budget-month';
+export {
+  expensesForInsights,
+  insightsBarData,
+  insightsDateRange,
+  previousInsightsDateRange,
+} from './insights';
+export type { InsightsPeriod, InsightsDateRange, InsightsBarDatum } from './insights';
 export * from './enums';
 export * from './format';
 export * from './tokens';
@@ -50,6 +57,7 @@ export {
 } from './recurrence';
 export {
   createBudgetResolver,
+  budgetMonthSummary,
   effectiveBudget,
   budgetAlertFor,
   projectBudgetSpend,

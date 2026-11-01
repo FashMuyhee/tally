@@ -5,11 +5,14 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Card, Money } from '@/components/ui';
 import { BarChart } from '@/components/charts';
 import { useAppStore } from '@/stores';
+import { TABULAR } from '@/lib';
 
 type BarDatum = { label: string; value: number; active?: boolean };
 
 type Props = {
   spent: number;
+  earlySpent: number;
+  budgetBased: boolean;
   lastPeriodSpent: number;
   symbol: string;
   data: BarDatum[];
@@ -23,6 +26,8 @@ const MASK = '••••••';
 
 export function SpendChartCard({
   spent,
+  earlySpent,
+  budgetBased,
   lastPeriodSpent,
   symbol,
   data,
@@ -42,9 +47,9 @@ export function SpendChartCard({
         <Text className="text-[11px] font-geist-semibold tracking-[0.8px] text-text3 uppercase mb-[6px]">
           Spent {periodLabel}
         </Text>
-        <View className="flex-row items-center gap-[10px] mb-1">
-          <Text className="text-[36px] font-geist-mono-bold text-text tracking-[-2px]">
-            {hideBalances ? MASK : <Money value={spent} symbol={symbol} short />}
+        <View className="flex-row flex-wrap items-center gap-[10px] mb-1">
+          <Text className="text-[36px] font-geist-bold text-text tracking-[-1.5px]" style={TABULAR}>
+            {hideBalances ? MASK : <Money value={spent} symbol={symbol} />}
           </Text>
           {!hideBalances && pctChange !== null && (
             <View
@@ -69,6 +74,16 @@ export function SpendChartCard({
             {prevPeriodLabel}
           </Text>
         )}
+        <Text className="text-[12px] font-geist text-text3 leading-[18px] mt-2" style={TABULAR}>
+          {budgetBased ? 'By budget month.' : 'By transaction date.'}
+          {budgetBased && earlySpent > 0 && (
+            <>
+              {' Includes '}
+              {hideBalances ? MASK : <Money value={earlySpent} symbol={symbol} />}
+              {' spent before this period began.'}
+            </>
+          )}
+        </Text>
         {/* BarChart reserves its own space for the tooltip bubble, so no margin here. */}
         <BarChart data={data} height={100} symbol={symbol} />
       </Card>

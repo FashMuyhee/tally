@@ -10,6 +10,7 @@ import {
   BudgetRowList,
   BudgetSummaryCard,
   BudgetsSkeleton,
+  UnbudgetedSpendingNote,
 } from '@/features/budget/components';
 import { useBudgetList } from '@/features/budget/hooks';
 import { haptics } from '@/lib';
@@ -26,13 +27,13 @@ export default function BudgetList() {
     assignedSpent,
     earlyIncome,
     earlySpent,
+    unbudgetedSpent,
   } = useBudgetList();
   const todayMonth = format(new Date(), 'yyyy-MM');
   const monthDate = parseISO(`${currentMonth}-01`);
   const monthLabel = format(monthDate, 'MMMM');
   const future = currentMonth > todayMonth;
   const past = currentMonth < todayMonth;
-  const unbudgeted = Math.max(0, assignedSpent - totalSpent);
   function addBudget() {
     haptics.tap();
     router.push(`/budget/add?month=${currentMonth}` as never);
@@ -90,6 +91,11 @@ export default function BudgetList() {
                 totalSpent={totalSpent}
               />
             )}
+            {unbudgetedSpent > 0 && (
+              <View className="mb-5">
+                <UnbudgetedSpendingNote amount={unbudgetedSpent} />
+              </View>
+            )}
             <View className="flex-row items-center justify-between mb-3 px-1">
               <Text className="text-[11px] font-geist-semibold uppercase tracking-[0.8px] text-text3">
                 Your categories
@@ -102,12 +108,6 @@ export default function BudgetList() {
               <BudgetEmptyState monthLabel={format(monthDate, 'MMMM yyyy')} month={currentMonth} />
             ) : (
               <BudgetRowList key={`categories-${currentMonth}`} budgets={budgetsWithSpend} />
-            )}
-            {unbudgeted > 0 && (
-              <Text className="text-[12px] font-geist text-text3 leading-[18px] mt-3 px-1">
-                Some spending is in categories without a budget. It is included in the money above,
-                but not in category-budget progress.
-              </Text>
             )}
             <Text className="text-[12px] font-geist text-text3 leading-[18px] mt-5 px-1">
               {future

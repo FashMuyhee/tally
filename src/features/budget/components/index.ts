@@ -13,3 +13,4 @@ export { BudgetSwitchRow } from './BudgetSwitchRow';
 export { BudgetsSkeleton } from './BudgetsSkeleton';
 export { BudgetDetailSkeleton } from './BudgetDetailSkeleton';
 export { BudgetMoneyCard } from './BudgetMoneyCard';
+export { UnbudgetedSpendingNote } from './UnbudgetedSpendingNote';
