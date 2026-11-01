@@ -15,6 +15,8 @@ import {
   type EntryMode,
   formatDisplayAmount,
   haptics,
+  isAssignableBudgetMonth,
+  nextBudgetMonth,
   itemsTotal,
   isBudgetMonth,
   suggestMerchants,
@@ -55,7 +57,9 @@ export function useAddTransaction() {
   const [recurringPeriod, setRecurringPeriod] = useState<RecurringPeriod>(RecurringPeriod.Monthly);
   const [date, setDate] = useState(new Date());
   const [budgetMonth, setBudgetMonth] = useState<string | null>(() =>
-    isBudgetMonth(monthParam) ? monthParam : null,
+    isBudgetMonth(monthParam) && isAssignableBudgetMonth(format(new Date(), DATE_KEY), monthParam)
+      ? monthParam
+      : null,
   );
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -101,7 +105,11 @@ export function useAddTransaction() {
     setRecurring(false);
     setRecurringPeriod(RecurringPeriod.Monthly);
     setDate(new Date());
-    setBudgetMonth(isBudgetMonth(monthParam) ? monthParam : null);
+    setBudgetMonth(
+      isBudgetMonth(monthParam) && isAssignableBudgetMonth(format(new Date(), DATE_KEY), monthParam)
+        ? monthParam
+        : null,
+    );
     receipts.reset();
     itemList.reset();
   }
@@ -180,6 +188,11 @@ export function useAddTransaction() {
     // transaction entered just after midnight local time was filed under the
     // previous day — and with it, sometimes the previous month's budget.
     const dateKey = format(date, DATE_KEY);
+    if (!isAssignableBudgetMonth(dateKey, budgetMonth)) {
+      haptics.error();
+      toast.error('Choose the transaction month or the following month');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -247,6 +260,12 @@ export function useAddTransaction() {
     }
   }
 
+  function handleDateChange(nextDate: Date) {
+    const wasNext = budgetMonth === nextBudgetMonth(format(date, DATE_KEY));
+    setDate(nextDate);
+    setBudgetMonth(wasNext ? nextBudgetMonth(format(nextDate, DATE_KEY)) : null);
+  }
+
   return {
     scrollRef,
     transactionType,
@@ -276,7 +295,7 @@ export function useAddTransaction() {
     recurringPeriod,
     setRecurringPeriod,
     date,
-    setDate,
+    setDate: handleDateChange,
     budgetMonth,
     setBudgetMonth,
     receipts,

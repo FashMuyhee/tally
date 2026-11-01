@@ -4,6 +4,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button, ModalHeader, StyledSafeAreaView } from '@/components';
 import {
   AmountDisplay,
+  BudgetMonthPicker,
   CategoryGrid,
   EntryModeToggle,
   ItemListEditor,
@@ -104,6 +105,8 @@ export default function EditTransaction() {
           />
         )}
 
+        <BudgetMonthPicker date={date} value={budgetMonth} onChange={setBudgetMonth} />
+
         <CategoryGrid
           categories={typeCategories}
           selectedId={selectedCat}
@@ -129,7 +132,6 @@ export default function EditTransaction() {
           date={date}
           onDateChange={setDate}
           budgetMonth={budgetMonth}
-          onBudgetMonthChange={setBudgetMonth}
           recurring={recurring}
           onRecurringChange={setRecurring}
           recurringPeriod={recurringPeriod}

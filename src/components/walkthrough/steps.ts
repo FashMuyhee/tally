@@ -16,7 +16,7 @@ export const WALKTHROUGH_STEPS: WalkthroughStep[] = [
     targetId: 'balance-card',
     title: 'Your Month at a Glance',
     description:
-      'What came in, less what went out. Swipe the card to see money in and money out on their own.',
+      'Income and spending assigned to this month, even when recorded earlier. Swipe to see money in, money out, and what is left.',
     emoji: '💰',
     spotlight: { top: 0.08, left: 0.025, width: 0.95, height: 0.2, radius: 20 },
     tooltipPosition: 'bottom',

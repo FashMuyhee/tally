@@ -1,5 +1,5 @@
 import { deleteDoc, doc, setDoc, updateDoc } from '@react-native-firebase/firestore';
-import { isBudgetMonth } from '@/lib/budget-month';
+import { assertBudgetMonthAssignment } from '@/lib/budget-month';
 import { createBatch, transactionsRef } from '../client';
 import type { LineItem, ReceiptImage, TransactionDoc, TransactionWithCategory } from '../schema';
 
@@ -31,8 +31,7 @@ export async function insertTransaction(
     items?: LineItem[];
   },
 ) {
-  if (data.budgetMonth != null && !isBudgetMonth(data.budgetMonth))
-    throw new Error('Invalid budget month');
+  assertBudgetMonthAssignment(data.date, data.budgetMonth);
   const record: TransactionDoc = {
     id: data.id,
     type: data.type,
@@ -79,8 +78,10 @@ export async function updateTransaction(
     items?: LineItem[];
   },
 ) {
-  if (data.budgetMonth != null && !isBudgetMonth(data.budgetMonth))
-    throw new Error('Invalid budget month');
+  if (data.date !== undefined && data.budgetMonth === undefined) {
+    throw new Error('Include the budget month when changing the transaction date.');
+  }
+  assertBudgetMonthAssignment(data.date, data.budgetMonth);
   await updateDoc(doc(transactionsRef(uid), id), data);
 }
 

@@ -17,6 +17,8 @@ import {
   diffReceipts,
   formatDisplayAmount,
   haptics,
+  isAssignableBudgetMonth,
+  nextBudgetMonth,
   isRecurringPeriod,
   RecurringPeriod,
   suggestMerchants,
@@ -207,6 +209,11 @@ export function useEditTransaction() {
     // transaction entered just after midnight local time was filed under the
     // previous day — and with it, sometimes the previous month's budget.
     const dateKey = format(date, DATE_KEY);
+    if (!isAssignableBudgetMonth(dateKey, budgetMonth)) {
+      haptics.error();
+      toast.error('Choose the transaction month or the following month');
+      return;
+    }
 
     // Turning the toggle off has to clear the schedule too, or `RecurrenceSync`
     // keeps a due date for a series that no longer exists. Turning it on, or
@@ -279,6 +286,12 @@ export function useEditTransaction() {
     }
   }
 
+  function handleDateChange(nextDate: Date) {
+    const wasNext = budgetMonth === nextBudgetMonth(format(date, DATE_KEY));
+    setDate(nextDate);
+    setBudgetMonth(wasNext ? nextBudgetMonth(format(nextDate, DATE_KEY)) : null);
+  }
+
   return {
     tx,
     typeCategories,
@@ -308,7 +321,7 @@ export function useEditTransaction() {
     recurringPeriod,
     setRecurringPeriod,
     date,
-    setDate,
+    setDate: handleDateChange,
     budgetMonth,
     setBudgetMonth,
     receipts,

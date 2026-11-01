@@ -36,6 +36,7 @@ interface Props {
   spent: number;
   incomeCount: number;
   expenseCount: number;
+  currentDatedSpent: number;
   dayOfMonth: number;
   lastMonth: MonthToDate | null;
   lastMonthLabel: string;
@@ -57,6 +58,7 @@ export function BalanceCarousel({
   spent,
   incomeCount,
   expenseCount,
+  currentDatedSpent,
   dayOfMonth,
   lastMonth,
   lastMonthLabel,
@@ -86,6 +88,7 @@ export function BalanceCarousel({
         spent,
         incomeCount,
         expenseCount,
+        currentDatedSpent,
         dayOfMonth,
         lastMonth,
         lastMonthLabel,
@@ -98,6 +101,7 @@ export function BalanceCarousel({
       spent,
       incomeCount,
       expenseCount,
+      currentDatedSpent,
       dayOfMonth,
       lastMonth,
       lastMonthLabel,
@@ -285,6 +289,7 @@ interface PageInput {
   spent: number;
   incomeCount: number;
   expenseCount: number;
+  currentDatedSpent: number;
   dayOfMonth: number;
   lastMonth: MonthToDate | null;
   lastMonthLabel: string;
@@ -298,6 +303,7 @@ function buildPages({
   spent,
   incomeCount,
   expenseCount,
+  currentDatedSpent,
   dayOfMonth,
   lastMonth,
   lastMonthLabel,
@@ -329,7 +335,11 @@ function buildPages({
             icon: TrendingUp,
             text: `You kept ${Math.round((net / income) * 100)}% of what came in`,
           }
-        : { tone: 'muted', icon: Minus, text: 'Nothing in or out yet' };
+        : {
+            tone: 'muted',
+            icon: Minus,
+            text: income > 0 ? 'Assigned income fully spent' : 'Nothing assigned yet',
+          };
 
   let inChip: BalancePage['chip'];
   if (income === 0) {
@@ -354,7 +364,7 @@ function buildPages({
           };
   }
 
-  const dailyAverage = dayOfMonth > 0 ? spent / dayOfMonth : 0;
+  const dailyAverage = dayOfMonth > 0 ? currentDatedSpent / dayOfMonth : 0;
   let outChip: BalancePage['chip'];
   if (!lastMonth || lastMonth.spent === 0 || spent === 0) {
     // The daily average is already in the footer; without a month to compare
@@ -380,7 +390,7 @@ function buildPages({
   return [
     {
       key: 'net',
-      label: 'Net this month',
+      label: 'Money left this month',
       amount: net,
       showPlus: true,
       chip: netChip,

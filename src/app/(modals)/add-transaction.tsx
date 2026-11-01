@@ -6,6 +6,7 @@ import { formatDisplayAmount, formatMoney, TransactionType } from '@/lib';
 import { useAppStore } from '@/stores';
 import {
   AmountDisplay,
+  BudgetMonthPicker,
   CategoryGrid,
   EntryModeToggle,
   ItemListEditor,
@@ -126,6 +127,8 @@ export default function AddTransaction() {
           />
         )}
 
+        <BudgetMonthPicker date={date} value={budgetMonth} onChange={setBudgetMonth} />
+
         <CategoryGrid
           categories={typeCategories}
           selectedId={selectedCat}
@@ -151,7 +154,6 @@ export default function AddTransaction() {
           date={date}
           onDateChange={setDate}
           budgetMonth={budgetMonth}
-          onBudgetMonthChange={setBudgetMonth}
           recurring={recurring}
           onRecurringChange={setRecurring}
           recurringPeriod={recurringPeriod}

@@ -17,3 +17,4 @@ export { TagField } from './TagField';
 export { EntryModeToggle } from './EntryModeToggle';
 export { ItemListEditor } from './ItemListEditor';
 export { ItemBreakdown } from './ItemBreakdown';
+export { BudgetMonthPicker } from './BudgetMonthPicker';

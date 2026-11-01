@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Image, RefreshControl } from 'react-native';
+import { View, Text, Pressable, Image, RefreshControl } from 'react-native';
+import { router } from 'expo-router';
+import { format, addMonths } from 'date-fns';
 import { Screen, useTabBarInset } from '@/components/layout';
 import { PageHeader } from '@/components/ui';
 import {
@@ -25,6 +27,8 @@ export default function Dashboard() {
     currency,
     totalIncome,
     totalSpent,
+    earlyCount,
+    currentDatedSpent,
     budgetSpent,
     incomeCount,
     expenseCount,
@@ -105,12 +109,39 @@ export default function Dashboard() {
                 plan. Grouped tighter than the sections below so they read as
                 one answer to "how am I doing?". */}
             <View className="gap-3">
+              <View className="mb-1">
+                <View className="flex-row items-center justify-between gap-3">
+                  <Text className="text-[14px] font-geist-semibold text-text">
+                    {monthLabel} overview
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      haptics.tap();
+                      router.push(
+                        `/budget?month=${format(addMonths(new Date(), 1), 'yyyy-MM')}` as never,
+                      );
+                    }}
+                    className="min-h-11 justify-center px-2 rounded-xl active:bg-surface2"
+                  >
+                    <Text className="text-[13px] font-geist-semibold text-accent">
+                      Plan {format(addMonths(new Date(), 1), 'MMMM')} →
+                    </Text>
+                  </Pressable>
+                </View>
+                <Text className="text-[12px] font-geist text-text3 leading-[18px]">
+                  {earlyCount > 0
+                    ? `Includes ${earlyCount} ${earlyCount === 1 ? 'transaction' : 'transactions'} recorded before ${monthLabel}.`
+                    : `Income and spending assigned to ${monthLabel}.`}
+                </Text>
+              </View>
               <WalkthroughTarget id="balance-card">
                 <BalanceCarousel
                   income={totalIncome}
                   spent={totalSpent}
                   incomeCount={incomeCount}
                   expenseCount={expenseCount}
+                  currentDatedSpent={currentDatedSpent}
                   dayOfMonth={dayOfMonth}
                   lastMonth={lastMonthToDate}
                   lastMonthLabel={lastMonthLabel}

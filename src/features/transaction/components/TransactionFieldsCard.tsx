@@ -6,8 +6,8 @@ import {
 } from 'lucide-nativewind';
 import React, { useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { addMonths, format, parseISO } from 'date-fns';
-import { AppSwitch, MonthSelector } from '@/components/ui';
+import { format } from 'date-fns';
+import { AppSwitch } from '@/components/ui';
 import { TransactionDateTimePicker } from './TransactionDateTimePicker';
 import { RecurringPeriodPicker } from './RecurringPeriodPicker';
 import { TagField } from './TagField';
@@ -26,7 +26,6 @@ type Props = {
   suggestTags: (query: string) => string[];
   date: Date;
   budgetMonth: string | null;
-  onBudgetMonthChange: (month: string | null) => void;
   onDateChange: (d: Date) => void;
   recurring: boolean;
   onRecurringChange: (v: boolean) => void;
@@ -57,7 +56,6 @@ export function TransactionFieldsCard({
   date,
   onDateChange,
   budgetMonth,
-  onBudgetMonthChange,
   recurring,
   onRecurringChange,
   recurringPeriod,
@@ -149,36 +147,6 @@ export function TransactionFieldsCard({
       )}
 
       <TransactionDateTimePicker date={date} onDateChange={onDateChange} />
-      <View className="px-[14px] pt-3 border-b border-border">
-        <Text className="text-[13px] font-geist-semibold text-text">Budget month</Text>
-        <Text className="text-[12px] font-geist text-text3 mt-1 mb-2">
-          Choose which month this income or expense belongs to. The actual date stays the same.
-        </Text>
-        <View className="flex-row gap-2 mb-2">
-          {[
-            { label: 'Transaction month', value: null },
-            {
-              label: 'Next month',
-              value: format(addMonths(parseISO(`${format(date, 'yyyy-MM')}-01`), 1), 'yyyy-MM'),
-            },
-          ].map((option) => (
-            <Pressable
-              key={option.label}
-              accessibilityRole="button"
-              accessibilityState={{ selected: budgetMonth === option.value }}
-              onPress={() => onBudgetMonthChange(option.value)}
-              className={`px-3 py-2 rounded-full ${budgetMonth === option.value ? 'bg-accentSoft' : 'bg-surface2'}`}
-            >
-              <Text className="text-[12px] font-geist-medium text-text2">{option.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <MonthSelector
-          value={budgetMonth ?? format(date, 'yyyy-MM')}
-          onChange={onBudgetMonthChange}
-        />
-      </View>
-
       <View className="flex-row items-center p-[14px] gap-[10px]">
         <RepeatIcon size={16} className="text-text3" strokeWidth={2} />
         <View className="flex-1">

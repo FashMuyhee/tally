@@ -4,7 +4,8 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { Card, ModalHeader, Money, SectionHeader, TransactionRow } from '@/components/ui';
-import { haptics } from '@/lib';
+import { format } from 'date-fns';
+import { haptics, isAssignableBudgetMonth } from '@/lib';
 import {
   BudgetHero,
   BudgetRing,
@@ -132,7 +133,9 @@ export default function BudgetDetail() {
           )}
         </View>
       </ScrollView>
-      <AddTrxnFab color={color} category={budget.categoryId || ''} budgetMonth={budget.month} />
+      {isAssignableBudgetMonth(format(new Date(), 'yyyy-MM-dd'), budget.month) && (
+        <AddTrxnFab color={color} category={budget.categoryId || ''} budgetMonth={budget.month} />
+      )}
     </Screen>
   );
 }

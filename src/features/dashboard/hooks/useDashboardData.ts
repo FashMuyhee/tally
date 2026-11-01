@@ -1,5 +1,11 @@
-import { useMemo } from 'react';
-import { createBudgetResolver, TransactionType } from '@/lib';
+import { useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
+import {
+  createBudgetResolver,
+  transactionsForBudgetMonth,
+  flowTotals,
+  TransactionType,
+} from '@/lib';
 import {
   PRIVACY_BALANCE,
   PRIVACY_INCOME,
@@ -59,9 +65,21 @@ export function useDashboardData() {
   const txsLoaded = useDataStore((s) => s.loaded.transactions);
   const transactions = useJoinedTransactions();
 
-  // Date-only, so cheap enough to sit outside the memo — and both the real and
-  // the privacy branch need them.
-  const now = new Date();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const timer = setTimeout(
+      () => setNow(new Date()),
+      Math.max(0, midnight.getTime() - Date.now()) + 100,
+    );
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setNow(new Date());
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, [now]);
   const currentMonth = format(now, 'yyyy-MM');
   const previousMonth = format(subMonths(now, 1), 'yyyy-MM');
   const daysInMonth = getDaysInMonth(now);
@@ -78,46 +96,43 @@ export function useDashboardData() {
   const derived = useMemo(() => {
     const currentMonthBudgets = allBudgets.filter((b) => b.month === currentMonth);
 
-    let totalIncome = 0;
-    let totalSpent = 0;
-    let saved = 0;
-    let incomeCount = 0;
-    let expenseCount = 0;
-    let lastIncome = 0;
-    let lastSpent = 0;
-    let hasLastMonth = false;
+    const assigned = transactionsForBudgetMonth(transactions, currentMonth);
+    const previousAssigned = transactionsForBudgetMonth(transactions, previousMonth);
+    const {
+      received: totalIncome,
+      spent: totalSpent,
+      incomeCount,
+      expenseCount,
+    } = flowTotals(assigned);
+    const earlyCount = assigned.filter((t) => t.date.slice(0, 7) < currentMonth).length;
+    const currentDatedSpent = flowTotals(
+      assigned.filter((t) => t.date.startsWith(currentMonth)),
+    ).spent;
+    const saved = assigned
+      .filter((t) => t.categoryId === SAVINGS_CATEGORY_ID)
+      .reduce((sum, t) => sum + t.amount, 0);
+    const previousDate = new Date(`${previousMonth}-01T12:00:00`);
+    const cutoff = format(
+      new Date(
+        previousDate.getFullYear(),
+        previousDate.getMonth(),
+        Math.min(dayOfMonth, getDaysInMonth(previousDate)),
+      ),
+      'yyyy-MM-dd',
+    );
+    const previousFlow = flowTotals(previousAssigned.filter((t) => t.date <= cutoff));
     const byCategory = new Map<string | null, CategorySpend>();
-
-    for (const t of transactions) {
-      const amount = t.amount ?? 0;
-
-      if (t.date.startsWith(currentMonth)) {
-        if (t.type === TransactionType.Income) {
-          totalIncome += amount;
-          incomeCount++;
-        } else if (t.type === TransactionType.Expense) {
-          totalSpent += amount;
-          expenseCount++;
-          const key = t.categoryId ?? null;
-          const entry = byCategory.get(key);
-          if (entry) entry.amount += amount;
-          else
-            byCategory.set(key, {
-              id: key,
-              name: t.categoryName ?? 'Uncategorised',
-              color: t.categoryColor ?? '#B0B0B0',
-              amount,
-            });
-        }
-        if (t.categoryId === SAVINGS_CATEGORY_ID) saved += amount;
-      } else if (t.date.startsWith(previousMonth)) {
-        hasLastMonth = true;
-        // Compared like for like: last month only up to today's date, or the
-        // 3rd of this month would be measured against all of last month.
-        if (Number(t.date.slice(8, 10)) > dayOfMonth) continue;
-        if (t.type === TransactionType.Income) lastIncome += amount;
-        else if (t.type === TransactionType.Expense) lastSpent += amount;
-      }
+    for (const t of assigned) {
+      if (t.type !== TransactionType.Expense) continue;
+      const entry = byCategory.get(t.categoryId);
+      if (entry) entry.amount += t.amount;
+      else
+        byCategory.set(t.categoryId, {
+          id: t.categoryId,
+          name: t.categoryName ?? 'Uncategorised',
+          color: t.categoryColor ?? '#B0B0B0',
+          amount: t.amount,
+        });
     }
 
     // Rollover counts toward what the month is allowed to spend, so the header
@@ -138,6 +153,8 @@ export function useDashboardData() {
     }
 
     return {
+      earlyCount,
+      currentDatedSpent,
       totalBalance: totalIncome - totalSpent,
       totalIncome,
       totalSpent,
@@ -151,9 +168,10 @@ export function useDashboardData() {
       budgetCount: currentMonthBudgets.length,
       overBudgetNames,
       topCategories: [...byCategory.values()].sort((a, b) => b.amount - a.amount),
-      lastMonthToDate: hasLastMonth
-        ? ({ income: lastIncome, spent: lastSpent } as MonthToDate)
-        : null,
+      lastMonthToDate:
+        previousAssigned.length > 0
+          ? ({ income: previousFlow.received, spent: previousFlow.spent } as MonthToDate)
+          : null,
       recentTxs: transactions.slice(0, RECENT_LIMIT),
       transactionCount: transactions.length,
       budgets: currentMonthBudgets,
@@ -182,6 +200,8 @@ export function useDashboardData() {
       avatarSeed: user?.avatarSeed,
       symbol,
       currency,
+      earlyCount: 0,
+      currentDatedSpent: PRIVACY_SPENT,
       totalBalance: PRIVACY_BALANCE,
       totalIncome: PRIVACY_INCOME,
       totalSpent: PRIVACY_SPENT,
@@ -222,7 +242,10 @@ export function useDashboardData() {
     symbol,
     currency,
     ...calendar,
-    safeToSpend: safeToSpendPerDay(derived.budgetRemaining, daysLeft),
+    safeToSpend: safeToSpendPerDay(
+      Math.min(derived.budgetRemaining, derived.totalBalance),
+      daysLeft,
+    ),
     ...derived,
   };
 }

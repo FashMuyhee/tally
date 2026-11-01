@@ -286,7 +286,8 @@ Top to bottom: `BalanceCarousel` and `BudgetProgressCard` as one tight group,
 then Coming Up, `TransactionList`, and `TopCategoriesCard`.
 
 - **The carousel is "Net this month", not a balance.** The app has never known
-  a bank balance; the figure is this month's income minus spending. Pages: Net
+  a bank balance; the figure is income minus spending **assigned to this budget month**,
+  including transactions recorded earlier and excluding those set aside for next month. Pages: Net
   (with an income/spend split bar), Money in, Money out — each compares against
   the same day last month, clamped to that month's length.
 - The card inverts against the app (`bg-text`), so everything on it takes the
@@ -528,3 +529,9 @@ npx expo run:android    # Native Android build
 ```
 
 > **Note:** New Architecture is mandatory in SDK 55. Use a dev build (not Expo Go) for full feature support.
+
+### Budget-month assignment
+
+- Dashboard overview, income, spending and category breakdowns follow `transactionBudgetMonth()`. Activity retains actual dates.
+- New and edited transactions can only use their actual calendar month or the immediately following month. Guard deep links, date changes and writes as well as UI controls.
+- The two-choice budget-month picker is visible above the transaction category grid. Older out-of-range assignments remain readable, but must be corrected explicitly before editing/saving.

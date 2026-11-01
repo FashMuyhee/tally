@@ -1,8 +1,14 @@
+import { useLocalSearchParams } from 'expo-router';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { useDataStore, useJoinedBudgets, useJoinedTransactions } from '@/stores';
 import type { BudgetWithCategory } from '@/db/queries';
-import { createBudgetResolver, transactionBudgetMonth, TransactionType } from '@/lib';
+import {
+  isBudgetMonth,
+  createBudgetResolver,
+  transactionBudgetMonth,
+  TransactionType,
+} from '@/lib';
 
 /** Shape of a budget enriched with live spending data. */
 export type BudgetWithSpend = BudgetWithCategory & {
@@ -24,7 +30,10 @@ export function useBudgetList() {
   const transactionsLoaded = useDataStore((s) => s.loaded.transactions);
   const categoriesLoaded = useDataStore((s) => s.loaded.categories);
 
-  const [currentMonth, setCurrentMonth] = useState(() => format(new Date(), 'yyyy-MM'));
+  const { month } = useLocalSearchParams<{ month?: string }>();
+  const [currentMonth, setCurrentMonth] = useState(() =>
+    isBudgetMonth(month) ? month : format(new Date(), 'yyyy-MM'),
+  );
 
   const budgets = useMemo(() => {
     return allBudgets.filter((b) => b.month === currentMonth);

@@ -39,9 +39,15 @@ function load(relative) {
   );
   return module.exports;
 }
-const { transactionBudgetMonth, occurrenceBudgetMonth, isBudgetMonth } = load(
-  'src/lib/budget-month/index.ts',
-);
+const {
+  transactionBudgetMonth,
+  occurrenceBudgetMonth,
+  isBudgetMonth,
+  isAssignableBudgetMonth,
+  assertBudgetMonthAssignment,
+  nextBudgetMonth,
+  transactionsForBudgetMonth,
+} = load('src/lib/budget-month/index.ts');
 const { createBudgetResolver, budgetAlertFor, projectBudgetSpend } = load('src/lib/budgets.ts');
 const { forecastUpcoming, forecastBudgetExpenses } = load('src/lib/forecast.ts');
 const { materialiseRecurringTransactions } = load('src/lib/materialise.ts');
@@ -177,7 +183,7 @@ test('a materialised occurrence is not counted a second time as upcoming', () =>
   assert.equal(result.committed, 0);
 });
 
-test('budget forecasts include later payments assigned to an earlier budget month', () => {
+test('legacy invalid offsets do not propagate into new recurring transactions', () => {
   const template = tx('bill', 50, {
     date: '2026-09-26',
     budgetMonth: '2026-08',
@@ -187,6 +193,47 @@ test('budget forecasts include later payments assigned to an earlier budget mont
   });
   const result = forecastBudgetExpenses([template], '2026-10', new Date(2026, 8, 27));
   assert.equal(result.length, 1);
-  assert.equal(result[0].date, '2026-11-26');
-  assert.equal(result[0].budgetMonth, '2026-10');
+  assert.equal(result[0].date, '2026-10-26');
+  assert.equal(result[0].budgetMonth, null);
+});
+
+test('income and expenses can only be assigned to their actual month or the next month', () => {
+  assert.equal(isAssignableBudgetMonth('2026-11-01', null), true);
+  assert.equal(isAssignableBudgetMonth('2026-11-01', '2026-11'), true);
+  assert.equal(isAssignableBudgetMonth('2026-11-01', '2026-12'), true);
+  for (const month of ['2026-10', '2027-01', '2027-02', 'bad-month', 12, ['2026-12']]) {
+    assert.equal(isAssignableBudgetMonth('2026-11-01', month), false);
+    assert.throws(() => assertBudgetMonthAssignment('2026-11-01', month));
+  }
+  assert.throws(() => assertBudgetMonthAssignment(undefined, '2026-12'));
+  assert.doesNotThrow(() => assertBudgetMonthAssignment(undefined, undefined));
+});
+
+test('next-month choices handle December and leap years correctly', () => {
+  assert.equal(nextBudgetMonth('2026-12-31'), '2027-01');
+  assert.equal(isAssignableBudgetMonth('2026-12-31', '2027-01'), true);
+  assert.equal(isAssignableBudgetMonth('2026-12-31', '2027-02'), false);
+  assert.equal(nextBudgetMonth('2028-01-31'), '2028-02');
+  assert.equal(nextBudgetMonth('2028-02-29'), '2028-03');
+});
+
+test('dashboard month flow counts early salary and expenses once, and excludes money set aside for next month', () => {
+  const { flowTotals } = load('src/lib/totals.ts');
+  const ledger = [
+    tx('salary', 450000, { type: 'income', date: '2026-10-26', budgetMonth: '2026-11' }),
+    tx('early-purchase', 123000, { date: '2026-10-28', budgetMonth: '2026-11' }),
+    tx('nov-purchase', 1000, { date: '2026-11-01' }),
+    tx('dec-salary', 500000, { type: 'income', date: '2026-11-26', budgetMonth: '2026-12' }),
+    tx('dec-purchase', 2500, { date: '2026-11-27', budgetMonth: '2026-12' }),
+  ];
+  const november = flowTotals(transactionsForBudgetMonth(ledger, '2026-11'));
+  assert.equal(november.received, 450000);
+  assert.equal(november.spent, 124000);
+  assert.equal(november.net, 326000);
+  assert.equal(november.incomeCount, 1);
+  assert.equal(november.expenseCount, 2);
+  const december = flowTotals(transactionsForBudgetMonth(ledger, '2026-12'));
+  assert.equal(december.received, 500000);
+  assert.equal(december.spent, 2500);
+  assert.equal(flowTotals(transactionsForBudgetMonth(ledger, '2026-10')).net, 0);
 });
