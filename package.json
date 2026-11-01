@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "postinstall": "patch-package",
+    "eas-build-post-install": "node scripts/prepare-local-android.cjs",
     "build:ios": "eas build --platform ios",
     "build:android": "eas build --platform android --profile preview",
     "update:preview": "eas update --platform android --channel preview"

@@ -37,6 +37,7 @@
 - **`lightningcss` pinned to `1.28.2`** in `overrides` — do not change; higher 1.x builds break NativeWind's metro transform
 - **`react-native-screens` pinned to `~4.23.0`** — keep it pinned; Fabric `SearchBarNativeComponent` regressions in this line have broken the Metro bundler before
 - **No Babel Reanimated plugin** — `babel-preset-expo` handles it automatically; adding it manually causes "duplicate plugin" errors
+- **Keep the Worklets linking patches** — the Reanimated and Expo Modules Core patches in `patches/` link Worklets through its Prefab target; their upstream hardcoded library paths do not match this Android build toolchain.
 - **`main` in package.json must be `expo-router/entry`** — not `index.ts`
 
 ---
