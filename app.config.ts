@@ -1,6 +1,6 @@
 import { ExpoConfig, ConfigContext } from 'expo/config';
 
-const ANDROID_VERSION = '0.0.4';
+const ANDROID_VERSION = '0.0.5';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -47,7 +47,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     version: ANDROID_VERSION,
-    versionCode: 4,
+    versionCode: 5,
     runtimeVersion: ANDROID_VERSION,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
