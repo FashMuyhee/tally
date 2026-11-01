@@ -30,7 +30,15 @@ export function currencySpacer(symbol: string): string {
 export function formatMoney(value: number, symbol = '\u20A6', short = false): string {
   const spacer = SYMBOLS_MISSING_FROM_FONT.has(symbol) ? NBSP : '';
   const abs = Math.abs(value);
-  const digits = short ? formatAmountShort(abs, '') : abs.toLocaleString('en-NG');
+  // Whole amounts stay bare, but one with minor units shows both digits — the
+  // locale default printed ₦3,050,070.1 for ten kobo.
+  const fractionDigits = Math.round(abs * 100) % 100 === 0 ? 0 : 2;
+  const digits = short
+    ? formatAmountShort(abs, '')
+    : abs.toLocaleString('en-NG', {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+      });
   return `${value < 0 ? '-' : ''}${symbol}${spacer}${digits}`;
 }
 

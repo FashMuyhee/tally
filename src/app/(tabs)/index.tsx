@@ -29,6 +29,7 @@ export default function Dashboard() {
     totalSpent,
     earlyCount,
     currentDatedSpent,
+    carried,
     unbudgetedSpent,
     incomeCount,
     expenseCount,
@@ -142,6 +143,7 @@ export default function Dashboard() {
                   incomeCount={incomeCount}
                   expenseCount={expenseCount}
                   currentDatedSpent={currentDatedSpent}
+                  carried={carried}
                   dayOfMonth={dayOfMonth}
                   lastMonth={lastMonthToDate}
                   lastMonthLabel={lastMonthLabel}

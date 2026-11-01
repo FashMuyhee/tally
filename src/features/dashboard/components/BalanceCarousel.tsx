@@ -37,6 +37,8 @@ interface Props {
   incomeCount: number;
   expenseCount: number;
   currentDatedSpent: number;
+  /** Shortfall carried in from earlier months, ≤ 0. */
+  carried: number;
   dayOfMonth: number;
   lastMonth: MonthToDate | null;
   lastMonthLabel: string;
@@ -59,6 +61,7 @@ export function BalanceCarousel({
   incomeCount,
   expenseCount,
   currentDatedSpent,
+  carried,
   dayOfMonth,
   lastMonth,
   lastMonthLabel,
@@ -89,6 +92,7 @@ export function BalanceCarousel({
         incomeCount,
         expenseCount,
         currentDatedSpent,
+        carried,
         dayOfMonth,
         lastMonth,
         lastMonthLabel,
@@ -102,6 +106,7 @@ export function BalanceCarousel({
       incomeCount,
       expenseCount,
       currentDatedSpent,
+      carried,
       dayOfMonth,
       lastMonth,
       lastMonthLabel,
@@ -290,6 +295,7 @@ interface PageInput {
   incomeCount: number;
   expenseCount: number;
   currentDatedSpent: number;
+  carried: number;
   dayOfMonth: number;
   lastMonth: MonthToDate | null;
   lastMonthLabel: string;
@@ -304,6 +310,7 @@ function buildPages({
   incomeCount,
   expenseCount,
   currentDatedSpent,
+  carried,
   dayOfMonth,
   lastMonth,
   lastMonthLabel,
@@ -311,7 +318,7 @@ function buildPages({
   hidden,
   inv,
 }: PageInput): BalancePage[] {
-  const net = income - spent;
+  const net = income - spent + carried;
   const short = (n: number) => formatMoney(n, symbol, true);
 
   // "By 29 Aug" — clamped, so the 31st of March compares against the 28th of February.
@@ -322,24 +329,34 @@ function buildPages({
 
   // Calm, not alarming: a negative month is common early on, before payday,
   // so it gets the soft negative tone and a plain sentence, never red digits.
+  // A carried shortfall leads: without it the figure looks larger than the
+  // money in the footer can explain.
   const netChip: BalancePage['chip'] =
-    net < 0
+    carried < 0
       ? {
-          tone: 'neg',
-          icon: TrendingDown,
-          text: hidden ? 'More went out than came in' : `${short(-net)} more out than in`,
+          tone: 'warn',
+          icon: ArrowDownRight,
+          text: hidden
+            ? `After ${lastMonthLabel}'s shortfall`
+            : `After ${short(-carried)} short from ${lastMonthLabel}`,
         }
-      : net > 0
+      : net < 0
         ? {
-            tone: 'pos',
-            icon: TrendingUp,
-            text: `You kept ${Math.round((net / income) * 100)}% of what came in`,
+            tone: 'neg',
+            icon: TrendingDown,
+            text: hidden ? 'More went out than came in' : `${short(-net)} more out than in`,
           }
-        : {
-            tone: 'muted',
-            icon: Minus,
-            text: income > 0 ? 'Assigned income fully spent' : 'Nothing assigned yet',
-          };
+        : net > 0
+          ? {
+              tone: 'pos',
+              icon: TrendingUp,
+              text: `You kept ${Math.round((net / income) * 100)}% of what came in`,
+            }
+          : {
+              tone: 'muted',
+              icon: Minus,
+              text: income > 0 ? 'Assigned income fully spent' : 'Nothing assigned yet',
+            };
 
   let inChip: BalancePage['chip'];
   if (income === 0) {

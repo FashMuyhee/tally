@@ -6,7 +6,7 @@ import {
   flowTotals,
   insightsBarData,
   insightsDateRange,
-  previousInsightsDateRange,
+  previousPeriodExpenses,
 } from '@/lib';
 import { useToday } from '@/hooks';
 import { useAppStore, useDataStore, useJoinedTransactions } from '@/stores';
@@ -39,9 +39,9 @@ const PERIOD_NOUN: Record<Period, string> = {
 
 /** How the preceding comparison window is named ("vs last month"). */
 const PREV_PERIOD_LABEL: Record<Period, string> = {
-  Week: 'last week',
-  Month: 'last month',
-  Year: 'last year',
+  Week: 'this time last week',
+  Month: 'this time last month',
+  Year: 'this time last year',
   Custom: 'the previous period',
 };
 
@@ -121,7 +121,6 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
   // (twelve times for the Year period) and the insights tab stays mounted.
   const derived = useMemo(() => {
     const range = insightsDateRange(period, customRange, now);
-    const { start: prevStart, end: prevEnd } = previousInsightsDateRange(period, customRange, now);
 
     const periodExpenses = expensesForInsights(transactions, period, range);
     const spent = flowTotals(periodExpenses).spent;
@@ -130,7 +129,7 @@ export function useInsightsData(period: Period, customRange?: CustomDateRange): 
     ).spent;
 
     const lastPeriodSpent = flowTotals(
-      expensesForInsights(transactions, period, { start: prevStart, end: prevEnd }),
+      previousPeriodExpenses(transactions, period, customRange, now),
     ).spent;
 
     const catMap = new Map<string, CatSegment>();

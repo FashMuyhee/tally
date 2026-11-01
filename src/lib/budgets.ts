@@ -93,6 +93,42 @@ export function createBudgetResolver(budgets: BudgetDoc[], transactions: Transac
   return { effective, spendFor };
 }
 
+/**
+ * What earlier months overspent their own income by, as a figure ≤ 0.
+ *
+ * A month that spends past its income is paid for out of the next month's
+ * money, so leaving the shortfall behind overstates what is left. Only
+ * shortfalls carry — a surplus may already be saved or spent off the books —
+ * and they compound until a later month's net absorbs them. The chain starts
+ * at the first month with any income, so months logged before income was
+ * tracked cannot invent a deficit, and stops at the same depth as rollover.
+ */
+export function carriedShortfall(transactions: TransactionDoc[], month: string): number {
+  const months: string[] = [];
+  let cursor = month;
+  for (let depth = 0; depth < MAX_ROLLOVER_DEPTH; depth++) {
+    cursor = previousMonthKey(cursor);
+    months.unshift(cursor);
+  }
+
+  const byMonth = new Map<string, TransactionDoc[]>();
+  for (const t of transactions) {
+    const assigned = transactionBudgetMonth(t);
+    if (assigned < months[0] || assigned >= month) continue;
+    byMonth.set(assigned, [...(byMonth.get(assigned) ?? []), t]);
+  }
+
+  let carried = 0;
+  let started = false;
+  for (const m of months) {
+    const flow = flowTotals(byMonth.get(m) ?? []);
+    started ||= flow.received > 0;
+    if (!started) continue;
+    carried = Math.min(0, Math.round((carried + flow.net) * 100) / 100);
+  }
+  return carried;
+}
+
 export function budgetMonthSummary(
   budgets: BudgetDoc[],
   transactions: TransactionDoc[],
@@ -108,10 +144,14 @@ export function budgetMonthSummary(
   const unbudgetedSpent = flowTotals(
     assigned.filter((t) => !budgetedCategories.has(t.categoryId)),
   ).spent;
+  const carried = carriedShortfall(transactions, month);
 
   return {
     flow,
     earlyFlow,
+    carried,
+    /** Assigned income less spending, after any shortfall carried in. */
+    moneyLeft: Math.round((flow.net + carried) * 100) / 100,
     resolver,
     totalBudget,
     unbudgetedSpent,

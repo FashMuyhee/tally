@@ -10,10 +10,21 @@ type Props = {
   spent: number;
   earlyIncome: number;
   earlySpent: number;
+  /** Shortfall carried in from earlier months, ≤ 0. */
+  carried: number;
+  previousMonthLabel: string;
 };
-export function BudgetMoneyCard({ monthLabel, income, spent, earlyIncome, earlySpent }: Props) {
+export function BudgetMoneyCard({
+  monthLabel,
+  income,
+  spent,
+  earlyIncome,
+  earlySpent,
+  carried,
+  previousMonthLabel,
+}: Props) {
   const hidden = useAppStore((s) => s.hideBalances);
-  const remaining = income - spent;
+  const remaining = income - spent + carried;
   return (
     <View className="rounded-[24px] bg-surface border border-border overflow-hidden mb-4">
       <View className="px-5 pt-5 pb-4">
@@ -29,6 +40,17 @@ export function BudgetMoneyCard({ monthLabel, income, spent, earlyIncome, earlyS
         <Text className="text-[13px] font-geist text-text2 mt-1">
           {remaining < 0 ? 'Spent beyond assigned income' : 'Income left after spending'}
         </Text>
+        {carried < 0 && (
+          <Text className="text-[12px] font-geist text-warn mt-1" style={TABULAR}>
+            {hidden ? (
+              `After ${previousMonthLabel}'s shortfall`
+            ) : (
+              <>
+                After <Money value={-carried} short /> short from {previousMonthLabel}
+              </>
+            )}
+          </Text>
+        )}
         <View className="flex-row mt-5 pt-4 border-t border-border">
           <View className="flex-1 pr-4 border-r border-border">
             <View className="flex-row items-center gap-1 mb-1">

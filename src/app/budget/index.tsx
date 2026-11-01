@@ -1,4 +1,4 @@
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, subMonths } from 'date-fns';
 import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
 import { Pressable, Text, View } from 'react-native';
@@ -27,6 +27,7 @@ export default function BudgetList() {
     assignedSpent,
     earlyIncome,
     earlySpent,
+    carried,
     unbudgetedSpent,
   } = useBudgetList();
   const todayMonth = format(new Date(), 'yyyy-MM');
@@ -83,6 +84,8 @@ export default function BudgetList() {
               spent={assignedSpent}
               earlyIncome={earlyIncome}
               earlySpent={earlySpent}
+              carried={carried}
+              previousMonthLabel={format(subMonths(monthDate, 1), 'MMMM')}
             />
             {totalBudget > 0 && (
               <BudgetSummaryCard

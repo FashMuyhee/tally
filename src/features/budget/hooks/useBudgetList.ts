@@ -60,6 +60,7 @@ export function useBudgetList() {
     assignedSpent: summary.flow.spent,
     earlyIncome: summary.earlyFlow.received,
     earlySpent: summary.earlyFlow.spent,
+    carried: summary.carried,
     unbudgetedSpent: summary.unbudgetedSpent,
     setCurrentMonth,
     budgetsWithSpend,

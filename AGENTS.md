@@ -536,5 +536,7 @@ npx expo run:android    # Native Android build
 - Dashboard overview, income, spending and category breakdowns follow `transactionBudgetMonth()`. Activity retains actual dates.
 - Month and Year Insights follow budget-month assignments, including comparisons and category/tag breakdowns. Week and Custom use actual dates. Monthly charts keep out-of-month purchases in a separate Early bucket.
 - Money left and overall budget progress include all assigned expenses, including unbudgeted categories. Use `budgetMonthSummary()` for shared totals. Individual category bars still track their own spending; show unbudgeted spending separately and explain that it is already included in the overall figures.
+- Money left carries earlier shortfalls: `carriedShortfall()` chains each month's overspend of its own income into the next (≤ 0, surpluses never carry, starts at the first month with income, 12-month cap). Read `summary.moneyLeft`, not `flow.net`, for any money-left figure. Category budget rollover still carries leftovers only.
+- Insights Week/Month/Year compare against the same point in the previous period (`previousPeriodExpenses()`), never the whole of it.
 - New and edited transactions can only use their actual calendar month or the immediately following month. Guard deep links, date changes and writes as well as UI controls.
 - The two-choice budget-month picker is visible above the transaction category grid. Older out-of-range assignments remain readable, but must be corrected explicitly before editing/saving.

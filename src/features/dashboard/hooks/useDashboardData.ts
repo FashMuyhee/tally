@@ -80,13 +80,8 @@ export function useDashboardData() {
     const assigned = transactionsForBudgetMonth(transactions, currentMonth);
     const previousAssigned = transactionsForBudgetMonth(transactions, previousMonth);
     const summary = budgetMonthSummary(allBudgets, transactions, currentMonth);
-    const {
-      received: totalIncome,
-      spent: totalSpent,
-      net: totalBalance,
-      incomeCount,
-      expenseCount,
-    } = summary.flow;
+    const { received: totalIncome, spent: totalSpent, incomeCount, expenseCount } = summary.flow;
+    const { carried, moneyLeft: totalBalance } = summary;
     const earlyCount = assigned.filter((t) => t.date.slice(0, 7) < currentMonth).length;
     const currentDatedSpent = flowTotals(
       assigned.filter((t) => t.date.startsWith(currentMonth)),
@@ -134,6 +129,7 @@ export function useDashboardData() {
     return {
       earlyCount,
       currentDatedSpent,
+      carried,
       totalBalance,
       totalIncome,
       totalSpent,
@@ -181,6 +177,7 @@ export function useDashboardData() {
       currency,
       earlyCount: 0,
       currentDatedSpent: PRIVACY_SPENT,
+      carried: 0,
       totalBalance: PRIVACY_BALANCE,
       totalIncome: PRIVACY_INCOME,
       totalSpent: PRIVACY_SPENT,

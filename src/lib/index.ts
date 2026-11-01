@@ -4,6 +4,7 @@ export {
   insightsBarData,
   insightsDateRange,
   previousInsightsDateRange,
+  previousPeriodExpenses,
 } from './insights';
 export type { InsightsPeriod, InsightsDateRange, InsightsBarDatum } from './insights';
 export * from './enums';
@@ -58,6 +59,7 @@ export {
 export {
   createBudgetResolver,
   budgetMonthSummary,
+  carriedShortfall,
   effectiveBudget,
   budgetAlertFor,
   projectBudgetSpend,

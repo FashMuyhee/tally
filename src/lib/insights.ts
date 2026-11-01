@@ -9,6 +9,7 @@ import {
   endOfDay,
   subWeeks,
   subMonths,
+  subYears,
   format,
   parseISO,
   isWithinInterval,
@@ -55,21 +56,22 @@ export function previousInsightsDateRange(
   customRange?: InsightsDateRange,
   now = new Date(),
 ): InsightsDateRange {
+  // The current period is only part-way through, so the one before it stops
+  // at the same point: a day into November against all of October reads as
+  // "78% less" when nothing has changed. subMonths clamps the 31st to the
+  // 30th, and subYears 29 Feb to the 28th.
   switch (period) {
     case 'Week': {
       const prev = subWeeks(now, 1);
-      return {
-        start: startOfWeek(prev, { weekStartsOn: 1 }),
-        end: endOfWeek(prev, { weekStartsOn: 1 }),
-      };
+      return { start: startOfWeek(prev, { weekStartsOn: 1 }), end: endOfDay(prev) };
     }
     case 'Month': {
       const prev = subMonths(now, 1);
-      return { start: startOfMonth(prev), end: endOfMonth(prev) };
+      return { start: startOfMonth(prev), end: endOfDay(prev) };
     }
     case 'Year': {
-      const prev = new Date(now.getFullYear() - 1, 0, 1);
-      return { start: startOfYear(prev), end: endOfYear(prev) };
+      const prev = subYears(now, 1);
+      return { start: startOfYear(prev), end: endOfDay(prev) };
     }
     case 'Custom': {
       if (!customRange) return { start: new Date(0), end: new Date(0) };
@@ -97,6 +99,22 @@ export function expensesForInsights<T extends InsightsTransaction>(
     }
     return isWithinInterval(parseISO(t.date), { start, end });
   });
+}
+
+/**
+ * Spending in the comparison window. Month and Year select by budget month,
+ * which ignores the window's end date, so the cut-off day is applied to the
+ * actual date as well — the same rule as the Home screen's month-to-date.
+ */
+export function previousPeriodExpenses<T extends InsightsTransaction>(
+  txs: T[],
+  period: InsightsPeriod,
+  customRange?: InsightsDateRange,
+  now = new Date(),
+): T[] {
+  const range = previousInsightsDateRange(period, customRange, now);
+  const cutoff = format(range.end, 'yyyy-MM-dd');
+  return expensesForInsights(txs, period, range).filter((t) => t.date <= cutoff);
 }
 
 export function insightsBarData(

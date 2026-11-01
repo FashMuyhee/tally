@@ -48,8 +48,14 @@ const {
   nextBudgetMonth,
   transactionsForBudgetMonth,
 } = load('src/lib/budget-month/index.ts');
-const { createBudgetResolver, budgetAlertFor, projectBudgetSpend, budgetMonthSummary } =
-  load('src/lib/budgets.ts');
+const {
+  createBudgetResolver,
+  budgetAlertFor,
+  projectBudgetSpend,
+  budgetMonthSummary,
+  carriedShortfall,
+} = load('src/lib/budgets.ts');
+const { formatMoney } = load('src/lib/format.ts');
 const { forecastUpcoming, forecastBudgetExpenses } = load('src/lib/forecast.ts');
 const { materialiseRecurringTransactions } = load('src/lib/materialise.ts');
 const tx = (id, amount, extra = {}) => ({
@@ -239,8 +245,13 @@ test('dashboard month flow counts early salary and expenses once, and excludes m
   assert.equal(flowTotals(transactionsForBudgetMonth(ledger, '2026-10')).net, 0);
 });
 
-const { expensesForInsights, insightsBarData, insightsDateRange, previousInsightsDateRange } =
-  load('src/lib/insights.ts');
+const {
+  expensesForInsights,
+  insightsBarData,
+  insightsDateRange,
+  previousInsightsDateRange,
+  previousPeriodExpenses,
+} = load('src/lib/insights.ts');
 const { flowTotals } = load('src/lib/totals.ts');
 const novemberNow = new Date(2026, 10, 1, 12);
 const reconciliationLedger = [
@@ -352,8 +363,13 @@ test('Year Insights groups December purchases under January when assigned to the
     bars.reduce((sum, b) => sum + b.value, 0),
     30.3,
   );
-  const previous = previousInsightsDateRange('Year', undefined, now);
-  assert.equal(flowTotals(expensesForInsights(ledger, 'Year', previous)).spent, 5);
+  // On 1 January the comparison is 1 January last year, which spent nothing.
+  assert.equal(flowTotals(previousPeriodExpenses(ledger, 'Year', undefined, now)).spent, 0);
+  const lateNow = new Date(2028, 0, 1, 12);
+  assert.equal(
+    flowTotals(previousPeriodExpenses(ledger, 'Year', undefined, lateNow)).spent,
+    20.1 + 10.2,
+  );
 });
 
 test('unbudgeted expenses can exhaust the overall plan and balance without changing category bars', () => {
@@ -403,4 +419,84 @@ test('monthly chart includes every day exactly once, including Mondays at the st
     bars.reduce((sum, b) => sum + b.value, 0),
     30,
   );
+});
+
+// The account as reconciled on device, 1 Nov 2026.
+const balanceLedger = [
+  tx('aug-salary', 560000, { type: 'income', date: '2026-09-01' }),
+  tx('sep-spend', 557841, { date: '2026-09-15' }),
+  tx('sep-salary', 500000, { type: 'income', date: '2026-10-02' }),
+  tx('oct-interest', 180700, { type: 'income', date: '2026-10-17' }),
+  tx('oct-spend', 737582, { date: '2026-10-20' }),
+  tx('oct-salary', 500000, { type: 'income', date: '2026-10-29', budgetMonth: '2026-11' }),
+  tx('nov-early', 146300, { date: '2026-10-30', budgetMonth: '2026-11' }),
+  tx('nov-interest', 50000, { type: 'income', date: '2026-11-01' }),
+  tx('nov-spend', 18450, { date: '2026-11-01' }),
+];
+
+test('a month that overspends its income carries the shortfall into the next', () => {
+  assert.equal(carriedShortfall(balanceLedger, '2026-10'), 0);
+  assert.equal(carriedShortfall(balanceLedger, '2026-11'), -56882);
+  const november = budgetMonthSummary([], balanceLedger, '2026-11');
+  assert.equal(november.flow.net, 385250);
+  assert.equal(november.moneyLeft, 328368);
+  // Carrying moves money between months; October and November together are unchanged.
+  const october = budgetMonthSummary([], balanceLedger, '2026-10');
+  assert.equal(october.moneyLeft + november.moneyLeft - november.carried, 328368);
+  assert.equal(flowTotals(balanceLedger.filter((t) => t.date >= '2026-10-01')).net, 328368);
+});
+
+test('shortfalls compound until a later month absorbs them, and surpluses never carry', () => {
+  const ledger = [
+    tx('oct-in', 100, { type: 'income', date: '2026-10-01' }),
+    tx('oct-out', 160, { date: '2026-10-02' }),
+    tx('nov-in', 100, { type: 'income', date: '2026-11-01' }),
+    tx('nov-out', 70, { date: '2026-11-02' }),
+    tx('dec-in', 100, { type: 'income', date: '2026-12-01' }),
+  ];
+  assert.equal(carriedShortfall(ledger, '2026-11'), -60);
+  assert.equal(carriedShortfall(ledger, '2026-12'), -30);
+  assert.equal(carriedShortfall(ledger, '2027-01'), 0);
+  assert.equal(budgetMonthSummary([], ledger, '2027-01').moneyLeft, 0);
+});
+
+test('months before any income was logged do not invent a shortfall', () => {
+  const ledger = [
+    tx('jun-out', 90000, { date: '2026-06-10' }),
+    tx('jul-in', 100, { type: 'income', date: '2026-07-01' }),
+    tx('jul-out', 40, { date: '2026-07-05' }),
+  ];
+  assert.equal(carriedShortfall(ledger, '2026-07'), 0);
+  assert.equal(carriedShortfall(ledger, '2026-08'), 0);
+});
+
+test('the Insights comparison stops at the same point in the previous period', () => {
+  const ledger = [
+    tx('sep-early', 300, { date: '2026-09-30', budgetMonth: '2026-10' }),
+    tx('oct-1', 1000, { date: '2026-10-01' }),
+    tx('oct-20', 5000, { date: '2026-10-20' }),
+    tx('oct-for-nov', 700, { date: '2026-10-01', budgetMonth: '2026-11' }),
+  ];
+  assert.equal(
+    flowTotals(previousPeriodExpenses(ledger, 'Month', undefined, novemberNow)).spent,
+    1300,
+  );
+  const midNovember = new Date(2026, 10, 25, 12);
+  assert.equal(
+    flowTotals(previousPeriodExpenses(ledger, 'Month', undefined, midNovember)).spent,
+    6300,
+  );
+  const march31 = new Date(2027, 2, 31, 12);
+  assert.equal(previousInsightsDateRange('Month', undefined, march31).end.getDate(), 28);
+  const week = previousInsightsDateRange('Week', undefined, novemberNow);
+  assert.equal(week.end.getDate(), 25);
+  assert.equal(week.start.getDate(), 19);
+});
+
+test('money with minor units always shows both digits', () => {
+  assert.equal(formatMoney(3050070.1), '₦ 3,050,070.10');
+  assert.equal(formatMoney(1500), '₦ 1,500');
+  assert.equal(formatMoney(-56882), '-₦ 56,882');
+  assert.equal(formatMoney(12.345, '$'), '$12.35');
+  assert.equal(formatMoney(0.004, '$'), '$0');
 });
