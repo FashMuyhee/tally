@@ -86,6 +86,13 @@ interface AppStore {
   addRecentSearch: (term: string) => void;
   clearRecentSearches: () => void;
 
+  /**
+   * Whether shaking the device toggles privacy mode. Persisted. When off, the
+   * accelerometer is not even subscribed, so a shake can never flip it.
+   */
+  shakeToPrivacyEnabled: boolean;
+  setShakeToPrivacyEnabled: (enabled: boolean) => void;
+
   /** Session-only — never persisted. Flips to true on shake, resets on background. */
   privacyMode: boolean;
   setPrivacyMode: (on: boolean) => void;
@@ -151,6 +158,16 @@ export const useAppStore = create<AppStore>()(
         }),
       clearRecentSearches: () => set({ recentSearches: [] }),
 
+      shakeToPrivacyEnabled: true,
+      // Turning the gesture off also leaves privacy mode, or there would be no
+      // way back out of it short of backgrounding the app.
+      setShakeToPrivacyEnabled: (shakeToPrivacyEnabled) =>
+        set(
+          shakeToPrivacyEnabled
+            ? { shakeToPrivacyEnabled }
+            : { shakeToPrivacyEnabled, privacyMode: false },
+        ),
+
       privacyMode: false,
       setPrivacyMode: (privacyMode) => set({ privacyMode }),
 
@@ -161,7 +178,7 @@ export const useAppStore = create<AppStore>()(
     {
       name: 'tally_preferences',
       storage: secureStorage,
-      version: 2,
+      version: 3,
       // v0 stored a single device-wide `walkthroughSeen` boolean. Carry a `true`
       // over to the persisted account so an existing user is not shown the tour
       // again, then let the per-uid list take over.
@@ -179,6 +196,9 @@ export const useAppStore = create<AppStore>()(
         if (version < 2 && next) {
           next = { ...next, notificationPrefs: DEFAULT_NOTIFICATION_PREFS };
         }
+        if (version < 3 && next) {
+          next = { ...next, shakeToPrivacyEnabled: true };
+        }
         return next;
       },
       partialize: (state) => ({
@@ -191,6 +211,7 @@ export const useAppStore = create<AppStore>()(
         recentSearches: state.recentSearches,
         verificationSkippedAt: state.verificationSkippedAt,
         notificationPrefs: state.notificationPrefs,
+        shakeToPrivacyEnabled: state.shakeToPrivacyEnabled,
       }),
     },
   ),

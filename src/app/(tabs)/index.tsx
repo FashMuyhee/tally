@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Image, RefreshControl } from 'react-native';
-import { router } from 'expo-router';
 import { format, addMonths } from 'date-fns';
 import { Screen, useTabBarInset } from '@/components/layout';
 import { PageHeader } from '@/components/ui';
@@ -16,7 +15,7 @@ import {
 } from '@/features/dashboard/components';
 import { useDashboardData, useUpcoming } from '@/features/dashboard/hooks';
 import { useAvatar } from '@/features/profile/hooks';
-import { currencyFractionDigits, getGreeting, haptics, useTheme } from '@/lib';
+import { currencyFractionDigits, getGreeting, haptics, useTheme, pushOnce } from '@/lib';
 import { WalkthroughTarget } from '@/components/walkthrough';
 
 export default function Dashboard() {
@@ -119,7 +118,7 @@ export default function Dashboard() {
                     accessibilityRole="button"
                     onPress={() => {
                       haptics.tap();
-                      router.push(
+                      pushOnce(
                         `/budget?month=${format(addMonths(new Date(), 1), 'yyyy-MM')}` as never,
                       );
                     }}

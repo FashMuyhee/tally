@@ -4,7 +4,15 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner-native';
 import { deleteDebt, insertTransaction, updateDebt } from '@/db/queries';
 import type { DebtPayment } from '@/db/schema';
-import { DATE_KEY, debtBalance, DebtDirection, haptics, todayKey, TransactionType } from '@/lib';
+import {
+  DATE_KEY,
+  debtBalance,
+  DebtDirection,
+  haptics,
+  reopenDebtPatch,
+  todayKey,
+  TransactionType,
+} from '@/lib';
 import { useAppStore, useDataStore } from '@/stores';
 
 /**
@@ -35,15 +43,16 @@ export function useDebtDetail(id: string | undefined) {
 
   function openSheet() {
     haptics.tap();
-    // Pre-filled with what is left, because clearing the balance is the common
-    // case and a part-payment is the exception.
-    setAmount(balance.outstanding > 0 ? String(balance.outstanding) : '');
+    // Starts empty: a pre-filled balance was too easy to save by accident,
+    // settling a debt that had only been part-paid.
+    setAmount('');
     setAlsoRecord(false);
     setSheetOpen(true);
   }
 
-  async function handleRecordPayment(): Promise<boolean> {
-    const num = parseFloat(amount);
+  /** Takes the field's text from the sheet, which can be ahead of `amount` state. */
+  async function handleRecordPayment(raw: string = amount): Promise<boolean> {
+    const num = parseFloat(raw);
     if (!num || num <= 0) {
       haptics.error();
       toast.error('Enter a repayment amount greater than zero');
@@ -107,11 +116,17 @@ export function useDebtDetail(id: string | undefined) {
   async function toggleSettled() {
     if (!authUser || !debt) return;
     haptics.tap();
+    // Read from the balance, not `settledAt`: a debt cleared by repayments is
+    // settled whether or not the field was ever written.
+    const reopening = balance.isSettled;
     try {
-      await updateDebt(authUser.uid, debt.id, {
-        settledAt: debt.settledAt ? null : new Date().toISOString(),
-      });
-      toast.success(debt.settledAt ? 'Reopened' : 'Marked as settled');
+      await updateDebt(
+        authUser.uid,
+        debt.id,
+        reopening ? reopenDebtPatch(debt) : { settledAt: new Date().toISOString() },
+      );
+      haptics.success();
+      toast.success(reopening ? 'Reopened — the full amount is owed again' : 'Marked as settled');
     } catch {
       haptics.error();
       toast.error('Could not update that — please try again');

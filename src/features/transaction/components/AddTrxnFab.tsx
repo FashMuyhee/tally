@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
+import { pushOnce } from '@/lib';
 
 type Props = {
   category?: string;
@@ -11,7 +11,7 @@ type Props = {
 
 export const AddTrxnFab = ({ category, color, budgetMonth }: Props) => {
   const onPress = () =>
-    router.push(
+    pushOnce(
       `/(modals)/add-transaction?category=${category ?? ''}${budgetMonth ? `&budgetMonth=${budgetMonth}` : ''}` as never,
     );
   return (

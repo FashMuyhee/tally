@@ -86,8 +86,8 @@ export function useCategoryBudget(categoryId: string | undefined) {
   }
 
   /** Returns whether the write landed — the sheet only closes on success. */
-  async function handleSave(): Promise<boolean> {
-    const num = parseFloat(amount);
+  async function handleSave(raw: string = amount): Promise<boolean> {
+    const num = parseFloat(raw);
     if (!num || num <= 0) {
       haptics.error();
       toast.error('Please enter a budget amount greater than zero');

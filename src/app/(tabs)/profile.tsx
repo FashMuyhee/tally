@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import {
   CreditCardIcon as CreditCard,
   LogOutIcon as LogOut,
@@ -13,6 +12,7 @@ import {
   HandCoinsIcon as HandCoins,
   BellIcon as Bell,
   ZapIcon as Zap,
+  VibrateIcon as Vibrate,
 } from 'lucide-nativewind';
 import React from 'react';
 import { Text, View } from 'react-native';
@@ -29,6 +29,7 @@ import {
   UserCard,
 } from '@/features/profile/components';
 import { useProfileSettings, useResetData } from '@/features/profile/hooks';
+import { pushOnce } from '@/lib';
 
 export default function Profile() {
   const settings = useProfileSettings();
@@ -55,19 +56,19 @@ export default function Profile() {
               icon={<Wallet size={16} className="text-text2" strokeWidth={2} />}
               label="Budgets"
               value={settings.budgetCount > 0 ? `${settings.budgetCount} this month` : 'None set'}
-              onPress={() => router.push('/budget' as never)}
+              onPress={() => pushOnce('/budget' as never)}
             />
             <SettingsRow
               icon={<HandCoins size={16} className="text-text2" strokeWidth={2} />}
               label="Debts"
               value={settings.debtLabel}
-              onPress={() => router.push('/debts' as never)}
+              onPress={() => pushOnce('/debts' as never)}
             />
             <SettingsRow
               icon={<Tag size={16} className="text-text2" strokeWidth={2} />}
               label="Categories"
               value={settings.categoryCount.toString()}
-              onPress={() => router.push('/(modals)/categories' as never)}
+              onPress={() => pushOnce('/(modals)/categories' as never)}
             />
             <SettingsRow
               icon={<Moon size={16} className="text-text2" strokeWidth={2} />}
@@ -108,6 +109,13 @@ export default function Profile() {
               isToggle
               toggleValue={settings.hideBalances}
               onToggleChange={settings.setHideBalances}
+            />
+            <SettingsRow
+              icon={<Vibrate size={16} className="text-text2" strokeWidth={2} />}
+              label="Shake for privacy mode"
+              isToggle
+              toggleValue={settings.shakeToPrivacyEnabled}
+              onToggleChange={settings.setShakeToPrivacyEnabled}
             />
             <SettingsRow
               icon={<Zap size={16} className="text-text2" strokeWidth={2} />}

@@ -28,6 +28,7 @@ export {
 } from './auth';
 export { useAppUpdates } from './updates';
 export { useShakeToTogglePrivacy } from './shake';
+export { pushOnce } from './navigation';
 export {
   MAX_RECEIPTS,
   ReceiptPermissionError,
@@ -77,6 +78,8 @@ export {
   debtBalance,
   debtTotals,
   isOverdue,
+  debtSettledOn,
+  reopenDebtPatch,
 } from './debts';
 export type { DebtBalance, DebtTotals } from './debts';
 export {

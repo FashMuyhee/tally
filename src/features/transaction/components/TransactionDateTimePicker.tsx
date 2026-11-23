@@ -67,7 +67,16 @@ export function TransactionDateTimePicker({
             setShowDatePicker(true);
           }}
         >
-          <Text className="flex-1 text-[15px] font-geist text-text">{formattedDate}</Text>
+          <Text className="flex-1 text-[15px] font-geist text-text">
+            {allowFuture
+              ? date.toLocaleDateString('en-NG', {
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+              : formattedDate}
+          </Text>
         </Pressable>
       );
     }
@@ -129,7 +138,7 @@ export function TransactionDateTimePicker({
             onValueChange={onTimeChange}
             maximumDate={new Date()}
             accentColor={tk.accent}
-            onDismiss={() => setShowDatePicker(false)}
+            onDismiss={() => setShowTimePicker(false)}
             is24Hour={false}
           />
         )}
@@ -139,7 +148,7 @@ export function TransactionDateTimePicker({
             mode="date"
             display="calendar"
             onValueChange={onChangeDate}
-            maximumDate={new Date()}
+            maximumDate={maximumDate}
             accentColor={tk.accent}
             onDismiss={() => setShowDatePicker(false)}
           />

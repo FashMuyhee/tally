@@ -6,7 +6,16 @@ import { Screen } from '@/components/layout';
 import { Card, ConfirmSheet, ModalHeader, Money, Progress, SectionHeader } from '@/components/ui';
 import { RepaymentSheet } from '@/features/debts/components';
 import { useDebtDetail } from '@/features/debts/hooks';
-import { DEBT_DIRECTION_LABELS, DebtDirection, formatDate, haptics, useTheme } from '@/lib';
+import {
+  DEBT_DIRECTION_LABELS,
+  DebtDirection,
+  debtSettledOn,
+  formatDate,
+  formatLongDate,
+  haptics,
+  useTheme,
+} from '@/lib';
+import type { DebtPayment } from '@/db/schema';
 import { useAppStore } from '@/stores';
 
 export default function DebtDetail() {
@@ -26,6 +35,15 @@ export default function DebtDetail() {
   const { debt } = d;
   const isOwedToMe = debt.direction === DebtDirection.OwedToMe;
   const payments = [...(debt.payments ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  const archived = [...(debt.archivedPayments ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  const settledOn = debtSettledOn(debt);
+
+  const timeline: { label: string; value: string }[] = [
+    { label: isOwedToMe ? 'Lent on' : 'Borrowed on', value: formatLongDate(debt.createdAt) },
+    { label: 'Due', value: debt.dueDate ? formatLongDate(debt.dueDate) : 'No date agreed' },
+  ];
+  if (debt.reopenedAt) timeline.push({ label: 'Reopened', value: formatLongDate(debt.reopenedAt) });
+  if (settledOn) timeline.push({ label: 'Settled on', value: formatLongDate(settledOn) });
 
   return (
     <Screen scroll={false} padBottom={0}>
@@ -60,7 +78,11 @@ export default function DebtDetail() {
           </Text>
           <Text className="text-[13px] font-geist text-text3">
             {d.isSettled ? (
-              'Settled'
+              settledOn ? (
+                `Settled ${formatLongDate(settledOn)}`
+              ) : (
+                'Settled'
+              )
             ) : d.paid > 0 ? (
               <>
                 <Money value={d.paid} symbol={symbol} short /> of{' '}
@@ -116,33 +138,36 @@ export default function DebtDetail() {
           </Pressable>
         </View>
 
+        <View className="px-4 mb-5">
+          <SectionHeader title="Record" />
+          <Card padding={0}>
+            {timeline.map((row, i) => (
+              <View
+                key={row.label}
+                className={`flex-row items-center justify-between px-4 py-3 ${
+                  i < timeline.length - 1 ? 'border-b border-border' : ''
+                }`}
+              >
+                <Text className="text-[14px] font-geist text-text2">{row.label}</Text>
+                <Text className="text-[14px] font-geist-medium text-text">{row.value}</Text>
+              </View>
+            ))}
+          </Card>
+        </View>
+
         {payments.length > 0 && (
-          <View className="px-4">
+          <View className="px-4 mb-5">
             <SectionHeader
               title={`${payments.length} ${payments.length === 1 ? 'Payment' : 'Payments'}`}
             />
-            <Card padding={0}>
-              {payments.map((p, i) => (
-                <View
-                  key={p.id}
-                  className={`flex-row items-center justify-between px-4 py-3 ${
-                    i < payments.length - 1 ? 'border-b border-border' : ''
-                  }`}
-                >
-                  <View>
-                    <Text className="text-[14px] font-geist text-text">{formatDate(p.date)}</Text>
-                    {!!p.transactionId && (
-                      <Text className="text-[11px] font-geist text-text3 mt-[1px]">
-                        Also in your transactions
-                      </Text>
-                    )}
-                  </View>
-                  <Text className="text-[14px] font-geist-mono-semibold text-text tracking-[-0.3px]">
-                    <Money value={p.amount} symbol={symbol} />
-                  </Text>
-                </View>
-              ))}
-            </Card>
+            <PaymentList payments={payments} symbol={symbol} />
+          </View>
+        )}
+
+        {archived.length > 0 && (
+          <View className="px-4">
+            <SectionHeader title="Before it was reopened" />
+            <PaymentList payments={archived} symbol={symbol} muted />
           </View>
         )}
       </ScrollView>
@@ -171,5 +196,46 @@ export default function DebtDetail() {
         onCancel={d.closeConfirm}
       />
     </Screen>
+  );
+}
+
+function PaymentList({
+  payments,
+  symbol,
+  muted = false,
+}: {
+  payments: DebtPayment[];
+  symbol: string;
+  muted?: boolean;
+}) {
+  return (
+    <Card padding={0}>
+      {payments.map((p, i) => (
+        <View
+          key={p.id}
+          className={`flex-row items-center justify-between px-4 py-3 ${
+            i < payments.length - 1 ? 'border-b border-border' : ''
+          }`}
+        >
+          <View>
+            <Text className={`text-[14px] font-geist ${muted ? 'text-text3' : 'text-text'}`}>
+              {formatDate(p.date)}
+            </Text>
+            {!!p.transactionId && (
+              <Text className="text-[11px] font-geist text-text3 mt-[1px]">
+                Also in your transactions
+              </Text>
+            )}
+          </View>
+          <Text
+            className={`text-[14px] font-geist-mono-semibold tracking-[-0.3px] ${
+              muted ? 'text-text3' : 'text-text'
+            }`}
+          >
+            <Money value={p.amount} symbol={symbol} />
+          </Text>
+        </View>
+      ))}
+    </Card>
   );
 }

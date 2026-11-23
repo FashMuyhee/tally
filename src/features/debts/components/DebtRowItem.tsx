@@ -1,9 +1,8 @@
-import { router } from 'expo-router';
 import { ChevronRightIcon as ChevronRight } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Money, Progress } from '@/components/ui';
-import { formatDate, haptics, useTheme } from '@/lib';
+import { debtSettledOn, formatDate, haptics, useTheme, pushOnce } from '@/lib';
 import type { DebtRow } from '../hooks/useDebtList';
 
 type Props = {
@@ -18,6 +17,11 @@ function initials(name: string): string {
   return parts.map((p) => p[0]?.toUpperCase() ?? '').join('') || '?';
 }
 
+function settledLabel(debt: DebtRow): string {
+  const on = debtSettledOn(debt);
+  return on ? `Settled ${formatDate(on)}` : 'Settled';
+}
+
 export function DebtRowItem({ debt, symbol, showBorder }: Props) {
   const { tk } = useTheme();
 
@@ -27,7 +31,7 @@ export function DebtRowItem({ debt, symbol, showBorder }: Props) {
       accessibilityLabel={`${debt.personName}, ${debt.outstanding} outstanding`}
       onPress={() => {
         haptics.tap();
-        router.push(`/debts/${debt.id}` as never);
+        pushOnce(`/debts/${debt.id}` as never);
       }}
       className={`px-4 py-3 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`}
     >
@@ -46,7 +50,7 @@ export function DebtRowItem({ debt, symbol, showBorder }: Props) {
             className={`text-[12px] font-geist mt-[1px] ${debt.overdue ? 'text-neg' : 'text-text3'}`}
           >
             {debt.isSettled
-              ? 'Settled'
+              ? settledLabel(debt)
               : debt.dueDate
                 ? `${debt.overdue ? 'Overdue · ' : 'Due '}${formatDate(debt.dueDate)}`
                 : 'No date agreed'}

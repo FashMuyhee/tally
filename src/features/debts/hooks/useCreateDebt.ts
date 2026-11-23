@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { toast } from 'sonner-native';
 import { insertDebt } from '@/db/queries';
 import { DATE_KEY, DebtDirection, haptics } from '@/lib';
-import { format } from 'date-fns';
+import { addDays, format } from 'date-fns';
 import { useAppStore } from '@/stores';
 
 /** State and save logic for the add-debt form. */
@@ -15,7 +15,9 @@ export function useCreateDebt() {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [hasDueDate, setHasDueDate] = useState(false);
-  const [dueDate, setDueDate] = useState(new Date());
+  // A week out rather than today: a debt due the moment it is written down is
+  // the exception, and starting on today made the picker look stuck in the past.
+  const [dueDate, setDueDate] = useState(() => addDays(new Date(), 7));
   const [saving, setSaving] = useState(false);
 
   async function handleSave() {

@@ -1,8 +1,7 @@
-import { router } from 'expo-router';
 import { ChevronRightIcon } from 'lucide-nativewind';
 import { Pressable, Text, View } from 'react-native';
 import { CatChip, Money } from '@/components/ui';
-import { haptics, TABULAR } from '@/lib';
+import { haptics, TABULAR, pushOnce } from '@/lib';
 import { useAppStore } from '@/stores';
 import type { BudgetWithSpend } from '@/features/budget/hooks';
 import { BudgetSpendBar } from './BudgetSpendBar';
@@ -20,7 +19,7 @@ export function BudgetListRow({ budget: b, showBorder }: Props) {
       accessibilityHint="Opens this category budget"
       onPress={() => {
         haptics.tap();
-        router.push(`/budget/${b.id}` as never);
+        pushOnce(`/budget/${b.id}` as never);
       }}
       className={`px-4 py-4 active:bg-surface2 ${showBorder ? 'border-b border-border' : ''}`}
     >

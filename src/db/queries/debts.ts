@@ -42,7 +42,9 @@ export async function updateDebt(
     note?: string | null;
     dueDate?: string | null;
     payments?: DebtPayment[];
+    archivedPayments?: DebtPayment[];
     settledAt?: string | null;
+    reopenedAt?: string | null;
   },
 ) {
   await updateDoc(doc(debtsRef(uid), id), data);

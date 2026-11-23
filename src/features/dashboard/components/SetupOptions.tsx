@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import {
   ChevronRightIcon as ChevronRight,
   PiggyBankIcon as PiggyBank,
@@ -6,7 +5,7 @@ import {
 } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { haptics, useTheme } from '@/lib';
+import { haptics, useTheme, pushOnce } from '@/lib';
 
 type IconComponent = React.ComponentType<{
   size?: number;
@@ -76,7 +75,7 @@ export function SetupOptions() {
         description="Cap what you plan to spend this month"
         emphasis
         showBorder
-        onPress={() => router.push('/budget/add' as never)}
+        onPress={() => pushOnce('/budget/add' as never)}
       />
       <SetupOption
         icon={ReceiptText}
@@ -84,7 +83,7 @@ export function SetupOptions() {
         description="Record something you spent or earned"
         emphasis={false}
         showBorder={false}
-        onPress={() => router.push('/(modals)/add-transaction' as never)}
+        onPress={() => pushOnce('/(modals)/add-transaction' as never)}
       />
     </View>
   );

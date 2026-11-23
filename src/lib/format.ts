@@ -158,6 +158,18 @@ export function formatDate(dateStr: string): string {
 }
 
 /**
+ * A date with its year, for records that outlive the current one — when a debt
+ * was taken on or cleared. Takes a `yyyy-MM-dd` key or a full ISO timestamp;
+ * a bare key is read as a local date, not as UTC midnight.
+ */
+export function formatLongDate(value: string): string {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)))
+    : new Date(value);
+  return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/**
  * How far off a due date is, phrased forwards — the counterpart to
  * `formatDate`, which only ever looks back.
  *

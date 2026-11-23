@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
 import { PiggyBankIcon as PiggyBank } from 'lucide-nativewind';
 import React from 'react';
 import { EmptyState } from '@/components/ui';
+import { pushOnce } from '@/lib';
 
 interface Props {
   monthLabel: string;
@@ -17,7 +17,7 @@ export function BudgetEmptyState({ monthLabel, month }: Props) {
       description="Set a limit for your first category. Income and expenses assigned to this month will be ready when you are."
       action={{
         label: 'Create a budget',
-        onPress: () => router.push(`/budget/add?month=${month}` as never),
+        onPress: () => pushOnce(`/budget/add?month=${month}` as never),
       }}
       inset={48}
     />

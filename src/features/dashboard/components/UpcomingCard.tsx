@@ -1,9 +1,15 @@
-import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { Card, CatChip, Money, SectionHeader } from '@/components/ui';
-import { formatDueIn, haptics, RECURRING_PERIOD_SHORT, TABULAR, TransactionType } from '@/lib';
+import {
+  formatDueIn,
+  haptics,
+  RECURRING_PERIOD_SHORT,
+  TABULAR,
+  TransactionType,
+  pushOnce,
+} from '@/lib';
 import type { UpcomingRow } from '../hooks/useUpcoming';
 
 type Props = {
@@ -65,7 +71,7 @@ function UpcomingRowItem({
       accessibilityLabel={`${row.merchant}, due ${formatDueIn(row.inDays, row.date)}`}
       onPress={() => {
         haptics.tap();
-        router.push(`/(modals)/transaction/${row.sourceId}` as never);
+        pushOnce(`/(modals)/transaction/${row.sourceId}` as never);
       }}
       className={`flex-row items-center py-3 px-4 active:bg-surface2 ${
         showBorder ? 'border-b border-border' : ''

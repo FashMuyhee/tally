@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { RepeatIcon as Repeat } from 'lucide-nativewind';
 import React from 'react';
 import { Text, View } from 'react-native';
@@ -11,6 +10,7 @@ import {
   haptics,
   TABULAR,
   TransactionType,
+  pushOnce,
 } from '@/lib';
 import { CatChip } from './CatChip';
 import { Money } from './Money';
@@ -93,7 +93,7 @@ function TransactionRowBase({
       scaleTo={0.975}
       onPress={() => {
         haptics.tap();
-        router.push(`/(modals)/transaction/${id}` as never);
+        pushOnce(`/(modals)/transaction/${id}` as never);
       }}
       accessibilityRole="button"
       accessibilityLabel={spoken}

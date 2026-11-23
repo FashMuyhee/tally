@@ -1,11 +1,10 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { toast } from 'sonner-native';
 import { budgetsRef, categoriesRef, createBatch, transactionsRef } from '@/db/client';
 import { seedUserData } from '@/db/seed';
 import { getDocs } from '@react-native-firebase/firestore';
 import type { TransactionDoc } from '@/db/schema';
-import { deleteReceiptFiles, haptics } from '@/lib';
+import { deleteReceiptFiles, haptics, pushOnce } from '@/lib';
 import { useAppStore } from '@/stores';
 import type { ResetPhase } from '../components';
 
@@ -96,7 +95,7 @@ export function useResetData() {
       setResetting(false);
       // Profile is now describing an account that no longer has anything in it.
       // Land on the dashboard, which explains what to do next.
-      router.push('/(tabs)' as never);
+      pushOnce('/(tabs)' as never);
     } catch {
       setResetting(false);
       haptics.error();

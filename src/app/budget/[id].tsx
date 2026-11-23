@@ -1,11 +1,11 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { Card, ModalHeader, Money, SectionHeader, TransactionRow } from '@/components/ui';
 import { format } from 'date-fns';
-import { haptics, isAssignableBudgetMonth } from '@/lib';
+import { haptics, isAssignableBudgetMonth, pushOnce } from '@/lib';
 import {
   BudgetHero,
   BudgetRing,
@@ -55,7 +55,7 @@ export default function BudgetDetail() {
           accessibilityLabel: 'Edit budget',
           onPress: () => {
             haptics.tap();
-            router.push(`/budget/${id}/edit` as never);
+            pushOnce(`/budget/${id}/edit` as never);
           },
         }}
       />

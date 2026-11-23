@@ -130,6 +130,14 @@ export interface DebtDoc {
   payments: DebtPayment[];
   /** ISO timestamp of when it was cleared, or null while outstanding. */
   settledAt: string | null;
+  /**
+   * Repayments from before the debt was reopened. Kept as history but never
+   * counted towards the balance — reopening puts the full amount back. Absent
+   * on most documents; read as `archivedPayments ?? []`.
+   */
+  archivedPayments?: DebtPayment[];
+  /** ISO timestamp of the last time it was reopened. */
+  reopenedAt?: string | null;
   createdAt: string;
 }
 

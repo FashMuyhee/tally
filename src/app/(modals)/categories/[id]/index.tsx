@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { PencilIcon as Pencil } from 'lucide-nativewind';
 import React from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
@@ -13,7 +12,7 @@ import { useCategoryBudget, useCategoryDetail } from '@/features/categories/hook
 import { TxFilterBar } from '@/features/shared/components';
 import { TransactionGroup } from '@/features/activity/components';
 import { BarChart } from '@/components/charts';
-import { CategoryType, useTheme } from '@/lib';
+import { CategoryType, useTheme, pushOnce } from '@/lib';
 import { AddTrxnFab } from '@/features/transaction/components';
 
 export default function CategoryDetail() {
@@ -48,7 +47,7 @@ export default function CategoryDetail() {
         right={{
           icon: Pencil,
           accessibilityLabel: 'Edit category',
-          onPress: () => router.push(`/(modals)/categories/${category.id}/edit` as never),
+          onPress: () => pushOnce(`/(modals)/categories/${category.id}/edit` as never),
         }}
       />
 

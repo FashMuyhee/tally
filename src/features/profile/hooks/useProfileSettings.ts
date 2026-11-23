@@ -42,6 +42,8 @@ export function useProfileSettings() {
   const setHapticsEnabled = useAppStore((s) => s.setHapticsEnabled);
   const hideBalances = useAppStore((s) => s.hideBalances);
   const setHideBalances = useAppStore((s) => s.setHideBalances);
+  const shakeToPrivacyEnabled = useAppStore((s) => s.shakeToPrivacyEnabled);
+  const setShakeToPrivacyEnabled = useAppStore((s) => s.setShakeToPrivacyEnabled);
   const appLockEnabled = useAppStore((s) => s.appLockEnabled);
   const setAppLockEnabled = useAppStore((s) => s.setAppLockEnabled);
   const replayWalkthrough = useAppStore((s) => s.replayWalkthrough);
@@ -126,6 +128,8 @@ export function useProfileSettings() {
     setHideBalances,
     hapticsEnabled,
     setHapticsEnabled,
+    shakeToPrivacyEnabled,
+    setShakeToPrivacyEnabled,
 
     avatarSheetOpen,
     openAvatarSheet: () => setAvatarSheetOpen(true),

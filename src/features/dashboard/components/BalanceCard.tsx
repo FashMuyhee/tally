@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { EyeIcon as Eye, EyeOffIcon as EyeOff, PlusIcon as Plus } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -10,7 +9,7 @@ import Animated, {
   useReducedMotion,
 } from 'react-native-reanimated';
 import { AnimatedCurrency, Money, PressableScale } from '@/components/ui';
-import { haptics, TABULAR } from '@/lib';
+import { haptics, TABULAR, pushOnce } from '@/lib';
 import { useWipeIn } from '../hooks/useWipeIn';
 import type { InverseTokens } from './inverse';
 
@@ -260,7 +259,7 @@ function LogIncomeButton({ inv }: { inv: InverseTokens }) {
       accessibilityLabel="Log income"
       onPress={() => {
         haptics.tap();
-        router.push('/(modals)/add-transaction?type=income' as never);
+        pushOnce('/(modals)/add-transaction?type=income' as never);
       }}
     >
       <View

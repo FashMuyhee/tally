@@ -1,10 +1,9 @@
-import { router } from 'expo-router';
 import { ChevronRightIcon as ChevronRight } from 'lucide-nativewind';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card, Money, PressableScale, SectionHeader } from '@/components/ui';
-import { haptics, TABULAR } from '@/lib';
+import { haptics, TABULAR, pushOnce } from '@/lib';
 import { useAppStore } from '@/stores';
 import type { CategorySpend } from '../hooks/useDashboardData';
 import { useWipeIn } from '../hooks/useWipeIn';
@@ -55,7 +54,7 @@ export function TopCategoriesCard({
         action="Insights"
         onAction={() => {
           haptics.tap();
-          router.push('/(tabs)/insights' as never);
+          pushOnce('/(tabs)/insights' as never);
         }}
       />
       <Card padding={0} radius={24}>
@@ -146,7 +145,7 @@ function CategoryLine({
       className="active:bg-surface2"
       onPress={() => {
         haptics.tap();
-        router.push(`/(modals)/categories/${category.id}` as never);
+        pushOnce(`/(modals)/categories/${category.id}` as never);
       }}
     >
       {content}

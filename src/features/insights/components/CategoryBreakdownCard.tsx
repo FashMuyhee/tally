@@ -1,11 +1,10 @@
-import { router } from 'expo-router';
 import { ChevronRightIcon as ChevronRight } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Card, SectionHeader } from '@/components/ui';
 import { DonutChart } from '@/components/charts';
-import { haptics } from '@/lib';
+import { haptics, pushOnce } from '@/lib';
 
 type Segment = { name: string; value: number; color: string; id?: string | null };
 
@@ -24,7 +23,7 @@ export function CategoryBreakdownCard({ segments }: Props) {
           action="See all"
           onAction={() => {
             haptics.tap();
-            router.push('/(modals)/categories' as never);
+            pushOnce('/(modals)/categories' as never);
           }}
         />
         <View className="flex-row items-center gap-5">
@@ -70,7 +69,7 @@ function BreakdownRow({ segment, total }: { segment: Segment; total: number }) {
       accessibilityLabel={`${segment.name}, ${pct} percent of spend`}
       onPress={() => {
         haptics.tap();
-        router.push(`/(modals)/categories/${segment.id}` as never);
+        pushOnce(`/(modals)/categories/${segment.id}` as never);
       }}
       className="flex-row items-center py-[7px] active:opacity-60"
     >

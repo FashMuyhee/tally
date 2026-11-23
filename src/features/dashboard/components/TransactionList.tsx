@@ -1,10 +1,9 @@
-import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { Card, Money, SectionHeader, TransactionRow } from '@/components/ui';
 import { TransactionWithCategory } from '@/db/queries';
-import { cn, flowTotals, formatDate, haptics, spokenNet, TABULAR } from '@/lib';
+import { cn, flowTotals, formatDate, haptics, spokenNet, TABULAR, pushOnce } from '@/lib';
 
 interface Props {
   transactions: TransactionWithCategory[];
@@ -49,7 +48,7 @@ export function TransactionList({ transactions, symbol, truncated }: Props) {
         action="See all"
         onAction={() => {
           haptics.tap();
-          router.push('/(tabs)/activity' as never);
+          pushOnce('/(tabs)/activity' as never);
         }}
       />
       <Card padding={0} radius={24} className="overflow-hidden">

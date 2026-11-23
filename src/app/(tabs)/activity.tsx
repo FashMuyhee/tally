@@ -1,14 +1,22 @@
-import { router } from 'expo-router';
 import { ReceiptTextIcon as ReceiptText, SearchXIcon as SearchX } from 'lucide-nativewind';
 import React from 'react';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { ScrollView, View } from 'react-native';
 import { Screen } from '@/components/layout';
 import { EmptyState, PageHeader } from '@/components/ui';
 import { SearchBar, TransactionGroup, ActivitySkeleton } from '@/features/activity/components';
 import { useActivityFilters } from '@/features/activity/hooks';
 import { TxFilterBar } from '@/features/shared/components';
-import { FilterPeriod, haptics } from '@/lib';
+import { FilterPeriod, haptics, pushOnce } from '@/lib';
 import { WalkthroughTarget } from '@/components/walkthrough';
+import type { TransactionWithCategory } from '@/db/queries';
+
+type DayGroup = [date: string, transactions: TransactionWithCategory[]];
+
+const groupKey = ([date]: DayGroup) => date;
+const renderGroup: ListRenderItem<DayGroup> = ({ item: [date, txs] }) => (
+  <TransactionGroup date={date} transactions={txs} />
+);
 
 export default function Activity() {
   const { filteredGroups, filter, setFilter, loading, transactions, tags } = useActivityFilters();
@@ -37,11 +45,17 @@ export default function Activity() {
           </ScrollView>
         ) : (
           <WalkthroughTarget id="activity-list" style={{ flex: 1 }}>
-            <ScrollView
+            {/* Virtualised: a plain ScrollView rendered every transaction ever
+                logged, and Android re-lays-out a tab's whole view tree each time
+                it is re-attached — a 1.9s frame on every visit to this tab. */}
+            <FlashList
+              data={filteredGroups}
+              keyExtractor={groupKey}
+              renderItem={renderGroup}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
-            >
-              {filteredGroups.length === 0 ? (
+              maintainVisibleContentPosition={{ disabled: true }}
+              ListEmptyComponent={
                 hasAnyTransactions ? (
                   <EmptyState
                     icon={SearchX}
@@ -61,17 +75,13 @@ export default function Activity() {
                       label: 'Add a transaction',
                       onPress: () => {
                         haptics.tap();
-                        router.push('/(modals)/add-transaction' as never);
+                        pushOnce('/(modals)/add-transaction' as never);
                       },
                     }}
                   />
                 )
-              ) : (
-                filteredGroups.map(([date, txs]) => (
-                  <TransactionGroup key={date} date={date} transactions={txs} />
-                ))
-              )}
-            </ScrollView>
+              }
+            />
           </WalkthroughTarget>
         )}
       </Screen>

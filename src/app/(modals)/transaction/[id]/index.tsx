@@ -13,6 +13,7 @@ import {
   haptics,
   isRecurringPeriod,
   RECURRING_PERIOD_LABELS,
+  pushOnce,
 } from '@/lib';
 import { useAppStore } from '@/stores';
 import {
@@ -53,7 +54,7 @@ export default function TransactionDetail() {
 
   function handleEdit() {
     haptics.tap();
-    router.push(`/(modals)/transaction/${id}/edit` as never);
+    pushOnce(`/(modals)/transaction/${id}/edit` as never);
   }
 
   const metaRows = [
@@ -68,7 +69,7 @@ export default function TransactionDetail() {
       onPress: tx.categoryId
         ? () => {
             haptics.tap();
-            router.push(`/(modals)/categories/${tx.categoryId}` as never);
+            pushOnce(`/(modals)/categories/${tx.categoryId}` as never);
           }
         : undefined,
     },

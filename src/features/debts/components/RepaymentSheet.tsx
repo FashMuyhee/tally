@@ -4,9 +4,7 @@ import {
   ActivityIndicator,
   Dimensions,
   Keyboard,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   Text,
   TextInput,
@@ -15,11 +13,13 @@ import {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { AppSwitch, Money } from '@/components/ui';
-import { useBottomSheet } from '@/hooks';
+import { useBottomSheet, useCommittedText, useKeyboardLift } from '@/hooks';
 import { currencySpacer, DebtDirection, useTheme } from '@/lib';
 import { useAppStore } from '@/stores';
 
 const ANIM_MS = 240;
+/** Matches the sheet's `pb-10`. */
+const SHEET_BOTTOM_PADDING = 40;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
 
 interface Props {
@@ -33,7 +33,7 @@ interface Props {
   alsoRecord: boolean;
   onAlsoRecordChange: (v: boolean) => void;
   saving: boolean;
-  onSave: () => Promise<boolean>;
+  onSave: (amount: string) => Promise<boolean>;
 }
 
 /**
@@ -63,6 +63,8 @@ export function RepaymentSheet({
     ANIM_MS,
     SCREEN_HEIGHT,
   );
+  const keyboardLift = useKeyboardLift(SHEET_BOTTOM_PADDING);
+  const amountField = useCommittedText(amount, onAmountChange);
   const { tk } = useTheme();
   const symbol = useAppStore((s) => s.user?.currencySymbol) ?? '₦';
 
@@ -71,8 +73,8 @@ export function RepaymentSheet({
   const isOwedToMe = direction === DebtDirection.OwedToMe;
 
   async function handleSavePress() {
-    Keyboard.dismiss();
-    if (await onSave()) dismiss(onClose);
+    const committed = await amountField.commit();
+    if (await onSave(committed)) dismiss(onClose);
   }
 
   return (
@@ -84,11 +86,15 @@ export function RepaymentSheet({
         />
       </TouchableWithoutFeedback>
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="absolute bottom-0 left-0 right-0"
-      >
+      <Animated.View className="absolute bottom-0 left-0 right-0" style={keyboardLift}>
         <Animated.View className="bg-surface rounded-t-[28px] pb-10 pt-3" style={sheetStyle}>
+          {/* Surface behind the keyboard: the reported keyboard height can
+              include a bar above the keys (iOS 26's floating Done), and the
+              backdrop would otherwise show through between sheet and keys. */}
+          <View
+            pointerEvents="none"
+            className="absolute left-0 right-0 top-full h-[600px] bg-surface"
+          />
           <View className="items-center mb-5">
             <View className="w-9 h-1 rounded-full bg-surface3" />
           </View>
@@ -116,7 +122,7 @@ export function RepaymentSheet({
                 </Text>
                 <TextInput
                   value={amount}
-                  onChangeText={onAmountChange}
+                  {...amountField.inputProps}
                   placeholder="0"
                   placeholderTextColor={tk.text3}
                   keyboardType="numeric"
@@ -158,7 +164,7 @@ export function RepaymentSheet({
             </Pressable>
           </View>
         </Animated.View>
-      </KeyboardAvoidingView>
+      </Animated.View>
     </Modal>
   );
 }

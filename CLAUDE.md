@@ -202,7 +202,8 @@ transactions  — id, type, amount, categoryId, merchant, note, date, time,
 budgets       — id, categoryId, month ("2026-09"), amount, alertThreshold,
                 rollOver, repeatMonthly, createdAt
 debts         — id, direction ("owed_to_me" | "i_owe"), personName, amount,
-                note, dueDate, payments[], settledAt, createdAt
+                note, dueDate, payments[], archivedPayments[], settledAt,
+                reopenedAt, createdAt
 ```
 
 `src/db/queries/` holds **writes only**. Every read path goes through the
@@ -277,6 +278,38 @@ before receipts existed have no such field, so always read it as
 - Biometric app lock lives in `src/components/lock/`, gated by `appLockEnabled`.
 - Shaking the device toggles **privacy mode**, which swaps real figures for the
   decoys in `src/lib/privacy-data.ts`. It is session-only, never persisted.
+  The gesture itself is gated by the persisted `shakeToPrivacyEnabled`
+  (Profile → Shake for privacy mode); when off, the accelerometer is not
+  subscribed at all. Only a real `background` leaves privacy mode — iOS reports
+  `inactive` for the Face ID prompt.
+- **Reopening a debt** goes through `reopenDebtPatch()`. If repayments already
+  cover the amount, clearing `settledAt` alone would leave it settled, so those
+  payments move to `archivedPayments` (history, never counted) and the full
+  amount is owed again.
+
+## Navigation
+
+- Push with `pushOnce()` from `@/lib`, not `router.push`. It drops a second push
+  inside 500ms — a double tap presenting two iOS form sheets is what left the
+  stack out of step with the screen.
+- The tab bar drives the tab navigator through its `state`/`navigation` props,
+  never by pushing tab URLs.
+- **Do not turn on `freezeOnBlur`** for the tabs or the root stack. On Android,
+  leaving a screen while its Reanimated animations are running (Insights' bars
+  and `entering` cards) left the JS thread re-committing the frozen tree
+  several times a second until the app was killed — every tap and tab switch
+  queued behind it.
+- Long lists are virtualised (`FlashList`, e.g. Activity's day cards). Android
+  re-lays-out a tab's whole view tree each time it is re-attached, so a
+  `ScrollView` over every transaction cost ~1.9s per visit.
+- Sheets with a text input inside a `Modal` lift with `useKeyboardLift(padding)`
+  from `@/hooks`; React Native's `KeyboardAvoidingView` cannot see the keyboard
+  there on Android. Pass the sheet's bottom padding so it is taken back while the
+  keyboard is up, and render a `bg-surface` fill below the sheet — the reported
+  keyboard height includes iOS 26's floating Done bar.
+- A sheet's save button reads its amount through `useCommittedText()`, never the
+  `value` prop: a press can beat the last keystroke's change event to JS, and
+  `commit()` blurs the field and takes the native text from `onEndEditing`.
 
 ---
 
@@ -424,7 +457,7 @@ persisted shape):
 
 - `authUser`, `emailVerified`, `authReady` — session only, not persisted
 - `user` (Firestore profile), `theme`, `hapticsEnabled`, `hideBalances`
-- `appLockEnabled`, `verificationSkippedAt`, `walkthroughSeenUids`
+- `appLockEnabled`, `verificationSkippedAt`, `walkthroughSeenUids`, `shakeToPrivacyEnabled`
 - `recentSearches` + `addRecentSearch` / `clearRecentSearches`
 - `transactionFilter`, `privacyMode`
 
@@ -488,7 +521,7 @@ Each module folder has an `index.ts` barrel. **Always import from the module pat
 | All components    | `@/components`                                   | re-exports ui, charts, layout, icons, walkthrough, lock                                                                                                                                                                                               |
 | Feature modules   | `@/features/<domain>/components` and `.../hooks` | per-domain barrels (activity, budget, categories, dashboard, insights, onboarding, profile, shared, transaction)                                                                                                                                      |
 | DB queries        | `@/db/queries`                                   | all query functions + TS types from budgets, categories, transactions, users                                                                                                                                                                          |
-| Lib utilities     | `@/lib`                                          | format (incl. moneyParts, currencyFractionDigits), tokens, typography (TABULAR), cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy; receipts; recurrence; budgets; materialise; forecast; tags; debts |
+| Lib utilities     | `@/lib`                                          | format (incl. moneyParts, currencyFractionDigits), tokens, typography (TABULAR), cn, enums, haptics; ThemeProvider/useTheme; auth wrappers; useAppUpdates; useShakeToTogglePrivacy; receipts; recurrence; budgets; materialise; forecast; tags; debts; pushOnce |
 | Stores            | `@/stores`                                       | useAppStore, useDataStore (+ selectors)                                                                                                                                                                                                               |
 
 **Rules:**

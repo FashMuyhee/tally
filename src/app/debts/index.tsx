@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { HandCoinsIcon as HandCoins, PlusIcon as Plus } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -6,7 +5,7 @@ import { Screen } from '@/components/layout';
 import { Card, ModalHeader, SectionHeader } from '@/components/ui';
 import { DebtRowItem, DebtSummaryCard } from '@/features/debts/components';
 import { useDebtList } from '@/features/debts/hooks';
-import { haptics, useTheme } from '@/lib';
+import { haptics, useTheme, pushOnce } from '@/lib';
 import type { DebtRow } from '@/features/debts/hooks';
 
 export default function Debts() {
@@ -21,7 +20,7 @@ export default function Debts() {
           accessibilityLabel: 'Add a debt',
           onPress: () => {
             haptics.tap();
-            router.push('/debts/add' as never);
+            pushOnce('/debts/add' as never);
           },
         }}
       />
@@ -55,7 +54,7 @@ export default function Debts() {
                   accessibilityRole="button"
                   onPress={() => {
                     haptics.tap();
-                    router.push('/debts/add' as never);
+                    pushOnce('/debts/add' as never);
                   }}
                   className="h-11 px-5 mt-1 rounded-[14px] bg-text items-center justify-center active:opacity-80"
                 >

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import React, { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, {
@@ -10,7 +9,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { haptics } from '@/lib';
+import { haptics, pushOnce } from '@/lib';
 
 /** Heights in points. The tallest is the highlighted one, as in the real chart. */
 const BARS = [26, 42, 34, 56, 38, 68];
@@ -67,7 +66,7 @@ export function InsightsEmptyState() {
         <Pressable
           onPress={() => {
             haptics.tap();
-            router.push('/(modals)/add-transaction' as never);
+            pushOnce('/(modals)/add-transaction' as never);
           }}
           accessibilityRole="button"
           className="mt-7 h-11 px-6 rounded-[22px] bg-accent items-center justify-center"

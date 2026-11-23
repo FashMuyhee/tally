@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -7,7 +6,7 @@ import { ConfirmSheet, ModalHeader } from '@/components/ui';
 import type { Category } from '@/db/schema';
 import { CategoryListItem, CategoriesSkeleton } from '@/features/categories/components';
 import { useCategoryList } from '@/features/categories/hooks';
-import { haptics } from '@/lib';
+import { haptics, pushOnce } from '@/lib';
 
 export default function CategoriesModal() {
   const {
@@ -43,8 +42,8 @@ export default function CategoriesModal() {
               isDefault={!!cat.isDefault}
               showBorder={i < cats.length - 1}
               enterDelay={i * 40}
-              onPress={() => router.push(`/(modals)/categories/${cat.id}` as never)}
-              onEdit={() => router.push(`/(modals)/categories/${cat.id}/edit` as never)}
+              onPress={() => pushOnce(`/(modals)/categories/${cat.id}` as never)}
+              onEdit={() => pushOnce(`/(modals)/categories/${cat.id}/edit` as never)}
               onDelete={() => requestDelete(cat)}
             />
           ))}
@@ -61,7 +60,7 @@ export default function CategoriesModal() {
           icon: Plus,
           onPress: () => {
             haptics.tap();
-            router.push('/(modals)/categories/add' as never);
+            pushOnce('/(modals)/categories/add' as never);
           },
         }}
       />

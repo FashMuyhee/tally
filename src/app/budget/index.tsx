@@ -1,5 +1,4 @@
 import { format, parseISO, subMonths } from 'date-fns';
-import { router } from 'expo-router';
 import { PlusIcon as Plus } from 'lucide-nativewind';
 import { Pressable, Text, View } from 'react-native';
 import { Screen } from '@/components/layout';
@@ -13,7 +12,7 @@ import {
   UnbudgetedSpendingNote,
 } from '@/features/budget/components';
 import { useBudgetList } from '@/features/budget/hooks';
-import { haptics } from '@/lib';
+import { haptics, pushOnce } from '@/lib';
 
 export default function BudgetList() {
   const {
@@ -37,7 +36,7 @@ export default function BudgetList() {
   const past = currentMonth < todayMonth;
   function addBudget() {
     haptics.tap();
-    router.push(`/budget/add?month=${currentMonth}` as never);
+    pushOnce(`/budget/add?month=${currentMonth}` as never);
   }
   return (
     <Screen scroll padBottom={40}>

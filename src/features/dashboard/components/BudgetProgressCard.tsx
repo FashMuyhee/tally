@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import {
   CircleAlertIcon as CircleAlert,
   CircleCheckIcon as CircleCheck,
@@ -18,7 +17,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Card, Money, PressableScale } from '@/components/ui';
 import { UnbudgetedSpendingNote } from '@/features/budget/components';
-import { formatMoney, haptics, TABULAR, useTheme } from '@/lib';
+import { formatMoney, haptics, TABULAR, useTheme, pushOnce } from '@/lib';
 import { useAppStore } from '@/stores';
 
 interface Props {
@@ -68,7 +67,7 @@ export function BudgetProgressCard({
 
   function open() {
     haptics.tap();
-    router.push('/budget' as never);
+    pushOnce('/budget' as never);
   }
 
   if (limit <= 0) {

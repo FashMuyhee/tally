@@ -1,4 +1,4 @@
-import { router, usePathname } from 'expo-router';
+import type { Tabs } from 'expo-router';
 import {
   BarChart2Icon as BarChart2,
   HomeIcon as Home,
@@ -17,14 +17,17 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { haptics, useTheme } from '@/lib';
+import { haptics, pushOnce, useTheme } from '@/lib';
 import { WalkthroughTarget } from '@/components/walkthrough';
 
+/** The props the tab navigator hands its `tabBar`, without importing its package directly. */
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+
 const TABS = [
-  { name: '/(tabs)', label: 'Home', Icon: Home },
-  { name: '/(tabs)/activity', label: 'Activity', Icon: ReceiptText },
-  { name: '/(tabs)/insights', label: 'Insights', Icon: BarChart2 },
-  { name: '/(tabs)/profile', label: 'Profile', Icon: User },
+  { name: 'index', label: 'Home', Icon: Home },
+  { name: 'activity', label: 'Activity', Icon: ReceiptText },
+  { name: 'insights', label: 'Insights', Icon: BarChart2 },
+  { name: 'profile', label: 'Profile', Icon: User },
 ];
 
 /** Height of the pills themselves, border included. */
@@ -53,12 +56,16 @@ export function useTabBarInset() {
 
 /**
  * Custom bottom tab bar with a floating action button (FAB).
- * Handles navigation, active state highlights, and haptic feedback.
+ *
+ * Driven by the tab navigator's own state and `navigation`, not the URL. A
+ * `router.push('/(tabs)/activity')` per tap resolved the href through linking
+ * on every press and re-rendered the bar on every pathname change anywhere in
+ * the app; `navigate` to a route name is a plain jump between mounted tabs.
  */
-export function TabBar() {
+export function TabBar({ state, navigation }: TabBarProps) {
   const { tk } = useTheme();
   const insets = useSafeAreaInsets();
-  const pathname = usePathname();
+  const focusedName = state.routes[state.index]?.name;
   const reduceMotion = useReducedMotion();
   const fabScale = useSharedValue(1);
   const fabTurn = useSharedValue(0);
@@ -73,8 +80,7 @@ export function TabBar() {
   }));
 
   function isActive(name: string) {
-    if (name === '/(tabs)') return pathname === '/' || pathname === '/(tabs)';
-    return pathname.includes(name.replace('/(tabs)', ''));
+    return focusedName === name;
   }
 
   function handleFabPressIn() {
@@ -90,11 +96,16 @@ export function TabBar() {
 
   function handleFabPress() {
     haptics.select();
-    router.push('/(modals)/add-transaction' as never);
+    pushOnce('/(modals)/add-transaction' as never);
   }
 
   function handleTabPress(name: string) {
-    router.push(name as never);
+    const route = state.routes.find((r) => r.name === name);
+    if (!route) return;
+    const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (focusedName === name || event.defaultPrevented) return;
+    haptics.select();
+    navigation.navigate(name);
   }
 
   const bottom = barBottom(insets.bottom);

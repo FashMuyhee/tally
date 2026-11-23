@@ -1,15 +1,14 @@
-import { router } from 'expo-router';
 import { SearchIcon as Search } from 'lucide-nativewind';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { haptics } from '@/lib';
+import { haptics, pushOnce } from '@/lib';
 
 export function SearchBar() {
   return (
     <Pressable
       onPress={() => {
         haptics.tap();
-        router.push('/(modals)/search' as never);
+        pushOnce('/(modals)/search' as never);
       }}
       className="flex-row items-center mx-4 mb-3 px-3.5 py-3 rounded-2xl bg-surface2 gap-[10px]"
     >
