@@ -147,12 +147,16 @@ export function BarChart({ data, height = 120, symbol = '₦', color, trackColor
   // period on Insights). A useState initialiser only runs on mount, so the
   // selection used to go stale — showing "Apr" while "Sep" was the active bar.
   // Keyed on the labels + active index so a manual tap survives re-renders that
-  // pass an equivalent dataset.
+  // pass an equivalent dataset. Reset during render, not in an effect: shaking
+  // into privacy mode swaps in decoy data with fewer bars, and the one render
+  // with the old index read past the end of the array and crashed the app.
   const activeIndex = data.findIndex((d) => d.active);
-  const dataKey = data.map((d) => d.label).join('|');
-  useEffect(() => {
+  const dataKey = `${data.map((d) => d.label).join('|')}#${activeIndex}`;
+  const [seenKey, setSeenKey] = useState(dataKey);
+  if (seenKey !== dataKey) {
+    setSeenKey(dataKey);
     setSelectedIndex(activeIndex >= 0 ? activeIndex : null);
-  }, [dataKey, activeIndex]);
+  }
 
   const barColor = color || tk.accent;
   const barTrackColor = trackColor || tk.surface2;
@@ -173,7 +177,7 @@ export function BarChart({ data, height = 120, symbol = '₦', color, trackColor
     setChartWidth(e.nativeEvent.layout.width);
   }
 
-  const selected = selectedIndex !== null ? data[selectedIndex] : null;
+  const selected = (selectedIndex !== null && data[selectedIndex]) || null;
 
   return (
     <View style={{ marginTop: TOOLTIP_CLEARANCE }}>
