@@ -35,15 +35,32 @@ export function formatMoney(value: number, symbol = '\u20A6', short = false): st
   const fractionDigits = Math.round(abs * 100) % 100 === 0 ? 0 : 2;
   const digits = short
     ? formatAmountShort(abs, '')
-    : abs.toLocaleString('en-NG', {
-        minimumFractionDigits: fractionDigits,
-        maximumFractionDigits: fractionDigits,
-      });
+    : numberFormat(fractionDigits, fractionDigits).format(abs);
   return `${value < 0 ? '-' : ''}${symbol}${spacer}${digits}`;
 }
 
 const fractionDigitsByCode = new Map<string, number>();
-const groupingByDigits = new Map<number, Intl.NumberFormat>();
+const formatters = new Map<string, Intl.NumberFormat>();
+
+/**
+ * A shared en-NG number formatter. `toLocaleString` with options builds a new
+ * formatter on every call, and on Android that is a trip into Java's ICU —
+ * about 4ms each. Every transaction row printed its amount twice (once on
+ * screen, once in its accessibility label), and a fast scroll through
+ * Activity spent most of its time here, scrolling into blank space.
+ */
+function numberFormat(minDigits: number, maxDigits: number): Intl.NumberFormat {
+  const key = `${minDigits}-${maxDigits}`;
+  let fmt = formatters.get(key);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat('en-NG', {
+      minimumFractionDigits: minDigits,
+      maximumFractionDigits: maxDigits,
+    });
+    formatters.set(key, fmt);
+  }
+  return fmt;
+}
 
 /**
  * Minor-unit digits for an ISO currency code — 2 for NGN, 0 for JPY. Unknown
@@ -79,15 +96,7 @@ export interface MoneyParts {
  * it is per-account, and the app's own setting, not the locale's.
  */
 export function moneyParts(value: number, decimals = 2): MoneyParts {
-  let fmt = groupingByDigits.get(decimals);
-  if (!fmt) {
-    fmt = new Intl.NumberFormat('en-NG', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    });
-    groupingByDigits.set(decimals, fmt);
-  }
-  const formatted = fmt.format(Math.abs(value));
+  const formatted = numberFormat(decimals, decimals).format(Math.abs(value));
   const [whole, fraction = ''] = formatted.split('.');
   // -0.001 rounds to "0.00", which must not print with a minus in front of it.
   const negative = value < 0 && /[1-9]/.test(formatted);
@@ -99,7 +108,7 @@ export function moneyParts(value: number, decimals = 2): MoneyParts {
  * Example: 1500 -> ₦1,500
  */
 export function formatAmount(amount: number, symbol = '₦'): string {
-  return `${symbol}${amount.toLocaleString('en-NG')}`;
+  return `${symbol}${numberFormat(0, 3).format(amount)}`;
 }
 
 /**
@@ -128,7 +137,7 @@ export function formatAmountShort(amount: number, symbol = '₦'): string {
 export function formatDisplayAmount(raw: string): string {
   const num = parseFloat(raw);
   if (!raw || isNaN(num)) return '0';
-  return num.toLocaleString('en-NG', { maximumFractionDigits: 2 });
+  return numberFormat(0, 2).format(num);
 }
 
 /**
@@ -154,8 +163,18 @@ export function formatDate(dateStr: string): string {
   if (d === today.toDateString()) return 'Today';
   if (d === yesterday.toDateString()) return 'Yesterday';
 
-  return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+  return DAY_MONTH.format(date);
 }
+
+// Built once, like the number formatters: a per-call toLocaleDateString with
+// options is the same trip into ICU, and every Activity day header made one.
+const DAY_MONTH = new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short' });
+const DAY_MONTH_YEAR = new Intl.DateTimeFormat('en-NG', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const MONTH_YEAR = new Intl.DateTimeFormat('en-NG', { month: 'long', year: 'numeric' });
 
 /**
  * A date with its year, for records that outlive the current one — when a debt
@@ -166,7 +185,7 @@ export function formatLongDate(value: string): string {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
     ? new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)))
     : new Date(value);
-  return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+  return DAY_MONTH_YEAR.format(date);
 }
 
 /**
@@ -181,7 +200,7 @@ export function formatDueIn(inDays: number, dateStr: string): string {
   if (inDays <= 0) return 'Today';
   if (inDays === 1) return 'Tomorrow';
   if (inDays <= 6) return `in ${inDays} days`;
-  return new Date(dateStr).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+  return DAY_MONTH.format(new Date(dateStr));
 }
 
 /**
@@ -200,5 +219,5 @@ export function formatTime(timeStr: string): string {
 export function formatMonthYear(monthStr: string): string {
   const [year, month] = monthStr.split('-').map(Number);
   const date = new Date(year, month - 1);
-  return date.toLocaleDateString('en-NG', { month: 'long', year: 'numeric' });
+  return MONTH_YEAR.format(date);
 }

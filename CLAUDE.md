@@ -299,9 +299,19 @@ before receipts existed have no such field, so always read it as
   and `entering` cards) left the JS thread re-committing the frozen tree
   several times a second until the app was killed — every tap and tab switch
   queued behind it.
-- Long lists are virtualised (`FlashList`, e.g. Activity's day cards). Android
-  re-lays-out a tab's whole view tree each time it is re-attached, so a
-  `ScrollView` over every transaction cost ~1.9s per visit.
+- Long lists are virtualised (`FlashList`). Android re-lays-out a tab's whole
+  view tree each time it is re-attached, so a `ScrollView` over every
+  transaction cost ~1.9s per visit.
+- Activity (`ActivityList`) is built for recycling — keep it that way:
+  - one flat list of day headers and rows, never one item per day;
+  - a row's place in its card (only/first/mid/last) is its item type, with
+    fixed classes — a reused cell whose corners or clipping changed stopped
+    drawing on Android, leaving blank rows; no `overflow-hidden` on cells;
+  - every string is prepared in `toItems`, and rows are a plain `Pressable`
+    (no Reanimated wrapper per row).
+- Never call `toLocaleString`/`toLocaleDateString` with options in render
+  paths — each builds a formatter via Java ICU (~4ms on Android). Use the
+  cached formatters in `src/lib/format.ts`.
 - Tabs stay `lazy`, but `TabBar` preloads the other three one at a time once
   launch has settled. A tab's first build was 0.5–1.1s of JS at the tap.
 - Sheets with a text input inside a `Modal` lift with `useKeyboardLift(padding)`
