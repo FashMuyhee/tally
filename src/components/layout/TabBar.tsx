@@ -7,7 +7,7 @@ import {
   ReceiptTextIcon as ReceiptText,
 } from 'lucide-nativewind';
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { InteractionManager, Pressable, View } from 'react-native';
 import { TabItem } from './TabItem';
 import Animated, {
   useAnimatedStyle,
@@ -34,6 +34,13 @@ const TABS = [
 const BAR_HEIGHT = 66;
 /** How far above the bar content starts to fade out. */
 const FADE = 36;
+
+/** Most-visited first, so the likeliest next tap is ready soonest. */
+const PRELOAD_ORDER = ['activity', 'insights', 'profile'];
+/** Let launch, the splash and Home's count-up finish before building more. */
+const PRELOAD_START_MS = 1500;
+/** Room between builds for a scroll or tap to get the JS thread. */
+const PRELOAD_GAP_MS = 400;
 
 const PRESS = { damping: 40, stiffness: 700, mass: 0.6 };
 const RELEASE = { damping: 14, stiffness: 300, mass: 0.7 };
@@ -78,6 +85,35 @@ export function TabBar({ state, navigation }: TabBarProps) {
   const iconStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${fabTurn.value * 90}deg` }],
   }));
+
+  // The first visit to a lazy tab built its whole screen at the tap — 0.5–1.1s
+  // of JS on a Pixel 8 against ~0.14s for every later visit. Build the others
+  // in the background once launch has settled, one per idle window, so the
+  // first switch is as quick as the rest. Lazy still keeps them off launch.
+  const focusedRef = React.useRef(focusedName);
+  focusedRef.current = focusedName;
+  React.useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const queue = PRELOAD_ORDER.slice();
+
+    function next() {
+      if (cancelled) return;
+      const name = queue.shift();
+      if (!name) return;
+      InteractionManager.runAfterInteractions(() => {
+        if (cancelled) return;
+        if (focusedRef.current !== name) navigation.preload(name);
+        timer = setTimeout(next, PRELOAD_GAP_MS);
+      });
+    }
+
+    timer = setTimeout(next, PRELOAD_START_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [navigation]);
 
   function isActive(name: string) {
     return focusedName === name;

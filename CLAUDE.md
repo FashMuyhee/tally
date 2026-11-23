@@ -302,6 +302,8 @@ before receipts existed have no such field, so always read it as
 - Long lists are virtualised (`FlashList`, e.g. Activity's day cards). Android
   re-lays-out a tab's whole view tree each time it is re-attached, so a
   `ScrollView` over every transaction cost ~1.9s per visit.
+- Tabs stay `lazy`, but `TabBar` preloads the other three one at a time once
+  launch has settled. A tab's first build was 0.5–1.1s of JS at the tap.
 - Sheets with a text input inside a `Modal` lift with `useKeyboardLift(padding)`
   from `@/hooks`; React Native's `KeyboardAvoidingView` cannot see the keyboard
   there on Android. Pass the sheet's bottom padding so it is taken back while the
